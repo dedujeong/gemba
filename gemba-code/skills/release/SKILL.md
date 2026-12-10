@@ -64,6 +64,18 @@ With the plan saved and confirmed and the version closed, publish the version th
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
 
+### Resume from the first pending step
+
+A release can stop halfway: a push refused, a test red, a call to Jira that fails. Then stop at that step: say which step failed and what it reported, and leave the release Task out of Done. Never redo a step to get past one that failed.
+
+Every run, before step 1, find where the release is, so it goes on from the first pending step and never repeats one that is done:
+
+- Git: `git fetch origin`, then `python3 scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag>`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
+- GitHub: the release exists when `gh release view <tag>` finds it.
+- Jira: the fix version is released when List the versions gives `released: true`; the Task's state says which moves are left.
+
+Start at the first step that is not done and go on in order from there.
+
 Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog and run `python3 ../implement/scripts/state_time.py <file> <state>`, never copying the estimate. Every push is asked of the maintainer first, as every push of the method.
 
 When the Version line is `none`, there is no bump: step 2 is left out. On the first release the branch still exists for the commit of `## Release`; on later releases there is no branch, so steps 1 to 3 are left out and the Task moves to Implement and Review without a branch.
