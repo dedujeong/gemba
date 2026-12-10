@@ -46,9 +46,13 @@ Once the maintainer confirms it, write the plan as the `## Release` section of `
 
 Save it in its own commit on the branch of the release Task, apart from the bump: `docs: save the release plan`. The branch is `task/<KEY>-<slug>`, from `develop`, with the key and the Summary of the release Task of the version; create it if it does not exist yet. Never commit on `develop` or `main`.
 
-## 6. Publish the version
+## 6. Check that the version is closed
 
-With the plan saved and confirmed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
+Before any step of the publication, search the open issues of the version with Search issues: `project = <Jira Project> AND fixVersion = "<version>" AND status NOT IN (Done, Cancelled)`. Leave out the release Task: it closes with the publication. When any other issue is left, publish nothing: name each one, with its key, summary and state, say that the version is published once they are Done or Cancelled, and stop. Without a connection to Jira, write the search and take as its result the list the person gives you.
+
+## 7. Publish the version
+
+With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
 1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
 2. Bump the version in every file of the Version line of the plan, and nothing else, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
