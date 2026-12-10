@@ -30,7 +30,7 @@ Read the repository as a person would, not against a list: its version files, wh
 - Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose: name them all and ask the maintainer which one is the deploy.
 - Check: how you know the deploy worked.
 
-Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts.
+Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts. When the maintainer confirms it with a correction to one part, the plan is the proposed one with that correction: save it without proposing it again in full and without asking for another confirmation.
 
 ## Style
 
