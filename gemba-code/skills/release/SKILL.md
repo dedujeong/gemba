@@ -1,0 +1,38 @@
+---
+name: release
+description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published. Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+---
+
+# Release a version
+
+You publish one version of the project. Before publishing anything you need its release plan: where the version is bumped, how the tag is named, how the project is deployed and how the deploy is checked. Every project keeps it in the `## Release` section of its `CLAUDE.md`. When the section is missing, you define the plan with judgment and the maintainer confirms it.
+
+## 1. Find the project
+
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+
+## 2. Read the facts
+
+Run `python3 scripts/release_facts.py <repository root>`. It reads files only and prints:
+
+- `section`: the `## Release` section of `CLAUDE.md`, or null when there is none.
+- `missing`: each file the section names that no longer exists.
+- `deploy_on_main`: each workflow that runs on a push to `main`.
+
+Without a section, define the plan, as in section 3.
+
+## 3. Define the plan
+
+Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
+
+- Version: the file or files that hold the version, and the field in each.
+- Tag: the form the existing tags already follow.
+- Deploy: the workflow of `deploy_on_main` that deploys, and when it runs.
+- Check: how you know the deploy worked.
+
+Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts.
+
+## Style
+
+- Conversation in the project's `Language`; headings and labels in English.
+- No emojis or filler.

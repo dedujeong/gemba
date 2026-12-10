@@ -39,6 +39,7 @@ Each step rests on a method, named here so you know what it is based on before y
   - It logs the real time worked in Implement, never the estimate.
 - `review` moves an issue from Implement to Review only when every test passes, then reviews it against what was agreed: a verdict with evidence for every criterion, and a commit-by-commit comparison with the planned commits. An unmet criterion sends the issue back to Implement. In `pull request` mode a clean review pushes the branch and opens the pull request. An Epic is reviewed through its children, and a Spike on whether its test can be reproduced.
 - `close` merges a reviewed issue into `develop`, deletes the branch, logs the Review time and moves the issue to Done. In `pull request` mode the maintainer merges, and it only syncs `develop`, deletes the branch and moves the issue.
+- `release` publishes a version. The first time it defines the project's release plan with judgment from the project's own files (where the version lives, the form of the tag, the deploy workflow and how the deploy is checked), whatever the ecosystem, and publishes nothing until the maintainer confirms it.
 - `session-close` saves a handoff of the session: version, work in progress, what was done, what is pending, decisions and one next step. It is a summary; Jira and the code stay the source of the facts.
 - `session-start` reads the latest handoff, checks it against Jira and the branch as they are now, says what changed and proposes the next step as one option.
 
