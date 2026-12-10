@@ -64,6 +64,15 @@ With the plan saved and confirmed and the version closed, publish the version th
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
 
+### In pull request mode
+
+When `Integration` is `pull request`, nothing is merged here: the maintainer merges each pull request on GitHub, always as a merge commit. Steps 3 and 4 become:
+
+3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>"`. Stop and say that the maintainer merges it.
+4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<Product> vX.Y.Z"`. Stop and say that the maintainer merges it.
+
+Step 5 is that merge: `git switch main` and `git pull origin main` once it is merged. The tag and every step after it start only from a `main` that already has it. Never run `gh pr merge` or `git merge` in this mode.
+
 ### Resume from the first pending step
 
 A release can stop halfway: a push refused, a test red, a call to Jira that fails. Then stop at that step: say which step failed and what it reported, and leave the release Task out of Done. Never redo a step to get past one that failed.
