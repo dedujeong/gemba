@@ -27,7 +27,7 @@ Read the repository as a person would, not against a list: its version files, wh
 
 - Version: the file or files that hold the version, and the field in each.
 - Tag: the form the existing tags already follow.
-- Deploy: the workflow of `deploy_on_main` that deploys, and when it runs.
+- Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose: name them all and ask the maintainer which one is the deploy.
 - Check: how you know the deploy worked.
 
 Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts.
