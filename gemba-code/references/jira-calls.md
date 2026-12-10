@@ -64,6 +64,22 @@ To find the earliest unreleased fix version, or the dates of one.
 - `inputs`: `{"projectIdOrKey": "<Jira Project>"}`
 - `responseFields`: `["values.name", "values.released", "values.startDate", "values.releaseDate"]`
 
+## Release a fix version
+
+To publish a version in Jira, once its tag and its GitHub release exist. First its id, then the release.
+
+- `executeRead` → `getJiraProjectVersions`
+- `inputs`: `{"projectIdOrKey": "<Jira Project>", "query": "<version>"}`
+- `responseFields`: `["values.id", "values.name", "values.released"]`
+
+Then, with the `id` of the version whose `name` is exactly `<version>`:
+
+- `executeDestructive` → `manageJiraProjectVersion`
+- `inputs`: `{"action": "release", "versionId": "<id>", "releaseDate": "<yyyy-mm-dd>"}`
+- `responseFields`: `["name", "released"]`
+
+When `released` is already `true`, the step is done: do not release it again.
+
 ## Move an issue
 
 By the name of the transition, never by listing the transitions first.

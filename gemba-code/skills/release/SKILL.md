@@ -11,7 +11,7 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
@@ -45,6 +45,24 @@ Propose the plan to the maintainer in one message, with the reason of each line,
 Once the maintainer confirms it, write the plan as the `## Release` section of `CLAUDE.md`, following `assets/release-section.md`. The section names the file where each step lives and never copies the steps of the deploy: they stay in their workflow, so a change of hosting changes that workflow and not this section.
 
 Save it in its own commit on the branch of the release Task, apart from the bump: `docs: save the release plan`. The branch is `task/<KEY>-<slug>`, from `develop`, with the key and the Summary of the release Task of the version; create it if it does not exist yet. Never commit on `develop` or `main`.
+
+## 6. Publish the version
+
+With the plan saved and confirmed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
+
+1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
+2. Bump the version in every file of the Version line of the plan, and nothing else, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
+3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
+4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
+5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
+6. Create the tag on that merge, as the Tag line of the plan says: `git tag -a vX.Y.Z -m vX.Y.Z` and `git push origin vX.Y.Z`.
+7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes in a temporary file outside the repository (`mktemp`) following `.github/release-notes.md` when the project has it; otherwise list the issues of the version in Done, one per line. Delete the file afterwards.
+8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
+9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
+
+Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog and run `python3 ../implement/scripts/state_time.py <file> <state>`, never copying the estimate. Every push is asked of the maintainer first, as every push of the method.
+
+When the Version line is `none`, there is no bump: step 2 is left out. On the first release the branch still exists for the commit of `## Release`; on later releases there is no branch, so steps 1 to 3 are left out and the Task moves to Implement and Review without a branch.
 
 ## Style
 
