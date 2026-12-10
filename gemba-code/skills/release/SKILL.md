@@ -25,7 +25,7 @@ Without a section, define the plan, as in section 3.
 
 Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
 
-- Version: the file or files that hold the version, and the field in each.
+- Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 4; later releases have no branch and no commit.
 - Tag: the form the existing tags already follow.
 - Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose: name them all and ask the maintainer which one is the deploy.
 - Check: how you know the deploy worked.
