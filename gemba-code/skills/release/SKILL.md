@@ -25,6 +25,8 @@ With a section, follow it, as in section 3. Without one, define the plan, as in 
 
 The section is the plan the maintainer confirmed: follow it as it is, without proposing it again and without reading the repository to decide it anew.
 
+When `missing` names a file, the section is out of date: stop before publishing anything, say which file the section names that no longer exists and offer to update the section. Only with the maintainer's OK, propose the corrected line, as in section 4, and save it, as in section 5.
+
 ## 4. Define the plan
 
 Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
