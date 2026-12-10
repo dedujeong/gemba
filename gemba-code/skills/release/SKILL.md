@@ -7,6 +7,8 @@ description: Publish a version of the project. The first time, define the releas
 
 You publish one version of the project. Before publishing anything you need its release plan: where the version is bumped, how the tag is named, how the project is deployed and how the deploy is checked. Every project keeps it in the `## Release` section of its `CLAUDE.md`. When the section is missing, you define the plan with judgment and the maintainer confirms it.
 
+It runs after Gemba Product's `version-close` and before the `version-start` of the next version: the work of the version is closed, and the next one is not opened until this one is published.
+
 ## 1. Find the project
 
 Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).

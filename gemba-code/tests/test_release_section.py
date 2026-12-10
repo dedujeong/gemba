@@ -54,5 +54,13 @@ class SkillSavesTheSection(unittest.TestCase):
         self.assertIn("never copies the steps of the deploy", read(SKILL))
 
 
+class SkillSaysWhenItRuns(unittest.TestCase):
+    def test_it_runs_after_version_close_and_before_the_next_version_start(self):
+        self.assertIn(
+            "after Gemba Product's `version-close` and before the `version-start` of the next version",
+            read(SKILL),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
