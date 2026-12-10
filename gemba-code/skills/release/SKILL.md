@@ -32,6 +32,12 @@ Read the repository as a person would, not against a list: its version files, wh
 
 Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts. When the maintainer confirms it with a correction to one part, the plan is the proposed one with that correction: save it without proposing it again in full and without asking for another confirmation.
 
+## 4. Save the plan
+
+Once the maintainer confirms it, write the plan as the `## Release` section of `CLAUDE.md`, following `assets/release-section.md`. The section names the file where each step lives and never copies the steps of the deploy: they stay in their workflow, so a change of hosting changes that workflow and not this section.
+
+Save it in its own commit on the branch of the release Task, apart from the bump: `docs: save the release plan`. The branch is `task/<KEY>-<slug>`, from `develop`, with the key and the Summary of the release Task of the version; create it if it does not exist yet. Never commit on `develop` or `main`.
+
 ## Style
 
 - Conversation in the project's `Language`; headings and labels in English.
