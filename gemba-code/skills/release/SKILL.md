@@ -19,20 +19,24 @@ Run `python3 scripts/release_facts.py <repository root>`. It reads files only an
 - `missing`: each file the section names that no longer exists.
 - `deploy_on_main`: each workflow that runs on a push to `main`.
 
-Without a section, define the plan, as in section 3.
+With a section, follow it, as in section 3. Without one, define the plan, as in section 4.
 
-## 3. Define the plan
+## 3. Follow the saved plan
+
+The section is the plan the maintainer confirmed: follow it as it is, without proposing it again and without reading the repository to decide it anew.
+
+## 4. Define the plan
 
 Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
 
-- Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 4; later releases have no branch and no commit.
+- Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 5; later releases have no branch and no commit.
 - Tag: the form the existing tags already follow.
 - Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose: name them all and ask the maintainer which one is the deploy.
 - Check: how you know the deploy worked.
 
 Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts. When the maintainer confirms it with a correction to one part, the plan is the proposed one with that correction: save it without proposing it again in full and without asking for another confirmation.
 
-## 4. Save the plan
+## 5. Save the plan
 
 Once the maintainer confirms it, write the plan as the `## Release` section of `CLAUDE.md`, following `assets/release-section.md`. The section names the file where each step lives and never copies the steps of the deploy: they stay in their workflow, so a change of hosting changes that workflow and not this section.
 
