@@ -30,6 +30,16 @@ To list the children of an Epic (`parent = <KEY> ORDER BY Rank`) or the open iss
 - `inputs`: `{"jql": "<JQL>", "fields": ["summary", "status", "issuetype", "issuelinks"], "maxResults": 50}`, and `nextPageToken` for the next page while `isLast` is false
 - `responseFields`: `["issues.key", "issues.fields.summary", "issues.fields.status.name", "issues.fields.issuetype.name", "issues.fields.issuelinks.type.name", "issues.fields.issuelinks.inwardIssue.key", "issues.fields.issuelinks.inwardIssue.fields.status.name", "isLast", "nextPageToken"]`
 
+## Search delivered issues
+
+To compare the criteria of a new version with what is already delivered: the Done issues of one component, with their summary and their description, nothing else. A Cancelled issue is not delivered.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND component = \"<component>\" AND status = Done ORDER BY key", "fields": ["summary", "description"], "maxResults": 50}`, and `nextPageToken` for the next page while `isLast` is false
+- `responseFields`: `["issues.key", "issues.fields.summary", "issues.fields.description", "isLast", "nextPageToken"]`
+
+From each description, read only its `Acceptance criteria` section, or its `Done when` section for a Task or a Bug.
+
 ## Read the changelog
 
 To compute the time worked in a state with `state_time.py`.
