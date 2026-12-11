@@ -11,7 +11,7 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language` and `Changelog`. A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
@@ -51,17 +51,32 @@ Save it in its own commit on the branch of the release Task, apart from the bump
 
 Before any step of the publication, search the open issues of the version with Search issues: `project = <Jira Project> AND fixVersion = "<version>" AND status NOT IN (Done, Cancelled)`. Leave out the release Task: it closes with the publication. When any other issue is left, publish nothing: name each one, with its key, summary and state, say that the version is published once they are Done or Cancelled, and stop. Without a connection to Jira, write the search and take as its result the list the person gives you.
 
-## 7. Publish the version
+## 7. Write the release notes
+
+The notes of the version are written once, before step 2 of section 8, and the same notes go to every place that publishes them. When the project has `.github/release-notes.md`, use it; otherwise use `assets/release-notes.md`. Follow the template as it is: its sections, its order and its `**Full Changelog**` link.
+
+The notes come from the issues of the fix version in Done, read with Search issues (`project = <Jira Project> AND fixVersion = "<version>" AND status = Done`):
+
+- A Story goes in Added when it lets someone do something they could not before, and in Changed when something that already existed now works differently.
+- A Bug goes in Fixed.
+- A Task or a Spike goes in only when it changes something the user sees; a Task or a Spike the user does not see stays out.
+- An issue in Cancelled never goes in, nor the release Task.
+
+Write them for whoever uses the product: what they can do now, in their words, never how it was built. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
+
+Show the notes to the maintainer and wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
+
+## 8. Publish the version
 
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
 1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
-2. Bump the version in every file of the Version line of the plan, and nothing else, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
+2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done. With `Changelog: CHANGELOG.md`, add the confirmed notes of section 7 to the changelog first: write them in a temporary file outside the repository (`mktemp`) and run `python3 scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>`, which creates the file from `assets/changelog.md` when it does not exist; `CHANGELOG.md` goes in the same bump commit. With `Changelog: none`, the notes go only to the GitHub release of step 7: no changelog file is written or created.
 3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
 4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
 5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
 6. Create the tag on that merge, as the Tag line of the plan says. When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree; in any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`). Say that a tag exists only when git shows it. When the Tag line says otherwise, say so and ask before tagging.
-7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes in a temporary file outside the repository (`mktemp`) following `.github/release-notes.md` when the project has it; otherwise list the issues of the version in Done, one per line. Delete the file afterwards.
+7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes of section 7 in a temporary file outside the repository (`mktemp`) and delete it afterwards.
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
 
