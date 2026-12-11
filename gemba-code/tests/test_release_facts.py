@@ -96,5 +96,28 @@ class DeployOnMain(unittest.TestCase):
         )
 
 
+class Plugins(unittest.TestCase):
+    def test_a_repository_without_plugins_has_none(self):
+        self.assertEqual(facts({"package.json": "{}"})["plugins"], [])
+
+    def test_every_plugin_manifest_is_listed(self):
+        result = facts({
+            "gemba-code/.claude-plugin/plugin.json": "{}",
+            "gemba-product/.claude-plugin/plugin.json": "{}",
+            ".claude-plugin/marketplace.json": "{}",
+        })
+        self.assertEqual(result["plugins"], [
+            "gemba-code/.claude-plugin/plugin.json",
+            "gemba-product/.claude-plugin/plugin.json",
+        ])
+
+    def test_a_plugin_at_the_root_is_listed(self):
+        self.assertEqual(facts({".claude-plugin/plugin.json": "{}"})["plugins"], [".claude-plugin/plugin.json"])
+
+    def test_manifests_inside_dependencies_are_left_out(self):
+        result = facts({"node_modules/x/.claude-plugin/plugin.json": "{}", ".git/y/.claude-plugin/plugin.json": "{}"})
+        self.assertEqual(result["plugins"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

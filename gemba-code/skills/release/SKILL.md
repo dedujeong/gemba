@@ -20,6 +20,7 @@ Run `python3 scripts/release_facts.py <repository root>`. It reads files only an
 - `section`: the `## Release` section of `CLAUDE.md`, or null when there is none.
 - `missing`: each file the section names that no longer exists.
 - `deploy_on_main`: each workflow that runs on a push to `main`.
+- `plugins`: each Claude plugin manifest of the repository.
 
 With a section, follow it, as in section 3. Without one, define the plan, as in section 4.
 
@@ -59,7 +60,7 @@ With the plan saved and confirmed and the version closed, publish the version th
 3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
 4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
 5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
-6. Create the tag on that merge, as the Tag line of the plan says: `git tag -a vX.Y.Z -m vX.Y.Z` and `git push origin vX.Y.Z`.
+6. Create the tag on that merge, as the Tag line of the plan says. When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree; in any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`). Say that a tag exists only when git shows it. When the Tag line says otherwise, say so and ask before tagging.
 7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes in a temporary file outside the repository (`mktemp`) following `.github/release-notes.md` when the project has it; otherwise list the issues of the version in Done, one per line. Delete the file afterwards.
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
