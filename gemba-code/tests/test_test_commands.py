@@ -41,6 +41,13 @@ class ImplementRunsOnlyTheRelatedTests(unittest.TestCase):
         self.assertIn("Run only the tests that cover the code you will touch, with the `Related tests` command of the block", text)
         self.assertNotIn("Run the existing tests", text)
 
+    def test_each_cycle_runs_the_criterion_test_and_the_tests_related_to_the_changed_files(self):
+        text = implement_section(8)
+        self.assertIn("In each step, run the test of the criterion and the `Related tests` command with the files that changed", text)
+
+    def test_end_to_end_tests_run_only_when_the_change_touches_the_routes_or_screens_they_walk(self):
+        self.assertIn("An end-to-end test runs only when the change touches a route or a screen it walks", implement_section(8))
+
 
 if __name__ == "__main__":
     unittest.main()
