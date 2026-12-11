@@ -9,9 +9,11 @@ They run over two sets:
 
 | Heuristic | Question | Skip when |
 | --- | --- | --- |
-| Contradiction | Do two criteria, of the version or of a Done issue, ask for different results for the same case? | The two criteria cover different cases, or one of them is already Cancelled |
+| Contradiction | Do two criteria, of the version or of a Done issue, ask for different results for the same case? | The two criteria cover different cases |
+| Duplicate | Is this criterion already met by a delivered issue or covered by two issues of the version? | The two criteria ask for the same result in different places or for different actors |
 
 ## What each answer changes
 
 - Contradiction with a Done issue: the answer changes the new criterion or declares the change of behavior in the new Story, as a criterion that states the new result. The delivered issue is never edited: it is Done and its contract was already met.
 - Contradiction inside the version: the answer changes one of the two draft criteria.
+- Duplicate: propose to drop the criterion or to merge the Stories, and apply it only once the maintainer confirms it. Until then both stay as drafted. A merge into a Done issue is never proposed: drop the new criterion instead.
