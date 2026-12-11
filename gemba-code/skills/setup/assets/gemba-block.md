@@ -11,6 +11,8 @@ The section `setup` writes in the project's `CLAUDE.md`. Field names and their o
 - Integration: <merge | pull request>
 - Language: <language tag>
 - Changelog: <CHANGELOG.md | none>
+- Tests: <command | none>
+- Related tests: <command with {files} | none>
 ```
 
 | Field | Value |
@@ -21,5 +23,7 @@ The section `setup` writes in the project's `CLAUDE.md`. Field names and their o
 | Integration | `merge` when the maintainer works alone: the branch is merged locally into `develop` with `--no-ff` and pushed. `pull request` when there are collaborators: each one opens a pull request and the maintainer reviews it and decides the merge. |
 | Language | The language of the product and the conversation, as a language tag (`es-MX`, `en-US`). |
 | Changelog | `CHANGELOG.md` when the project keeps a changelog, which `release` updates with the notes of each version; `none` when it does not. |
+| Tests | The command that runs the whole suite, once per issue in `review`; `none` when the project has no tests yet. |
+| Related tests | The command that runs only the tests related to a list of files, which `implement` runs in each cycle. `{files}` stands for that list: the changed files when the test runner finds their tests by itself (Jest `--findRelatedTests`, Vitest `related`), otherwise the test files that cover them. `none` when the project has none. |
 
 Components are not part of the block: they are created in Jira when an issue names them, so whoever needs them reads them from Jira at that moment.

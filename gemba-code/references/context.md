@@ -18,7 +18,7 @@ These rules apply to every session in a project that uses Gemba Code. The projec
 
 - Backlog: the item is declared and waits.
 - Implement: when its branch is created from `develop`, before the first change.
-- Review: when its implementation is finished, with every test green, before the merge. No item reaches Done without Review.
+- Review: when its implementation is finished, with the tests of the change green, before the merge. No item reaches Done without Review.
 - Done: when its branch is merged into `develop` and pushed (in `pull request` mode, when the maintainer has merged the pull request and the local `develop` is up to date). A Spike reaches Done when its findings are published and its branch is deleted.
 - Cancelled: from any state, when the person drops the item. Its branch, if any, is deleted without merging.
 - When the item leaves Implement and when it leaves Review, log the real time worked in that state on the item, never a copy of the estimate.
