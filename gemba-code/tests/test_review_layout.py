@@ -29,7 +29,7 @@ class ValidatorBeforeReview(unittest.TestCase):
         self.assertIn("run it", text)
 
     def test_the_issue_moves_to_review_only_when_the_tests_and_the_validator_pass(self):
-        self.assertIn("every test and the validator pass", move_section())
+        self.assertIn("the tests of the change and the validator pass", move_section())
 
     def test_a_failing_validator_keeps_the_issue_in_implement_like_a_failing_test(self):
         text = move_section()
