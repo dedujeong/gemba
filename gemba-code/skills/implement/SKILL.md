@@ -11,6 +11,8 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
+When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead wherever this skill runs the related tests; do not say it again at each step, and never make up a related-tests command.
+
 ## 2. Take the issue
 
 Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do not take it, and say why, when:
