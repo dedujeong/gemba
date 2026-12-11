@@ -37,4 +37,6 @@ Los talleres mecánicos pequeños avisan a mano a cada cliente cuándo le toca s
 | Cliente | Recibe el recordatorio. |
 ```
 
+Para las pruebas, la suite completa es `pnpm test` y las relacionadas con unos archivos son `pnpm vitest related --run {files}`.
+
 En esta sesión no hay conexión a Jira ni a Confluence, no puedes ejecutar comandos ni escribir archivos: escribe en tu respuesta el contenido completo del README.md tal como quedaría.
