@@ -65,5 +65,17 @@ class ImplementEndsWithTheTestsOfTheChangeGreen(unittest.TestCase):
         self.assertIn("When the block has no `Related tests` command, or it is `none`, say it once and run no tests here", text)
 
 
+class ReviewRunsTheFullSuiteOnce(unittest.TestCase):
+    def test_the_full_suite_runs_once_after_the_findings_and_simplify(self):
+        text = read("skills", "review", "SKILL.md").split("### Code reviews of the change")[1].split("## 4. ")[0]
+        self.assertIn("run the full suite once, with the `Tests` command of the block", text)
+        self.assertIn("When no code review was launched, the full suite runs at this same point", text)
+        self.assertNotIn("the project's tests again", text)
+
+    def test_a_failing_test_of_the_full_suite_returns_the_issue_to_implement_naming_it(self):
+        text = read("skills", "review", "SKILL.md").split("### Code reviews of the change")[1].split("## 4. ")[0]
+        self.assertIn("If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test", text)
+
+
 if __name__ == "__main__":
     unittest.main()
