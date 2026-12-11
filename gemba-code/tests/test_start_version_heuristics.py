@@ -73,5 +73,15 @@ class Duplicate(unittest.TestCase):
         self.assertIn("only once the maintainer confirms it", text)
 
 
+class SameSingleRound(unittest.TestCase):
+    def test_questions_name_both_issues_and_the_heuristic(self):
+        section = whole_version_section()
+        self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
+        self.assertIn("in the same single round of the version", section)
+
+    def test_nothing_is_created_while_one_has_no_answer(self):
+        self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
+
+
 if __name__ == "__main__":
     unittest.main()
