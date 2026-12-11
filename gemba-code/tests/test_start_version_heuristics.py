@@ -62,5 +62,16 @@ class Contradiction(unittest.TestCase):
         self.assertIn("The delivered issue is never edited", text)
 
 
+class Duplicate(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Duplicate", rows())
+        self.assertIn("already met by a delivered issue or covered by two issues of the version", rows()["Duplicate"])
+
+    def test_proposes_dropping_or_merging_only_with_confirmation(self):
+        text = read(HEURISTICS)
+        self.assertIn("propose to drop the criterion or to merge the Stories", text)
+        self.assertIn("only once the maintainer confirms it", text)
+
+
 if __name__ == "__main__":
     unittest.main()
