@@ -55,6 +55,13 @@ Before any step of the publication, search the open issues of the version with S
 
 The notes of the version are written once, before step 2 of section 8, and the same notes go to every place that publishes them. When the project has `.github/release-notes.md`, use it; otherwise use `assets/release-notes.md`. Follow the template as it is: its sections, its order and its `**Full Changelog**` link.
 
+The notes come from the issues of the fix version in Done, read with Search issues (`project = <Jira Project> AND fixVersion = "<version>" AND status = Done`):
+
+- A Story goes in Added when it lets someone do something they could not before, and in Changed when something that already existed now works differently.
+- A Bug goes in Fixed.
+- A Task or a Spike goes in only when it changes something the user sees; a Task or a Spike the user does not see stays out.
+- An issue in Cancelled never goes in, nor the release Task.
+
 ## 8. Publish the version
 
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
