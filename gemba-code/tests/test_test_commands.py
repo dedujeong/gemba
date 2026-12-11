@@ -49,6 +49,12 @@ class ImplementRunsOnlyTheRelatedTests(unittest.TestCase):
         self.assertIn("An end-to-end test runs only when the change touches a route or a screen it walks", implement_section(8))
 
 
+class ImplementWithoutARelatedTestCommand(unittest.TestCase):
+    def test_it_says_so_once_and_runs_the_full_suite(self):
+        text = read("skills", "implement", "SKILL.md").split("## 2. ")[0]
+        self.assertIn("When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead", text)
+
+
 class ImplementEndsWithTheTestsOfTheChangeGreen(unittest.TestCase):
     def test_implement_finishes_with_the_tests_of_the_change_green_without_the_full_suite(self):
         text = implement_section(9)
