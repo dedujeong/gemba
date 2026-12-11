@@ -9,7 +9,9 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+
+When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead wherever this skill runs the related tests; do not say it again at each step, and never make up a related-tests command.
 
 ## 2. Take the issue
 
@@ -48,7 +50,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the issue: its criteria (Story) or Done when (Task, Bug), and its links.
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
-- Run the existing tests and note which pass.
+- Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - For a Bug, reproduce it by hand and note what you saw.
 - For an interface Story, read its `### Artboards` section and then, from the `Prototype` section of the `Design` page, only those artboards, never the whole prototype. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
@@ -71,7 +73,7 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 
 ## 8. Build each criterion
 
-Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle:
+Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
 
 1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that passes before the code, or fails for another reason, is wrong: fix the test first.
 2. Green: write the least code that makes it pass.
@@ -91,7 +93,7 @@ Never skip, weaken or delete a test to get green. If the test is wrong, say why 
 
 ## 9. Finish
 
-When every criterion is built and every test is green, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
+When every criterion is built and the tests of the change are green, without running the full suite, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
 
 1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and save it, with all its pages in one list, to a temporary file.
 2. Run `python3 scripts/state_time.py <file> Implement`. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
