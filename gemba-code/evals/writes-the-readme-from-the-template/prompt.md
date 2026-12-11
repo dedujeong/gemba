@@ -4,7 +4,7 @@ description: A repository with no README and no stack gets one from the template
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. El repositorio es nuevo: no tiene código, ni CLAUDE.md, ni README, ni archivos de dependencias. Este es el Product Brief del espacio de Confluence:
+Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. No llevamos changelog. El repositorio es nuevo: no tiene código, ni CLAUDE.md, ni README, ni archivos de dependencias. Este es el Product Brief del espacio de Confluence:
 
 <product-brief>
 # Taller

@@ -5,6 +5,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(ROOT, "skills", "release", "assets", "release-section.md")
 SKILL = os.path.join(ROOT, "skills", "release", "SKILL.md")
+NOTES = os.path.join(ROOT, "skills", "release", "assets", "release-notes.md")
 
 
 def read(path):
@@ -80,6 +81,18 @@ class SkillTagsByThePlugins(unittest.TestCase):
 class SkillAsksWhichWorkflowDeploys(unittest.TestCase):
     def test_it_does_not_pick_one_even_as_its_own_reading(self):
         self.assertIn("not even as your own reading", read(SKILL))
+
+
+class ReleaseNotesTemplate(unittest.TestCase):
+    def test_the_skill_template_has_the_four_sections_and_the_full_changelog(self):
+        text = read(NOTES)
+        for heading in ("## Added", "## Changed", "## Fixed", "## Removed"):
+            self.assertIn(heading, text)
+        self.assertIn("**Full Changelog**", text)
+
+    def test_the_project_template_wins_over_the_skill_one(self):
+        text = read(SKILL)
+        self.assertIn("When the project has `.github/release-notes.md`, use it; otherwise use `assets/release-notes.md`", text)
 
 
 if __name__ == "__main__":
