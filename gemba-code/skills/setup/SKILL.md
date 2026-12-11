@@ -36,6 +36,10 @@ Each value comes from what the person said, from the existing block, or from a r
 | Integration | Only the person knows it: `merge` or `pull request`, as the asset explains. |
 | Language | The language the Product Brief in that space is written in, read with `searchConfluence` and `getConfluenceContent`. If there is no brief, ask. |
 | Changelog | Only the person knows it. Ask whether the project keeps a changelog: `CHANGELOG.md` when it does, `none` when it does not. |
+| Tests | Read from the repository: its package or build files and the commands of its `CLAUDE.md`. The command that runs the whole suite. |
+| Related tests | Read from the repository the same way. The command that runs only the tests related to `{files}`, as the asset explains. |
+
+Propose both test commands from what the repository states, its stack and its test runner (`npx vitest run` and `npx vitest related --run {files}` for Vitest), show them and wait for the person to confirm them or correct them; never write a test command that is not confirmed. When the repository states no stack and no test, both are `none`: write them without asking and say so in the report.
 
 A value you cannot read and the person did not give is asked, never assumed: no default, no guess from another value (the space is not the Jira key just because they often match, and working alone is not assumed). Ask for every missing value in one message, and write nothing until they are answered. A key that does not exist in Jira or Confluence is also asked again.
 
@@ -47,7 +51,7 @@ Follow `assets/gemba-block.md`: same heading, same fields, same order.
 
 - No `CLAUDE.md`: create it with only the block.
 - A `CLAUDE.md` without a `## Gemba` section: add the block at the end. Keep everything that was there, unchanged.
-- A `CLAUDE.md` with a `## Gemba` section: update its six fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
+- A `CLAUDE.md` with a `## Gemba` section: update its eight fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
 
 If you cannot write files, put the whole resulting `CLAUDE.md` in the reply and say that nothing was written.
 
