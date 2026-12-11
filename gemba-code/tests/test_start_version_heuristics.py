@@ -1,0 +1,97 @@
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+START = os.path.join(ROOT, "skills", "start")
+HEURISTICS = os.path.join(START, "references", "version-heuristics.md")
+CALLS = os.path.join(ROOT, "references", "jira-calls.md")
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def whole_version_section():
+    text = read(os.path.join(START, "SKILL.md"))
+    return text.split("### Check the edge cases of a whole version", 1)[1].split("\n## ", 1)[0]
+
+
+def call(name):
+    parts = re.split(r"^## ", read(CALLS), flags=re.M)[1:]
+    return {part.split("\n", 1)[0].strip(): part for part in parts}[name]
+
+
+class RunOncePerVersion(unittest.TestCase):
+    def test_the_reference_exists_in_english(self):
+        text = read(HEURISTICS)
+        self.assertNotRegex(text, r"[¿¡áéíóúñ]")
+        self.assertIn("once per version", text)
+
+    def test_start_runs_it_over_the_draft_and_the_delivered_criteria(self):
+        section = whole_version_section()
+        self.assertIn("references/version-heuristics.md", section)
+        self.assertIn("once per version", section)
+        self.assertIn("draft criteria of every Story of the version", section)
+        self.assertIn("Done issues of the same component", section)
+        self.assertIn("Search delivered issues", section)
+
+    def test_delivered_issues_are_read_with_summary_and_criteria_only(self):
+        found = call("Search delivered issues")
+        self.assertIn("`executeRead`", found)
+        self.assertIn('"fields": ["summary", "description"]', found)
+        self.assertIn('status = Done', found)
+        self.assertIn("Acceptance criteria", found)
+
+
+def rows():
+    text = read(HEURISTICS)
+    return {line.split("|")[1].strip(): line for line in text.splitlines()
+            if line.startswith("| ") and line.count("|") >= 4}
+
+
+class Contradiction(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Contradiction", rows())
+        self.assertIn("different results for the same case", rows()["Contradiction"])
+
+    def test_the_answer_changes_the_new_criterion_never_the_delivered_issue(self):
+        text = read(HEURISTICS)
+        self.assertIn("changes the new criterion or declares the change of behavior", text)
+        self.assertIn("The delivered issue is never edited", text)
+
+
+class Duplicate(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Duplicate", rows())
+        self.assertIn("already met by a delivered issue or covered by two issues of the version", rows()["Duplicate"])
+
+    def test_proposes_dropping_or_merging_only_with_confirmation(self):
+        text = read(HEURISTICS)
+        self.assertIn("propose to drop the criterion or to merge the Stories", text)
+        self.assertIn("only once the maintainer confirms it", text)
+
+
+class SameSingleRound(unittest.TestCase):
+    def test_questions_name_both_issues_and_the_heuristic(self):
+        section = whole_version_section()
+        self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
+        self.assertIn("in the same single round of the version", section)
+
+    def test_nothing_is_created_while_one_has_no_answer(self):
+        self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
+
+
+class NeverInfer(unittest.TestCase):
+    def test_each_gap_lands_in_a_criterion_out_of_scope_or_a_question(self):
+        text = read(HEURISTICS)
+        self.assertRegex(text, r"(?m)^## Where each gap lands")
+        gaps = text.split("## Where each gap lands", 1)[1]
+        for place in ("A criterion", "A line of Out of scope", "A question"):
+            self.assertIn(place, gaps)
+        self.assertIn("Never infer", gaps)
+
+
+if __name__ == "__main__":
+    unittest.main()

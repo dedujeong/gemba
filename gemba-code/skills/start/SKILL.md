@@ -80,7 +80,13 @@ Never invent an artboard. When the page does not exist, or does not say which ar
 
 ### Check the edge cases of a whole version
 
-When Gemba Product's `version-start` hands over the whole release in one request, pass the Stories of every card through the heuristics as above, the Stories of an Epic too, before creating any issue. Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format above. A Story that raises no question does not appear in the round. While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing. When every question is answered, or the round had none, create the whole version without asking for another confirmation.
+When Gemba Product's `version-start` hands over the whole release in one request, pass the Stories of every card through the heuristics as above, the Stories of an Epic too, before creating any issue.
+
+Then read `references/version-heuristics.md` and run it once per version over the draft criteria of every Story of the version and over the Done issues of the same component as each Story, read with Search delivered issues (`searchJiraIssuesUsingJql`), one search per component. Without a connection to Jira, say in the round that the delivered issues could not be read and run it over the version alone.
+
+Each of its questions goes in the same single round of the version, after the questions of the Stories, and names the two issues and the heuristic, with no exception: «Issues: <A> y <B>. Heurística: <nombre>. ¿...?». An issue is named by its key when it has one, a Done issue, and by its Summary while it is a draft (for example: «Issues: TALLER-14 y Notify the customer by email. Heurística: contradicción. ¿...?»).
+
+Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format above. A Story that raises no question does not appear in the round. While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing. When every question is answered, or the round had none, create the whole version without asking for another confirmation.
 
 ## 5. Show it, then create it
 
