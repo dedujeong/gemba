@@ -45,5 +45,22 @@ class RunOncePerVersion(unittest.TestCase):
         self.assertIn("Acceptance criteria", found)
 
 
+def rows():
+    text = read(HEURISTICS)
+    return {line.split("|")[1].strip(): line for line in text.splitlines()
+            if line.startswith("| ") and line.count("|") >= 4}
+
+
+class Contradiction(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Contradiction", rows())
+        self.assertIn("different results for the same case", rows()["Contradiction"])
+
+    def test_the_answer_changes_the_new_criterion_never_the_delivered_issue(self):
+        text = read(HEURISTICS)
+        self.assertIn("changes the new criterion or declares the change of behavior", text)
+        self.assertIn("The delivered issue is never edited", text)
+
+
 if __name__ == "__main__":
     unittest.main()
