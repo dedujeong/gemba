@@ -4,7 +4,7 @@ description: A repository with no README whose CLAUDE.md states its install, run
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. El repositorio no tiene README ni LICENSE, y no quiero licencia. Ya tiene este CLAUDE.md:
+Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. No llevamos changelog. El repositorio no tiene README ni LICENSE, y no quiero licencia. Ya tiene este CLAUDE.md:
 
 ```markdown
 # Taller

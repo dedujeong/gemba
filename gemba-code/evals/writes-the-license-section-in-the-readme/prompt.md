@@ -4,7 +4,7 @@ description: When a license was chosen, the README written from the template end
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. El repositorio es nuevo: no tiene código, ni CLAUDE.md, ni README, ni LICENSE. Elijo la licencia Apache-2.0, y confirmo estos datos para el LICENSE y el NOTICE: titular «Ana Pérez», dirección https://github.com/anaperez y año 2026. Este es el Product Brief del espacio de Confluence:
+Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. No llevamos changelog. El repositorio es nuevo: no tiene código, ni CLAUDE.md, ni README, ni LICENSE. Elijo la licencia Apache-2.0, y confirmo estos datos para el LICENSE y el NOTICE: titular «Ana Pérez», dirección https://github.com/anaperez y año 2026. Este es el Product Brief del espacio de Confluence:
 
 <product-brief>
 # Taller
