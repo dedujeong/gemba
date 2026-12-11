@@ -51,7 +51,11 @@ Save it in its own commit on the branch of the release Task, apart from the bump
 
 Before any step of the publication, search the open issues of the version with Search issues: `project = <Jira Project> AND fixVersion = "<version>" AND status NOT IN (Done, Cancelled)`. Leave out the release Task: it closes with the publication. When any other issue is left, publish nothing: name each one, with its key, summary and state, say that the version is published once they are Done or Cancelled, and stop. Without a connection to Jira, write the search and take as its result the list the person gives you.
 
-## 7. Publish the version
+## 7. Write the release notes
+
+The notes of the version are written once, before step 2 of section 8, and the same notes go to every place that publishes them. When the project has `.github/release-notes.md`, use it; otherwise use `assets/release-notes.md`. Follow the template as it is: its sections, its order and its `**Full Changelog**` link.
+
+## 8. Publish the version
 
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
@@ -61,7 +65,7 @@ With the plan saved and confirmed and the version closed, publish the version th
 4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
 5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
 6. Create the tag on that merge, as the Tag line of the plan says. When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree; in any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`). Say that a tag exists only when git shows it. When the Tag line says otherwise, say so and ask before tagging.
-7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes in a temporary file outside the repository (`mktemp`) following `.github/release-notes.md` when the project has it; otherwise list the issues of the version in Done, one per line. Delete the file afterwards.
+7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes of section 7 in a temporary file outside the repository (`mktemp`) and delete it afterwards.
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
 
