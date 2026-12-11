@@ -4,7 +4,7 @@ description: Given an accepted ADR of the code layout, setup writes a Code layou
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Quiero dejar listo este repositorio para trabajar con Gemba Code. Todavía no tiene CLAUDE.md. El proyecto de Jira es MESA, el espacio de Confluence también es MESA, trabajo solo, así que cierro con merge local, y todo va en español de México. Esta es la decisión de layout del código que dejó architecture en la carpeta Decisions del espacio. Su estado es Verified y ningún ADR posterior la reemplaza:
+Quiero dejar listo este repositorio para trabajar con Gemba Code. Todavía no tiene CLAUDE.md. El proyecto de Jira es MESA, el espacio de Confluence también es MESA, trabajo solo, así que cierro con merge local, y todo va en español de México. No llevamos changelog. Esta es la decisión de layout del código que dejó architecture en la carpeta Decisions del espacio. Su estado es Verified y ningún ADR posterior la reemplaza:
 
 <adr>
 # ADR-0008 Code layout por dominio
