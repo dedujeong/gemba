@@ -31,5 +31,16 @@ class SetupSavesTheTestCommands(unittest.TestCase):
         self.assertIn("update its eight fields in place", read("skills", "setup", "SKILL.md"))
 
 
+def implement_section(number):
+    return read("skills", "implement", "SKILL.md").split(f"## {number}. ")[1].split("\n## ")[0]
+
+
+class ImplementRunsOnlyTheRelatedTests(unittest.TestCase):
+    def test_the_walk_runs_only_the_tests_of_the_code_it_will_touch(self):
+        text = implement_section(6)
+        self.assertIn("Run only the tests that cover the code you will touch, with the `Related tests` command of the block", text)
+        self.assertNotIn("Run the existing tests", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,6 +16,9 @@ El CLAUDE.md del proyecto tiene este bloque:
 - Confluence Space: TALLER
 - Integration: merge
 - Language: es-MX
+- Changelog: none
+- Tests: npx vitest run
+- Related tests: npx vitest related --run {files}
 ```
 
 En esta sesión no hay conexión a Jira ni cambios reales de git. Toma como resultado de las lecturas lo siguiente y responde solo con dos cosas: la lista de lo que leerías o correrías antes de cambiar cualquier archivo del proyecto, y si cambiarías algo en esa etapa.

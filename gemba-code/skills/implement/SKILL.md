@@ -9,7 +9,7 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
 ## 2. Take the issue
 
@@ -48,7 +48,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the issue: its criteria (Story) or Done when (Task, Bug), and its links.
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
-- Run the existing tests and note which pass.
+- Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - For a Bug, reproduce it by hand and note what you saw.
 - For an interface Story, read its `### Artboards` section and then, from the `Prototype` section of the `Design` page, only those artboards, never the whole prototype. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
