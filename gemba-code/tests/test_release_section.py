@@ -77,5 +77,10 @@ class SkillTagsByThePlugins(unittest.TestCase):
         self.assertIn("in any other repository, the tag is `vX.Y.Z`", read(SKILL))
 
 
+class SkillAsksWhichWorkflowDeploys(unittest.TestCase):
+    def test_it_does_not_pick_one_even_as_its_own_reading(self):
+        self.assertIn("not even as your own reading", read(SKILL))
+
+
 if __name__ == "__main__":
     unittest.main()
