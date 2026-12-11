@@ -10,6 +10,7 @@ The section `setup` writes in the project's `CLAUDE.md`. Field names and their o
 - Confluence Space: <Confluence space key>
 - Integration: <merge | pull request>
 - Language: <language tag>
+- Changelog: <CHANGELOG.md | none>
 ```
 
 | Field | Value |
@@ -19,5 +20,6 @@ The section `setup` writes in the project's `CLAUDE.md`. Field names and their o
 | Confluence Space | The key of the product's Confluence space. |
 | Integration | `merge` when the maintainer works alone: the branch is merged locally into `develop` with `--no-ff` and pushed. `pull request` when there are collaborators: each one opens a pull request and the maintainer reviews it and decides the merge. |
 | Language | The language of the product and the conversation, as a language tag (`es-MX`, `en-US`). |
+| Changelog | `CHANGELOG.md` when the project keeps a changelog, which `release` updates with the notes of each version; `none` when it does not. |
 
 Components are not part of the block: they are created in Jira when an issue names them, so whoever needs them reads them from Jira at that moment.

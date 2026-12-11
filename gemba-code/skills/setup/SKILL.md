@@ -35,6 +35,7 @@ Each value comes from what the person said, from the existing block, or from a r
 | Confluence Space | The key the person names. Check that it exists with `executeRead` → `listConfluenceSpaces` (`keys`: the key). If they named none, list the spaces and ask which one. Each product has its own Jira project and its own Confluence space. |
 | Integration | Only the person knows it: `merge` or `pull request`, as the asset explains. |
 | Language | The language the Product Brief in that space is written in, read with `searchConfluence` and `getConfluenceContent`. If there is no brief, ask. |
+| Changelog | Only the person knows it. Ask whether the project keeps a changelog: `CHANGELOG.md` when it does, `none` when it does not. |
 
 A value you cannot read and the person did not give is asked, never assumed: no default, no guess from another value (the space is not the Jira key just because they often match, and working alone is not assumed). Ask for every missing value in one message, and write nothing until they are answered. A key that does not exist in Jira or Confluence is also asked again.
 
@@ -46,7 +47,7 @@ Follow `assets/gemba-block.md`: same heading, same fields, same order.
 
 - No `CLAUDE.md`: create it with only the block.
 - A `CLAUDE.md` without a `## Gemba` section: add the block at the end. Keep everything that was there, unchanged.
-- A `CLAUDE.md` with a `## Gemba` section: update its five fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
+- A `CLAUDE.md` with a `## Gemba` section: update its six fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
 
 If you cannot write files, put the whole resulting `CLAUDE.md` in the reply and say that nothing was written.
 

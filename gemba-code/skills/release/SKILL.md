@@ -11,7 +11,7 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language` and `Changelog`. A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
