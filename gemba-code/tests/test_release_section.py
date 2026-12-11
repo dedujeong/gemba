@@ -54,5 +54,33 @@ class SkillSavesTheSection(unittest.TestCase):
         self.assertIn("never copies the steps of the deploy", read(SKILL))
 
 
+class SkillSaysWhenItRuns(unittest.TestCase):
+    def test_it_runs_after_version_close_and_before_the_next_version_start(self):
+        self.assertIn(
+            "after Gemba Product's `version-close` and before the `version-start` of the next version",
+            read(SKILL),
+        )
+
+
+class SkillTagsByThePlugins(unittest.TestCase):
+    def test_a_repository_with_several_plugins_tags_with_claude_plugin_tag(self):
+        text = read(SKILL)
+        self.assertIn("When `plugins` lists two or more", text)
+        self.assertIn("`claude plugin tag <plugin> --push`", text)
+
+    def test_the_tag_is_created_and_checked_before_its_push(self):
+        text = read(SKILL)
+        self.assertIn("create it in its own command", text)
+        self.assertIn("`git tag -l vX.Y.Z`", text)
+
+    def test_any_other_repository_tags_vX_Y_Z(self):
+        self.assertIn("in any other repository, the tag is `vX.Y.Z`", read(SKILL))
+
+
+class SkillAsksWhichWorkflowDeploys(unittest.TestCase):
+    def test_it_does_not_pick_one_even_as_its_own_reading(self):
+        self.assertIn("not even as your own reading", read(SKILL))
+
+
 if __name__ == "__main__":
     unittest.main()
