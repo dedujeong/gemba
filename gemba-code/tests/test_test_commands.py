@@ -83,5 +83,12 @@ class ReviewRunsTheFullSuiteOnce(unittest.TestCase):
         self.assertIn("If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test", text)
 
 
+class MethodRules(unittest.TestCase):
+    def test_review_needs_the_tests_of_the_change_and_the_merge_still_needs_every_test(self):
+        text = read("references", "context.md")
+        self.assertIn("- Review: when its implementation is finished, with the tests of the change green, before the merge.", text)
+        self.assertIn("- Before the merge into `develop`, every test passes.", text)
+
+
 if __name__ == "__main__":
     unittest.main()
