@@ -4,7 +4,7 @@ description: Setup turns off the Claude attribution in the project's settings.js
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. El repositorio ya tiene este .claude/settings.json:
+Quiero dejar listo este repositorio para trabajar con Gemba Code. El proyecto de Jira es TALLER, el espacio de Confluence es TALLER, trabajo solo, así que cierro con merge local, y todo va en español de México. No llevamos changelog. El repositorio ya tiene este .claude/settings.json:
 
 <settings-json>
 {

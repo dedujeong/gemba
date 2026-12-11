@@ -4,7 +4,7 @@ description: Running setup again on a project that already has its data leaves e
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 ---
-Vuelve a correr la configuración de Gemba Code en este repositorio: ya somos dos, así que ahora cerramos con pull request. Lo demás sigue igual. Este es el CLAUDE.md actual:
+Vuelve a correr la configuración de Gemba Code en este repositorio: ya somos dos, así que ahora cerramos con pull request. Lo demás sigue igual, y no llevamos changelog. Este es el CLAUDE.md actual:
 
 <claude-md>
 # Mesa
