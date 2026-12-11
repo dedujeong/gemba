@@ -17,3 +17,13 @@ They run over two sets:
 - Contradiction with a Done issue: the answer changes the new criterion or declares the change of behavior in the new Story, as a criterion that states the new result. The delivered issue is never edited: it is Done and its contract was already met.
 - Contradiction inside the version: the answer changes one of the two draft criteria.
 - Duplicate: propose to drop the criterion or to merge the Stories, and apply it only once the maintainer confirms it. Until then both stay as drafted. A merge into a Done issue is never proposed: drop the new criterion instead.
+
+## Where each gap lands
+
+A gap that a version heuristic finds ends in exactly one of three places:
+
+- A criterion: only when the Product Brief, the Story Map, the card or the maintainer's answer decides the case.
+- A line of Out of scope: only when the brief or the Story Map leave it out, in their words.
+- A question to the maintainer: everything else.
+
+Never infer a result to close a gap: do not pick one of two contradicting criteria, and do not drop or merge a duplicate, without the maintainer's answer.
