@@ -95,7 +95,7 @@ class SimplifyAndTestsAgain(unittest.TestCase):
         text = code_reviews_section()
         self.assertIn("With the findings resolved", text)
         self.assertIn("`/simplify`", text)
-        self.assertLess(text.index("`/simplify`"), text.index("the project's tests again"))
+        self.assertLess(text.index("`/simplify`"), text.index("run the full suite once, with the `Tests` command of the block"))
 
     def test_simplify_runs_only_when_reviews_were_launched(self):
         self.assertIn("only when code reviews were launched", code_reviews_section())
