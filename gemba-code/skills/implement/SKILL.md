@@ -71,7 +71,7 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 
 ## 8. Build each criterion
 
-Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle:
+Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
 
 1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that passes before the code, or fails for another reason, is wrong: fix the test first.
 2. Green: write the least code that makes it pass.
