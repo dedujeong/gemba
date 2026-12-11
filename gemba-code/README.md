@@ -2,7 +2,7 @@
 
 Development for Claude Code: from a closed Story Map to released versions, with every issue declared in Jira and driven to done.
 
-Gemba Product ends discovery with a closed Story Map. Gemba Code picks it up there: it declares each issue of the version in Jira with its acceptance criteria and estimate, and takes each one from its branch to the merge. The version itself is opened and closed with Gemba Product's `version-start` and `version-close`; publishing the release (merging `develop` into `main`, tagging, creating the GitHub release and releasing the fix version) is done by hand for now.
+Gemba Product ends discovery with a closed Story Map. Gemba Code picks it up there: it declares each issue of the version in Jira with its acceptance criteria and estimate, and takes each one from its branch to the merge. The version itself is opened and closed with Gemba Product's `version-start` and `version-close`; publishing the release (merging `develop` into `main`, tagging, creating the GitHub release and releasing the fix version) is done by `release`, after `version-close` and before the next `version-start`.
 
 ## Install
 

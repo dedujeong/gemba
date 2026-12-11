@@ -7,9 +7,11 @@ description: Publish a version of the project. The first time, define the releas
 
 You publish one version of the project. Before publishing anything you need its release plan: where the version is bumped, how the tag is named, how the project is deployed and how the deploy is checked. Every project keeps it in the `## Release` section of its `CLAUDE.md`. When the section is missing, you define the plan with judgment and the maintainer confirms it.
 
+It runs after Gemba Product's `version-close` and before the `version-start` of the next version: the work of the version is closed, and the next one is not opened until this one is published.
+
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
@@ -18,6 +20,7 @@ Run `python3 scripts/release_facts.py <repository root>`. It reads files only an
 - `section`: the `## Release` section of `CLAUDE.md`, or null when there is none.
 - `missing`: each file the section names that no longer exists.
 - `deploy_on_main`: each workflow that runs on a push to `main`.
+- `plugins`: each Claude plugin manifest of the repository.
 
 With a section, follow it, as in section 3. Without one, define the plan, as in section 4.
 
@@ -33,7 +36,7 @@ Read the repository as a person would, not against a list: its version files, wh
 
 - Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 5; later releases have no branch and no commit.
 - Tag: the form the existing tags already follow.
-- Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose: name them all and ask the maintainer which one is the deploy. When it is empty, the project has no deploy: the line is `none`, say so, and propose to the maintainer a Task to build the deploy, declared with `start`, even when an ADR already decides the hosting. Never write, create or draft a deploy workflow: it needs the hosting, its accounts and its secrets, which are decided outside `release`.
+- Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose, not even as your own reading to confirm: name them all, with what each one runs, and ask the maintainer which one is the deploy. When it is empty, the project has no deploy: the line is `none`, say so, and propose to the maintainer a Task to build the deploy, declared with `start`, even when an ADR already decides the hosting. Never write, create or draft a deploy workflow: it needs the hosting, its accounts and its secrets, which are decided outside `release`.
 - Check: how you know the deploy worked.
 
 Propose the plan to the maintainer in one message, with the reason of each line, and publish nothing until they confirm it: no branch, no commit, no tag, no push and no change in Jira. Only an explicit confirmation counts. When the maintainer confirms it with a correction to one part, the plan is the proposed one with that correction: save it without proposing it again in full and without asking for another confirmation.
@@ -43,6 +46,49 @@ Propose the plan to the maintainer in one message, with the reason of each line,
 Once the maintainer confirms it, write the plan as the `## Release` section of `CLAUDE.md`, following `assets/release-section.md`. The section names the file where each step lives and never copies the steps of the deploy: they stay in their workflow, so a change of hosting changes that workflow and not this section.
 
 Save it in its own commit on the branch of the release Task, apart from the bump: `docs: save the release plan`. The branch is `task/<KEY>-<slug>`, from `develop`, with the key and the Summary of the release Task of the version; create it if it does not exist yet. Never commit on `develop` or `main`.
+
+## 6. Check that the version is closed
+
+Before any step of the publication, search the open issues of the version with Search issues: `project = <Jira Project> AND fixVersion = "<version>" AND status NOT IN (Done, Cancelled)`. Leave out the release Task: it closes with the publication. When any other issue is left, publish nothing: name each one, with its key, summary and state, say that the version is published once they are Done or Cancelled, and stop. Without a connection to Jira, write the search and take as its result the list the person gives you.
+
+## 7. Publish the version
+
+With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
+
+1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
+2. Bump the version in every file of the Version line of the plan, and nothing else, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
+3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
+4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
+5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
+6. Create the tag on that merge, as the Tag line of the plan says. When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree; in any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`). Say that a tag exists only when git shows it. When the Tag line says otherwise, say so and ask before tagging.
+7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes in a temporary file outside the repository (`mktemp`) following `.github/release-notes.md` when the project has it; otherwise list the issues of the version in Done, one per line. Delete the file afterwards.
+8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
+9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
+
+### In pull request mode
+
+When `Integration` is `pull request`, nothing is merged here: the maintainer merges each pull request on GitHub, always as a merge commit. Steps 3 and 4 become:
+
+3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>"`. Stop and say that the maintainer merges it.
+4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<Product> vX.Y.Z"`. Stop and say that the maintainer merges it.
+
+Step 5 is that merge: `git switch main` and `git pull origin main` once it is merged. The tag and every step after it start only from a `main` that already has it. Never run `gh pr merge` or `git merge` in this mode.
+
+### Resume from the first pending step
+
+A release can stop halfway: a push refused, a test red, a call to Jira that fails. Then stop at that step: say which step failed and what it reported, and leave the release Task out of Done. Never redo a step to get past one that failed.
+
+Every run, before step 1, find where the release is, so it goes on from the first pending step and never repeats one that is done:
+
+- Git: `git fetch origin`, then `python3 scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag>`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
+- GitHub: the release exists when `gh release view <tag>` finds it.
+- Jira: the fix version is released when List the versions gives `released: true`; the Task's state says which moves are left.
+
+Start at the first step that is not done and go on in order from there.
+
+Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog and run `python3 ../implement/scripts/state_time.py <file> <state>`, never copying the estimate. Every push is asked of the maintainer first, as every push of the method.
+
+When the Version line is `none`, there is no bump: step 2 is left out. On the first release the branch still exists for the commit of `## Release`; on later releases there is no branch, so steps 1 to 3 are left out and the Task moves to Implement and Review without a branch.
 
 ## Style
 

@@ -11,6 +11,8 @@ It prints a JSON object with:
   path from the repository root: a push filtered to `main` (on one line or as a block list) or
   a push with no branch filter. A schedule, a manual run, a push of tags only, a push to other
   branches or one that ignores `main` does not count, nor a `push:` key outside `on:`.
+- `plugins`: each `.claude-plugin/plugin.json` of the repository, as a path from its root, leaving out hidden folders
+  and `node_modules`.
 
 It only reads files; deciding the plan is left to whoever reads its output.
 """
@@ -91,12 +93,22 @@ def deploy_on_main(root):
     return found
 
 
+def plugins(root):
+    found = []
+    for folder, subfolders, files in os.walk(root):
+        subfolders[:] = sorted(d for d in subfolders if d == ".claude-plugin" or not (d.startswith(".") or d == "node_modules"))
+        if os.path.basename(folder) == ".claude-plugin" and "plugin.json" in files:
+            found.append(os.path.relpath(os.path.join(folder, "plugin.json"), root))
+    return sorted(found)
+
+
 def main(root):
     section = release_section(root)
     print(json.dumps({
         "section": section,
         "missing": missing_paths(root, section),
         "deploy_on_main": deploy_on_main(root),
+        "plugins": plugins(root),
     }, indent=2))
 
 
