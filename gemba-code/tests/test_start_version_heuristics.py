@@ -83,5 +83,15 @@ class SameSingleRound(unittest.TestCase):
         self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
 
 
+class NeverInfer(unittest.TestCase):
+    def test_each_gap_lands_in_a_criterion_out_of_scope_or_a_question(self):
+        text = read(HEURISTICS)
+        self.assertRegex(text, r"(?m)^## Where each gap lands")
+        gaps = text.split("## Where each gap lands", 1)[1]
+        for place in ("A criterion", "A line of Out of scope", "A question"):
+            self.assertIn(place, gaps)
+        self.assertIn("Never infer", gaps)
+
+
 if __name__ == "__main__":
     unittest.main()
