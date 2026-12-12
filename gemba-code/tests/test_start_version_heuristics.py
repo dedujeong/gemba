@@ -131,6 +131,16 @@ class SameSingleRound(unittest.TestCase):
         self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
         self.assertIn("in the same single round of the version", section)
 
+    def test_every_version_heuristic_is_in_the_same_table(self):
+        for name in ("Contradiction", "Duplicate", "Missing producer", "Next consumer", "Order"):
+            self.assertIn(name, rows())
+
+    def test_each_question_uses_the_format_of_its_origin(self):
+        section = whole_version_section()
+        self.assertIn("each question in the format of its origin", section)
+        self.assertIn("«Criterio: <criterio>. Heurística: <nombre>. ¿...?»", section)
+        self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
+
     def test_nothing_is_created_while_one_has_no_answer(self):
         self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
 
