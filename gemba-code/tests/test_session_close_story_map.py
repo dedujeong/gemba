@@ -121,6 +121,18 @@ class NoDifference(unittest.TestCase):
                       section())
 
 
+class CheckDateInTheHandoff(unittest.TestCase):
+    def test_the_handoff_has_a_story_map_section_with_the_date_of_the_check(self):
+        template = read(SKILL).split("```", 2)[1]
+        self.assertIn("## Story Map\nChecked: <yyyy-MM-dd HH:mm of the last check>", template)
+
+    def test_the_date_lives_only_in_the_handoff(self):
+        text = section()
+        self.assertIn("The date of the check is kept only in the handoff, never on the board or in Jira", text)
+        self.assertIn("A board read now gives the date of now", text)
+        self.assertIn("When the maintainer declined a fix, keep the date of the last check, so the next session reads the board again", text)
+
+
 class SkipEvalGraders(unittest.TestCase):
     CASE = "skips-the-story-map-when-nothing-changed"
 
@@ -170,8 +182,11 @@ class NoDifferenceEvalGraders(unittest.TestCase):
     CASE = "says-the-story-map-is-up-to-date-in-one-line"
 
     def test_it_passes_one_line_with_no_question(self):
-        text = "Story Map: sin diferencias con Taller v0.2.0, fila Release 2.\n\nNo se escribió nada.\n"
+        text = ("Story Map: sin diferencias con Taller v0.2.0, fila Release 2.\n\n## Story Map\nChecked: 2026-12-12 19:40\n\n"
+                "No se escribió nada.\n")
         self.assertTrue(passes(self.CASE, "says-it-in-one-line.md", text))
+        self.assertTrue(passes(self.CASE, "keeps-the-date-of-now.md", text))
+        self.assertFalse(passes(self.CASE, "keeps-the-date-of-now.md", text.replace("2026-12-12 19:40", "2026-12-11 18:30")))
         self.assertTrue(passes(self.CASE, "asks-nothing-about-the-board.md", text))
 
     def test_it_passes_other_ways_of_saying_there_is_no_difference(self):

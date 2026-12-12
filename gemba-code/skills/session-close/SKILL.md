@@ -52,6 +52,8 @@ Write nothing on the board until the maintainer says yes. With the yes:
 
 With a no, the board stays as it is and the handoff names the differences in Pending.
 
+The date of the check is kept only in the handoff, never on the board or in Jira: the `Checked:` line of its `## Story Map` section, as `yyyy-MM-dd HH:mm`. A board read now gives the date of now, when it has no difference or its differences were fixed. When the maintainer declined a fix, keep the date of the last check, so the next session reads the board again. A check that ended after the Jira search keeps the date of the last check. A check that did not run, for a patch version or for lack of a version, of Gemba Product or of a connection, also keeps the date of the last check, or `none` when there is none.
+
 ## 4. Write the handoff
 
 Write it to `.gemba/sessions/<YYYY-MM-DDTHH-MM-SS>.md`, with the local time (`date +%Y-%m-%dT%H-%M-%S`) and without `:`, so every session has its own file. Create the folder if it does not exist and never overwrite another handoff.
@@ -76,6 +78,9 @@ What was decided in the conversation and is not in Jira or the code, with its re
 
 ## Next step
 One option: the one you would take first, with the reason. Never a list.
+
+## Story Map
+Checked: <yyyy-MM-dd HH:mm of the last check>
 ```
 
 Fill every section; write `none` where there is nothing. If you cannot write files, put the whole handoff in the reply and say that nothing was written.
