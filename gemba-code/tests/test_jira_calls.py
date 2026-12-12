@@ -6,7 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REFERENCE = os.path.join(ROOT, "references", "jira-calls.md")
 SKILLS_THAT_CALL_JIRA = ("implement", "review", "close", "session-start", "session-close", "start", "setup")
 READS = ("Read an issue", "Read the state of an issue", "Search issues", "Read the changelog",
-         "Find a project", "List the components", "List the versions", "Search delivered issues")
+         "Find a project", "List the components", "List the versions", "Search delivered issues",
+         "Search changed issues of a version")
 WRITES = ("Log the time", "Create an issue", "Link two issues", "Edit an issue")
 
 

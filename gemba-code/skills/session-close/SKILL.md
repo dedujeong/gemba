@@ -27,6 +27,12 @@ Read the facts now, never from memory:
 
 What only the conversation knows is yours to summarize: what was decided and why, what was left half done, what is still open and what comes next. Write only what happened in this session; never invent. Without a connection to Jira, say so in the Version section and write the rest from git.
 
+### Check the Story Map
+
+Only when the session has an open fix version: the one of the issue in progress or, with no issue in progress, the earliest unreleased version of List the versions (`getJiraProjectVersions`). The check compares the Story Map of the product with the issues of that version, and reads the board only when Jira changed since the last check. A patch version, whose third number is not 0 (`v0.3.1`), never touches the Story Map: skip the check.
+
+The last check is the date of the `Checked:` line in the `## Story Map` section of the latest handoff that has one, among those of `.gemba/sessions/`. Ask Jira with Search changed issues of a version (`searchJiraIssuesUsingJql`): the issues of the version created or moved to another state since that date, with only their key, state and fix version. When there is a last check and the search returns no issue, the check ends here: do not read the board, and the new handoff keeps that same date. With no last check, the board is read.
+
 ## 4. Write the handoff
 
 Write it to `.gemba/sessions/<YYYY-MM-DDTHH-MM-SS>.md`, with the local time (`date +%Y-%m-%dT%H-%M-%S`) and without `:`, so every session has its own file. Create the folder if it does not exist and never overwrite another handoff.
