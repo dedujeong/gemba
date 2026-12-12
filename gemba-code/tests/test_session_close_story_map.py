@@ -65,6 +65,34 @@ class SkipWhenNothingChanged(unittest.TestCase):
         self.assertIn("When there is a last check and the search returns no issue, the check ends here: do not read the board", text)
 
 
+class CompareWithJira(unittest.TestCase):
+    def test_it_reads_the_issues_of_the_version_and_of_the_cards_in_one_search(self):
+        found = call("Read the issues of the board")
+        self.assertIn("`executeRead`", found)
+        self.assertIn('fixVersion = \\"<version>\\" OR key in (<keys>)', found)
+        self.assertIn('"fields": ["status", "issuetype", "fixVersions"]', found)
+        self.assertIn("When the board has no card, leave out `OR key in (<keys>)`", found)
+
+    def test_it_reads_the_board_of_the_product_once_and_runs_the_script_of_gemba_product(self):
+        text = section()
+        self.assertIn('title ~ \"Story Map\"', text)
+        self.assertIn("take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it", text)
+        self.assertIn("Read the board once", text)
+        self.assertIn("compare_story_map.py <board> --keys", text)
+        self.assertIn("Read the issues of the board", text)
+        self.assertIn("compare_story_map.py <board> <issues> --version", text)
+
+    def test_it_finds_the_script_installed_or_next_to_gemba_code(self):
+        text = section()
+        self.assertIn("~/.claude/plugins/cache/*/gemba-product/", text)
+        self.assertIn("../../../gemba-product/skills/story-map/scripts/compare_story_map.py", text)
+        self.assertIn("say that the check needs Gemba Product and write the handoff without it", text)
+
+    def test_the_script_exists_where_the_skill_looks_for_it_in_the_repository(self):
+        path = os.path.join(ROOT, "skills", "session-close", "../../../gemba-product/skills/story-map/scripts/compare_story_map.py")
+        self.assertTrue(os.path.exists(os.path.normpath(path)))
+
+
 class SkipEvalGraders(unittest.TestCase):
     CASE = "skips-the-story-map-when-nothing-changed"
 

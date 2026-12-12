@@ -33,6 +33,14 @@ Only when the session has an open fix version: the one of the issue in progress 
 
 The last check is the date of the `Checked:` line in the `## Story Map` section of the latest handoff that has one, among those of `.gemba/sessions/`. Ask Jira with Search changed issues of a version (`searchJiraIssuesUsingJql`): the issues of the version created or moved to another state since that date, with only their key, state and fix version. When there is a last check and the search returns no issue, the check ends here: do not read the board, and the new handoff keeps that same date. With no last check, the board is read.
 
+The comparison is done by `compare_story_map.py`, a script of Gemba Product. Look for it in the highest version folder of `~/.claude/plugins/cache/*/gemba-product/`, under `skills/story-map/scripts/`, and, in a working copy of the plugins, at `../../../gemba-product/skills/story-map/scripts/compare_story_map.py` from this skill's folder. When it is in neither place, say that the check needs Gemba Product and write the handoff without it. Without a connection to Confluence, say that the Story Map could not be read and write the handoff without the check.
+
+1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with `searchConfluence`, `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
+2. Read the board once with `getConfluenceContent` (`content_format: svg`) and save the SVG exactly as it comes to a temporary file, `<board>`.
+3. List its cards with `python3 compare_story_map.py <board> --keys`.
+4. Read the issues of the version and of those cards with Read the issues of the board (`searchJiraIssuesUsingJql`), and save them to a temporary file, `<issues>`. When the board has no card, the search has only the version.
+5. Run `python3 compare_story_map.py <board> <issues> --version "<version>"`. It names the row of the version and each difference: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`). The script decides the differences, never you. When it gives no row, because no card of the version is on the board, ask the maintainer which row is the version's and run it again with `--row "<row>"`.
+
 ## 4. Write the handoff
 
 Write it to `.gemba/sessions/<YYYY-MM-DDTHH-MM-SS>.md`, with the local time (`date +%Y-%m-%dT%H-%M-%S`) and without `:`, so every session has its own file. Create the folder if it does not exist and never overwrite another handoff.
