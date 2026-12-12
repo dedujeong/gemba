@@ -90,6 +90,23 @@ class MissingProducer(unittest.TestCase):
         self.assertIn("or ask when no issue of the version is the one to produce it", text)
 
 
+class NextConsumer(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Next consumer", rows())
+        self.assertIn("card of a next release or of Later", rows()["Next consumer"])
+
+    def test_runs_over_the_cards_of_the_next_releases_and_later(self):
+        self.assertIn("The cards of the next releases and of Later of the Story Map", read(HEURISTICS))
+        section = whole_version_section()
+        self.assertIn("cards of the next releases and of Later", section)
+        self.assertIn("the Story Map could not be read", section)
+
+    def test_always_asks_to_anticipate_or_leave_out_of_scope_in_the_card_words(self):
+        text = read(HEURISTICS)
+        self.assertIn("Next consumer: always ask whether to anticipate it as a criterion", text)
+        self.assertIn("or leave it in Out of scope in the words of the card", text)
+
+
 class SameSingleRound(unittest.TestCase):
     def test_questions_name_both_issues_and_the_heuristic(self):
         section = whole_version_section()
