@@ -50,96 +50,98 @@ LATER = "Later"
 KINDS = ("missing-card", "done-in-later", "outside-row")
 
 
-def card_rows(svg):
-    """{key: (row, card)} for each issue card of the board, read the way read_story_map.py reads it."""
+def read(svg):
+    """The board read once, the way read_story_map.py reads it: its labels, its bands, the names of its releases in
+    board order and {key: (row, card)} for each issue card."""
     labels, bands = read_bands(svg)
-    return {s["key"]: (l["name"], s) for l in labels if l["name"] not in BACKBONE for s in bands[l["name"]] if s["key"]}
+    names = [l["name"] for l in labels if l["name"] not in BACKBONE]
+    cards = {s["key"]: (name, s) for name in names for s in bands[name] if s["key"]}
+    return labels, bands, names, cards
+
+
+def key_order(key):
+    project, number = key.rsplit("-", 1)
+    return project, int(number)
 
 
 def keys(svg):
-    return sorted(card_rows(svg), key=lambda k: (k.split("-")[0], int(k.split("-")[1])))
+    return sorted(read(svg)[3], key=key_order)
 
 
 def fields(issue):
     f = issue["fields"]
-    return {"status": (f.get("status") or {}).get("name", ""), "type": (f.get("issuetype") or {}).get("name", ""),
+    return {"status": (f.get("status") or {}).get("name", "").lower(), "type": (f.get("issuetype") or {}).get("name", ""),
             "versions": [v["name"] for v in f.get("fixVersions") or []]}
 
 
-def row_of(version, cards, issues):
+def row_of(version, names, cards, issues):
     """The row, never Later, with most cards of the version; on a tie, the one that comes first on the board."""
     counts = Counter(row for key, (row, _) in cards.items()
                      if row != LATER and key in issues and version in issues[key]["versions"])
-    if not counts:
-        return None
-    top = max(counts.values())
-    return next(row for row in dict.fromkeys(row for row, _ in sorted(cards.values(), key=lambda c: c[1]["y"]))
-                if counts.get(row) == top)
+    return max((name for name in names if name in counts), key=counts.get, default=None)
+
+
+def differences(board, found, version, row=None):
+    _, _, names, cards = board
+    issues = {i["key"]: fields(i) for i in found["issues"]}
+    if row is not None and row not in names:
+        raise ValueError(f'No release labeled "{row}" on the board; the labels are: {", ".join(names)}')
+    row = row or row_of(version, names, cards, issues)
+    diffs = []
+    for key, issue in issues.items():
+        if version in issue["versions"] and issue["status"] != "cancelled" and key not in cards and issue["type"] == "Story":
+            diffs.append({"kind": "missing-card", "key": key, "from": None, "to": row})
+    for key, (where, _) in cards.items():
+        issue = issues.get(key)
+        if issue is None or issue["status"] == "cancelled":
+            continue
+        if where == LATER and issue["status"] == "done":
+            own = next(iter(issue["versions"]), None)
+            to = row if own == version else row_of(own, names, cards, issues)
+            diffs.append({"kind": "done-in-later", "key": key, "from": where, "to": to})
+        elif version in issue["versions"] and row and where != row:
+            diffs.append({"kind": "outside-row", "key": key, "from": where, "to": row})
+    diffs.sort(key=lambda d: (KINDS.index(d["kind"]), *key_order(d["key"])))
+    return {"version": version, "row": row, "differences": diffs}
 
 
 def compare(svg, found, version, row=None):
-    cards = card_rows(svg)
-    issues = {i["key"]: fields(i) for i in found["issues"]}
-    if row is not None:
-        names = [l["name"] for l in read_bands(svg)[0] if l["name"] not in BACKBONE]
-        if row not in names:
-            raise ValueError(f'No release labeled "{row}" on the board; the labels are: {", ".join(names)}')
-    row = row or row_of(version, cards, issues)
-    differences = []
-    for key, issue in issues.items():
-        if version not in issue["versions"] or issue["status"].lower() == "cancelled":
-            continue
-        if key not in cards and issue["type"] == "Story":
-            differences.append({"kind": "missing-card", "key": key, "from": None, "to": row})
-    for key, (where, _) in cards.items():
-        issue = issues.get(key)
-        if issue is None or issue["status"].lower() == "cancelled":
-            continue
-        if where == LATER and issue["status"].lower() == "done":
-            own = issue["versions"][0] if issue["versions"] else None
-            to = row if own == version else (row_of(own, cards, issues) if own else None)
-            differences.append({"kind": "done-in-later", "key": key, "from": where, "to": to})
-        elif version in issue["versions"] and row and where != row:
-            differences.append({"kind": "outside-row", "key": key, "from": where, "to": row})
-    differences.sort(key=lambda d: (KINDS.index(d["kind"]), d["key"].split("-")[0], int(d["key"].split("-")[1])))
-    return {"version": version, "row": row, "differences": differences}
+    return differences(read(svg), found, version, row)
 
 
 def fix_patch(svg, found, version, tasks, site, row=None):
     """The patch for the differences that go into the row of the version, and the ones it leaves out."""
-    result = compare(svg, found, version, row)
+    board = read(svg)
+    labels, bands, _, cards = board
+    result = differences(board, found, version, row)
     row = result["row"]
     if row is None:
         raise ValueError(f"No card of {version} is on the board: give its row with --row")
     fixing = [d for d in result["differences"] if d["to"] == row]
     left = [d for d in result["differences"] if d["to"] != row]
-    labels, bands = read_bands(svg)
     columns = {s["text"]: s["x"] for s in bands.get("Tasks", [])}
-    missing = [d["key"] for d in fixing if d["kind"] == "missing-card" and d["key"] not in tasks]
+    new_cards = [d["key"] for d in fixing if d["kind"] == "missing-card"]
+    missing = [key for key in new_cards if key not in tasks]
     if missing:
         raise ValueError("Name the task of each Story without a card with --task KEY=TASK: " + ", ".join(missing))
-    unknown = [tasks[d["key"]] for d in fixing if d["kind"] == "missing-card" and tasks[d["key"]] not in columns]
+    unknown = [tasks[key] for key in new_cards if tasks[key] not in columns]
     if unknown:
         raise ValueError(f'No task "{unknown[0]}" on the board; the tasks are: {", ".join(columns)}')
 
-    cards = card_rows(svg)
-    moving = [cards[d["key"]][1]["id"] for d in fixing if d["kind"] != "missing-card"]
+    moving = {cards[d["key"]][1]["id"] for d in fixing if d["key"] not in new_cards}
     label = next(l for l in labels if l["name"] == row)
     top = row_top(bands, label, moving)
     placed = [s for s in bands[row] if s["id"] not in moving]
     moves, new = [], []
     for d in fixing:
-        if d["kind"] == "missing-card":
-            x = columns[tasks[d["key"]]]
-        else:
-            card = cards[d["key"]][1]
-            x = card["x"]
+        card = None if d["key"] in new_cards else cards[d["key"]][1]
+        x = card["x"] if card else columns[tasks[d["key"]]]
         y = stack_y(placed, x, top)
         placed.append({"id": d["key"], "x": x, "y": y})
-        if d["kind"] == "missing-card":
-            new.append(card_svg(d["key"], x, y, site))
-        else:
+        if card:
             moves.append(f'<update_elements_svg ids="{card["id"]}">\n<attr x="{x}" y="{y}"/>\n</update_elements_svg>')
+        else:
+            new.append(card_svg(d["key"], x, y, site))
     label_ops, sticky_ops = shift_patch(svg, labels, bands, label, max(s["y"] for s in placed), moving)
     inserts = [f'<insert_svg line="{end_line(svg)}">\n' + "\n".join(new) + "\n</insert_svg>"] if new else []
     return "\n".join(label_ops + inserts + moves + sticky_ops), left
@@ -156,24 +158,23 @@ if __name__ == "__main__":
     parser.add_argument("--task", action="append", default=[], metavar="KEY=TASK", help="the task whose column a Story without a card takes")
     parser.add_argument("--site", help="the URL of the Jira site, for the link of a new card")
     args = parser.parse_args()
+    if not args.keys and not (args.issues and args.version):
+        parser.error("give the issues JSON and --version, or --keys")
+    if args.patch and not args.site:
+        parser.error("--patch needs --site, the URL of the Jira site")
     try:
         svg = open(args.board, encoding="utf-8").read()
         if args.keys:
             print(json.dumps(keys(svg)))
-        else:
-            if not args.issues or not args.version:
-                parser.error("give the issues JSON and --version, or --keys")
+        elif args.patch:
             found = json.load(open(args.issues, encoding="utf-8"))
-            if args.patch:
-                if not args.site:
-                    parser.error("--patch needs --site, the URL of the Jira site")
-                tasks = dict(t.split("=", 1) for t in args.task)
-                text, left = fix_patch(svg, found, args.version, tasks, args.site, args.row)
-                if left:
-                    print("Left out, for another row: " + ", ".join(f'{d["key"]} ({d["kind"]}, to {d["to"]})' for d in left),
-                          file=sys.stderr)
-                print(text)
-            else:
-                print(json.dumps(compare(svg, found, args.version, args.row), ensure_ascii=False, indent=2))
+            text, left = fix_patch(svg, found, args.version, dict(t.split("=", 1) for t in args.task), args.site, args.row)
+            if left:
+                print("Left out, for another row: " + ", ".join(f'{d["key"]} ({d["kind"]}, to {d["to"]})' for d in left),
+                      file=sys.stderr)
+            print(text)
+        else:
+            found = json.load(open(args.issues, encoding="utf-8"))
+            print(json.dumps(compare(svg, found, args.version, args.row), ensure_ascii=False, indent=2))
     except ValueError as error:
         parser.error(str(error))
