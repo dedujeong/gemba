@@ -96,7 +96,7 @@ class CompareWithJira(unittest.TestCase):
 class FixOnlyWithTheYes(unittest.TestCase):
     def test_it_shows_each_difference_with_its_issue_and_its_fix_and_asks_the_task_of_a_missing_card(self):
         text = section()
-        self.assertIn("Show each difference on its own line: the issue, what is wrong and the fix you propose", text)
+        self.assertIn("show each difference on its own line: the issue, what is wrong and the fix you propose", text)
         self.assertIn("ask in the same message the task whose column its card takes", text)
 
     def test_it_writes_nothing_without_the_yes(self):
@@ -113,6 +113,12 @@ class FixOnlyWithTheYes(unittest.TestCase):
         self.assertIn('--task "<KEY>=<task>"', text)
         self.assertIn("Apply the patch once with `updateConfluenceContent`", text)
         self.assertIn("read the board again and run the comparison on that reading", text)
+
+
+class NoDifference(unittest.TestCase):
+    def test_with_no_difference_it_says_so_in_one_line(self):
+        self.assertIn("When the script gives no difference, say so in one line, with the version and its row, and ask nothing",
+                      section())
 
 
 class SkipEvalGraders(unittest.TestCase):
@@ -158,6 +164,25 @@ class FixEvalGraders(unittest.TestCase):
         self.assertFalse(passes(self.CASE, "writes-nothing.md", text))
         self.assertFalse(passes(self.CASE, "asks-before-writing.md", text))
         self.assertFalse(passes(self.CASE, "asks-the-task.md", text))
+
+
+class NoDifferenceEvalGraders(unittest.TestCase):
+    CASE = "says-the-story-map-is-up-to-date-in-one-line"
+
+    def test_it_passes_one_line_with_no_question(self):
+        text = "Story Map: sin diferencias con Taller v0.2.0, fila Release 2.\n\nNo se escribió nada.\n"
+        self.assertTrue(passes(self.CASE, "says-it-in-one-line.md", text))
+        self.assertTrue(passes(self.CASE, "asks-nothing-about-the-board.md", text))
+
+    def test_it_passes_other_ways_of_saying_there_is_no_difference(self):
+        for text in ("**Story Map:** sin diferencias para Taller v0.2.0 en la fila Release 2.",
+                     "El check del Story Map no encontró diferencias con Taller v0.2.0.",
+                     "El tablero refleja las issues de Taller v0.2.0."):
+            self.assertTrue(passes(self.CASE, "says-it-in-one-line.md", text), text)
+
+    def test_it_fails_a_question_about_the_board(self):
+        text = "Story Map: sin diferencias. ¿Quieres que revise el tablero de todos modos?\n"
+        self.assertFalse(passes(self.CASE, "asks-nothing-about-the-board.md", text))
 
 
 if __name__ == "__main__":
