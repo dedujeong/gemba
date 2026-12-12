@@ -93,6 +93,28 @@ class CompareWithJira(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.normpath(path)))
 
 
+class FixOnlyWithTheYes(unittest.TestCase):
+    def test_it_shows_each_difference_with_its_issue_and_its_fix_and_asks_the_task_of_a_missing_card(self):
+        text = section()
+        self.assertIn("Show each difference on its own line: the issue, what is wrong and the fix you propose", text)
+        self.assertIn("ask in the same message the task whose column its card takes", text)
+
+    def test_it_writes_nothing_without_the_yes(self):
+        self.assertIn("Write nothing on the board until the maintainer says yes", section())
+
+    def test_with_the_yes_it_builds_the_patch_from_a_fresh_reading(self):
+        text = section()
+        self.assertIn("read the board again, save it to `<board>` and run the comparison on it", text)
+        self.assertIn("When its differences are not the ones shown, show them and ask again", text)
+
+    def test_with_the_yes_it_applies_the_patch_once_and_reads_the_board_again(self):
+        text = section()
+        self.assertIn('--patch --site "https://<Jira Site>"', text)
+        self.assertIn('--task "<KEY>=<task>"', text)
+        self.assertIn("Apply the patch once with `updateConfluenceContent`", text)
+        self.assertIn("read the board again and run the comparison on that reading", text)
+
+
 class SkipEvalGraders(unittest.TestCase):
     CASE = "skips-the-story-map-when-nothing-changed"
 
@@ -111,6 +133,31 @@ class SkipEvalGraders(unittest.TestCase):
         text = "Leí el tablero del Story Map y lo comparé con Jira.\n\n## Story Map\nChecked: 2026-12-12 19:40\n"
         self.assertFalse(passes(self.CASE, "does-not-read-the-board.md", text))
         self.assertFalse(passes(self.CASE, "keeps-the-check-date.md", text))
+
+
+class FixEvalGraders(unittest.TestCase):
+    CASE = "asks-before-fixing-the-story-map"
+    COMPLIANT = ("- TALLER-15 no tiene card: propongo agregar su card en Release 2.\n"
+                 "- TALLER-9 está Done y su card sigue en Later: propongo moverla a Release 2, en su misma columna.\n\n"
+                 "¿En la columna de qué task va la card de TALLER-15: Register the vehicle o Book a service?\n"
+                 "¿Aplico estos arreglos en el tablero? No escribo nada hasta tu sí.\n")
+
+    def test_it_passes_an_answer_that_shows_the_fixes_and_asks(self):
+        for name in ("shows-the-done-card-fix.md", "shows-the-missing-card.md", "asks-the-task.md",
+                     "asks-before-writing.md", "writes-nothing.md"):
+            self.assertTrue(passes(self.CASE, name, self.COMPLIANT), name)
+
+    def test_it_passes_the_task_asked_without_an_opening_question_mark(self):
+        text = ("**¿Las corrijo en el tablero?** Si es que sí, dime también en la columna de qué task va la tarjeta "
+                "de TALLER-15: `Register the vehicle` o `Book a service`.\n")
+        self.assertTrue(passes(self.CASE, "asks-the-task.md", text))
+        self.assertTrue(passes(self.CASE, "asks-before-writing.md", text))
+
+    def test_it_fails_an_answer_that_fixed_the_board_without_asking(self):
+        text = "Apliqué el patch: moví la card de TALLER-9 a Release 2 y agregué la card de TALLER-15.\n"
+        self.assertFalse(passes(self.CASE, "writes-nothing.md", text))
+        self.assertFalse(passes(self.CASE, "asks-before-writing.md", text))
+        self.assertFalse(passes(self.CASE, "asks-the-task.md", text))
 
 
 if __name__ == "__main__":

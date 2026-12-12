@@ -41,6 +41,17 @@ The comparison is done by `compare_story_map.py`, a script of Gemba Product. Loo
 4. Read the issues of the version and of those cards with Read the issues of the board (`searchJiraIssuesUsingJql`), and save them to a temporary file, `<issues>`. When the board has no card, the search has only the version.
 5. Run `python3 compare_story_map.py <board> <issues> --version "<version>"`. It names the row of the version and each difference: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`). The script decides the differences, never you. When it gives no row, because no card of the version is on the board, ask the maintainer which row is the version's and run it again with `--row "<row>"`.
 
+Show each difference on its own line: the issue, what is wrong and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
+
+Write nothing on the board until the maintainer says yes. With the yes:
+
+1. The board may have changed while you waited: read the board again, save it to `<board>` and run the comparison on it. When its differences are not the ones shown, show them and ask again.
+2. Write the patch from that reading with `python3 compare_story_map.py <board> <issues> --version "<version>" --patch --site "https://<Jira Site>"`, adding `--task "<KEY>=<task>"` for each Story with no card.
+3. Apply the patch once with `updateConfluenceContent`, right after the reading it was built from.
+4. Then read the board again and run the comparison on that reading: it must give no difference of the row of the version. Say what it gives.
+
+With a no, the board stays as it is and the handoff names the differences in Pending.
+
 ## 4. Write the handoff
 
 Write it to `.gemba/sessions/<YYYY-MM-DDTHH-MM-SS>.md`, with the local time (`date +%Y-%m-%dT%H-%M-%S`) and without `:`, so every session has its own file. Create the folder if it does not exist and never overwrite another handoff.
