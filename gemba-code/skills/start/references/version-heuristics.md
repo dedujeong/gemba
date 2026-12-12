@@ -11,12 +11,14 @@ They run over two sets:
 | --- | --- | --- |
 | Contradiction | Do two criteria, of the version or of a Done issue, ask for different results for the same case? | The two criteria cover different cases |
 | Duplicate | Is this criterion already met by a delivered issue or covered by two issues of the version? | The two criteria ask for the same result in different places or for different actors |
+| Missing producer | Does this criterion use data, a file or a state that no delivered issue and no issue of the version produces? | The Product Brief says the data, file or state comes from outside the product |
 
 ## What each answer changes
 
 - Contradiction with a Done issue: the answer changes the new criterion or declares the change of behavior in the new Story, as a criterion that states the new result. The delivered issue is never edited: it is Done and its contract was already met.
 - Contradiction inside the version: the answer changes one of the two draft criteria.
 - Duplicate: propose to drop the criterion or to merge the Stories, and apply it only once the maintainer confirms it. Until then both stay as drafted. A merge into a Done issue is never proposed: drop the new criterion instead.
+- Missing producer: propose a criterion in the issue of the version that must produce it, only when the brief, the Story Map or the card says which one produces it, or ask when no issue of the version is the one to produce it. A Done issue is never given the criterion. In its question, the first issue is the one that uses it and the second issue of its question is the issue proposed to produce it, or «ninguna issue» when no issue of the version is the one.
 
 ## Where each gap lands
 
