@@ -107,6 +107,24 @@ class NextConsumer(unittest.TestCase):
         self.assertIn("or leave it in Out of scope in the words of the card", text)
 
 
+class Order(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Order", rows())
+        self.assertIn("use what another issue of the version produces", rows()["Order"])
+
+    def test_proposes_only_the_missing_direct_blocker(self):
+        text = read(HEURISTICS)
+        self.assertIn("Order: propose the missing direct blocker", text)
+        self.assertIn("never the link to an issue that is already blocked through the chain", text)
+
+    def test_runs_inside_the_version_without_done_issues_or_cards(self):
+        self.assertIn("Order and Missing producer also compare the issues of the version with each other, so they run even with no Done issue and no card",
+                      whole_version_section())
+
+    def test_a_cycle_or_a_blocker_in_a_later_version_is_a_question(self):
+        self.assertIn("A cycle, or a blocker in a later version, is always a question", read(HEURISTICS))
+
+
 class SameSingleRound(unittest.TestCase):
     def test_questions_name_both_issues_and_the_heuristic(self):
         section = whole_version_section()
