@@ -13,6 +13,7 @@ sys.path.insert(0, SCRIPTS)
 
 import build_story_map  # noqa: E402
 from card_story_map import card_svg  # noqa: E402
+from test_card_story_map import apply, cards  # noqa: E402
 from test_move_story_map import SPEC_3, stored  # noqa: E402
 from test_read_story_map import as_read  # noqa: E402
 
@@ -123,6 +124,62 @@ class Differences(unittest.TestCase):
     def test_the_same_reading_gives_the_same_result(self):
         issues = [issue("GEMBA-1"), issue("GEMBA-3"), issue("GEMBA-4", status="Done"), issue("GEMBA-5")]
         self.assertEqual(compare(with_cards(), issues), compare(with_cards(), issues))
+
+
+def patch(svg, issues, *extra):
+    """Run --patch; returns (patch, stderr) or raises with the error."""
+    with tempfile.TemporaryDirectory() as tmp:
+        board, found = os.path.join(tmp, "board.svg"), os.path.join(tmp, "issues.json")
+        with open(board, "w", encoding="utf-8") as f:
+            f.write(svg)
+        with open(found, "w", encoding="utf-8") as f:
+            json.dump({"issues": issues}, f)
+        result = run(board, found, "--version", VERSION, "--patch", "--site", SITE, *extra)
+    if result.returncode:
+        raise ValueError(result.stderr)
+    return result.stdout, result.stderr
+
+
+def applied(svg, text):
+    """The board after the patch, with each insert_svg put before </svg>, numbered again like a new reading."""
+    inserts = re.findall(r'<insert_svg line="\d+">\n?(.*?)\n?</insert_svg>', text, re.S)
+    rest = apply(svg, re.sub(r"<insert_svg.*?</insert_svg>", "", text, flags=re.S))
+    lines = [re.sub(r"^\d+\s*", "", l) for l in rest.splitlines()]
+    lines[-1:-1] = [l for block in inserts for l in block.splitlines()]
+    return "\n".join(f"{i}  {l}" for i, l in enumerate(lines, 1))
+
+
+class Patch(unittest.TestCase):
+    def test_cards_outside_the_row_of_the_version_move_into_it_in_their_column(self):
+        svg = with_cards()
+        issues = [issue("GEMBA-1"), issue("GEMBA-2"), issue("GEMBA-3"), issue("GEMBA-4", status="Done")]
+        text, _ = patch(svg, issues)
+        after = applied(svg, text)
+        self.assertEqual(compare(after, issues)["differences"], [])
+        self.assertEqual(cards(after)["GEMBA-3"][0], cards(svg)["GEMBA-3"][0])
+
+    def test_a_story_without_a_card_gets_its_card_in_the_column_of_the_task_the_maintainer_names(self):
+        svg = with_cards()
+        issues = [issue("GEMBA-1"), issue("GEMBA-2"), issue("GEMBA-5")]
+        text, _ = patch(svg, issues, "--task", "GEMBA-5=Send the reminder")
+        after = applied(svg, text)
+        self.assertEqual(compare(after, issues)["differences"], [])
+        self.assertEqual(cards(after)["GEMBA-5"][0], cards(svg)["GEMBA-2"][0])
+
+    def test_a_story_without_a_card_and_without_a_task_stops_and_names_it(self):
+        with self.assertRaisesRegex(ValueError, "GEMBA-5"):
+            patch(with_cards(), [issue("GEMBA-1"), issue("GEMBA-2"), issue("GEMBA-5")])
+
+    def test_a_task_that_is_not_on_the_board_stops(self):
+        with self.assertRaisesRegex(ValueError, "No task"):
+            patch(with_cards(), [issue("GEMBA-1"), issue("GEMBA-2"), issue("GEMBA-5")], "--task", "GEMBA-5=Fly")
+
+    def test_a_difference_for_another_row_is_left_out_and_named(self):
+        issues = [issue("GEMBA-1"), issue("GEMBA-2"), issue("GEMBA-3", version="Reminders v0.1.0"),
+                  issue("GEMBA-4", status="Done", version="Reminders v0.1.0")]
+        text, err = patch(with_cards(), issues)
+        self.assertNotIn("update_elements_svg", text)
+        self.assertIn("GEMBA-4", err)
 
 
 if __name__ == "__main__":
