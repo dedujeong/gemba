@@ -79,6 +79,14 @@ class MissingProducer(unittest.TestCase):
         self.assertIn("use data, a file or a state that no delivered issue and no issue of the version produces",
                       rows()["Missing producer"])
 
+    def test_lists_what_each_issue_produces_and_uses_before_the_table(self):
+        text = read(HEURISTICS)
+        self.assertRegex(text, r"(?m)^## What each issue produces and uses")
+        listing = text.split("## What each issue produces and uses", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Before the table, list for each issue", listing)
+        self.assertIn("never goes in the issue", listing)
+        self.assertLess(text.index("## What each issue produces and uses"), text.index("| Heuristic |"))
+
     def test_its_question_names_the_proposed_producer_or_no_issue(self):
         text = read(HEURISTICS)
         self.assertIn("the second issue of its question is the issue proposed to produce it", text)
