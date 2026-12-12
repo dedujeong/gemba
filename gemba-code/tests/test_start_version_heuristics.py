@@ -73,11 +73,81 @@ class Duplicate(unittest.TestCase):
         self.assertIn("only once the maintainer confirms it", text)
 
 
+class MissingProducer(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Missing producer", rows())
+        self.assertIn("use data, a file or a state that no delivered issue and no issue of the version produces",
+                      rows()["Missing producer"])
+
+    def test_lists_what_each_issue_produces_and_uses_before_the_table(self):
+        text = read(HEURISTICS)
+        self.assertRegex(text, r"(?m)^## What each issue produces and uses")
+        listing = text.split("## What each issue produces and uses", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("Before the table, list for each issue", listing)
+        self.assertIn("never goes in the issue", listing)
+        self.assertLess(text.index("## What each issue produces and uses"), text.index("| Heuristic |"))
+
+    def test_its_question_names_the_proposed_producer_or_no_issue(self):
+        text = read(HEURISTICS)
+        self.assertIn("the second issue of its question is the issue proposed to produce it", text)
+        self.assertIn("«ninguna issue»", text)
+
+    def test_the_answer_proposes_a_criterion_in_the_producer_or_asks(self):
+        text = read(HEURISTICS)
+        self.assertIn("Missing producer: propose a criterion in the issue of the version that must produce it", text)
+        self.assertIn("or ask when no issue of the version is the one to produce it", text)
+
+
+class NextConsumer(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Next consumer", rows())
+        self.assertIn("card of a next release or of Later", rows()["Next consumer"])
+
+    def test_runs_over_the_cards_of_the_next_releases_and_later(self):
+        self.assertIn("The cards of the next releases and of Later of the Story Map", read(HEURISTICS))
+        section = whole_version_section()
+        self.assertIn("cards of the next releases and of Later", section)
+        self.assertIn("the Story Map could not be read", section)
+
+    def test_always_asks_to_anticipate_or_leave_out_of_scope_in_the_card_words(self):
+        text = read(HEURISTICS)
+        self.assertIn("Next consumer: always ask whether to anticipate it as a criterion", text)
+        self.assertIn("or leave it in Out of scope in the words of the card", text)
+
+
+class Order(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Order", rows())
+        self.assertIn("use what another issue of the version produces", rows()["Order"])
+
+    def test_proposes_only_the_missing_direct_blocker(self):
+        text = read(HEURISTICS)
+        self.assertIn("Order: propose the missing direct blocker", text)
+        self.assertIn("never the link to an issue that is already blocked through the chain", text)
+
+    def test_runs_inside_the_version_without_done_issues_or_cards(self):
+        self.assertIn("Order and Missing producer also compare the issues of the version with each other, so they run even with no Done issue and no card",
+                      whole_version_section())
+
+    def test_a_cycle_or_a_blocker_in_a_later_version_is_a_question(self):
+        self.assertIn("A cycle, or a blocker in a later version, is always a question", read(HEURISTICS))
+
+
 class SameSingleRound(unittest.TestCase):
     def test_questions_name_both_issues_and_the_heuristic(self):
         section = whole_version_section()
         self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
         self.assertIn("in the same single round of the version", section)
+
+    def test_every_version_heuristic_is_in_the_same_table(self):
+        for name in ("Contradiction", "Duplicate", "Missing producer", "Next consumer", "Order"):
+            self.assertIn(name, rows())
+
+    def test_each_question_uses_the_format_of_its_origin(self):
+        section = whole_version_section()
+        self.assertIn("each question in the format of its origin", section)
+        self.assertIn("«Criterio: <criterio>. Heurística: <nombre>. ¿...?»", section)
+        self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
 
     def test_nothing_is_created_while_one_has_no_answer(self):
         self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
