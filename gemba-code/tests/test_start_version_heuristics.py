@@ -73,6 +73,23 @@ class Duplicate(unittest.TestCase):
         self.assertIn("only once the maintainer confirms it", text)
 
 
+class MissingProducer(unittest.TestCase):
+    def test_has_its_question(self):
+        self.assertIn("Missing producer", rows())
+        self.assertIn("use data, a file or a state that no delivered issue and no issue of the version produces",
+                      rows()["Missing producer"])
+
+    def test_its_question_names_the_proposed_producer_or_no_issue(self):
+        text = read(HEURISTICS)
+        self.assertIn("the second issue of its question is the issue proposed to produce it", text)
+        self.assertIn("«ninguna issue»", text)
+
+    def test_the_answer_proposes_a_criterion_in_the_producer_or_asks(self):
+        text = read(HEURISTICS)
+        self.assertIn("Missing producer: propose a criterion in the issue of the version that must produce it", text)
+        self.assertIn("or ask when no issue of the version is the one to produce it", text)
+
+
 class SameSingleRound(unittest.TestCase):
     def test_questions_name_both_issues_and_the_heuristic(self):
         section = whole_version_section()
