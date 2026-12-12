@@ -12,6 +12,7 @@ They run over three sets:
 | --- | --- | --- |
 | Contradiction | Do two criteria, of the version or of a Done issue, ask for different results for the same case? | The two criteria cover different cases |
 | Duplicate | Is this criterion already met by a delivered issue or covered by two issues of the version? | The two criteria ask for the same result in different places or for different actors |
+| Order | Does an issue use what another issue of the version produces, with no blocking link between them that says so? | The link already exists, directly or through the chain |
 | Next consumer | Will a card of a next release or of Later need something that an issue of the version produces, and does no criterion of that issue give it? | A criterion of the version already gives what the card needs |
 | Missing producer | Does this criterion use data, a file or a state that no delivered issue and no issue of the version produces? | The Product Brief says the data, file or state comes from outside the product |
 
@@ -22,6 +23,7 @@ They run over three sets:
 - Duplicate: propose to drop the criterion or to merge the Stories, and apply it only once the maintainer confirms it. Until then both stay as drafted. A merge into a Done issue is never proposed: drop the new criterion instead.
 - Missing producer: propose a criterion in the issue of the version that must produce it, only when the brief, the Story Map or the card says which one produces it, or ask when no issue of the version is the one to produce it. A Done issue is never given the criterion. In its question, the first issue is the one that uses it and the second issue of its question is the issue proposed to produce it, or «ninguna issue» when no issue of the version is the one.
 - Next consumer: always ask whether to anticipate it as a criterion of the issue of the version or leave it in Out of scope in the words of the card. The card is never declared or changed here.
+- Order: propose the missing direct blocker, the issue that produces blocking the one that uses it, and never the link to an issue that is already blocked through the chain. A cycle, or a blocker in a later version, is always a question.
 
 ## Where each gap lands
 
