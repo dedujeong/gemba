@@ -50,6 +50,16 @@ To know whether the Story Map has to be read again: the issues of a version crea
 
 One issue is enough to know that something changed, so one page is read.
 
+## Read the issues of the board
+
+To compare the Story Map with Jira: the issues of a version and every issue that has a card on the board, with the state, work type and fix version of each. `<keys>` are the keys of the cards, separated by commas.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND (fixVersion = \"<version>\" OR key in (<keys>)) ORDER BY key", "fields": ["status", "issuetype", "fixVersions"], "maxResults": 100}`, and `nextPageToken` for the next page while `isLast` is false
+- `responseFields`: `["issues.key", "issues.fields.status.name", "issues.fields.issuetype.name", "issues.fields.fixVersions.name", "isLast", "nextPageToken"]`
+
+When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL. Save every page in one `{"issues": [...]}` list for the script.
+
 ## Read the changelog
 
 To compute the time worked in a state with `state_time.py`.
