@@ -45,17 +45,26 @@ def run(*args):
     return subprocess.run([sys.executable, "-I", SCRIPT, *args], capture_output=True, text=True, timeout=30)
 
 
-def compare(svg, issues, *extra):
+def cli(svg, issues=None, *args):
+    """Run the script on this board and, when given, these issues; raise ValueError with stderr when it fails."""
     with tempfile.TemporaryDirectory() as tmp:
-        board, found = os.path.join(tmp, "board.svg"), os.path.join(tmp, "issues.json")
+        board = os.path.join(tmp, "board.svg")
         with open(board, "w", encoding="utf-8") as f:
             f.write(svg)
-        with open(found, "w", encoding="utf-8") as f:
-            json.dump({"issues": issues}, f)
-        result = run(board, found, "--version", VERSION, *extra)
+        files = [board]
+        if issues is not None:
+            files.append(os.path.join(tmp, "issues.json"))
+            with open(files[1], "w", encoding="utf-8") as f:
+                json.dump({"issues": issues}, f)
+            args = ("--version", VERSION) + args
+        result = run(*files, *args)
     if result.returncode:
-        raise AssertionError(result.stderr)
-    return json.loads(result.stdout)
+        raise ValueError(result.stderr)
+    return result
+
+
+def compare(svg, issues, *extra):
+    return json.loads(cli(svg, issues, *extra).stdout)
 
 
 def kinds(result):
@@ -64,13 +73,7 @@ def kinds(result):
 
 class Keys(unittest.TestCase):
     def test_it_lists_the_key_of_every_card_of_the_board(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False, encoding="utf-8") as f:
-            f.write(with_cards())
-        try:
-            result = run(f.name, "--keys")
-        finally:
-            os.unlink(f.name)
-        self.assertEqual(json.loads(result.stdout), ["GEMBA-1", "GEMBA-2", "GEMBA-3", "GEMBA-4"])
+        self.assertEqual(json.loads(cli(with_cards(), None, "--keys").stdout), ["GEMBA-1", "GEMBA-2", "GEMBA-3", "GEMBA-4"])
 
 
 class RowOfTheVersion(unittest.TestCase):
@@ -85,7 +88,7 @@ class RowOfTheVersion(unittest.TestCase):
         self.assertIsNone(result["differences"][0]["to"])
 
     def test_a_row_that_is_not_on_the_board_stops_and_lists_the_rows(self):
-        with self.assertRaisesRegex(AssertionError, "No release labeled \"R2\".*Release 2"):
+        with self.assertRaisesRegex(ValueError, "No release labeled \"R2\".*Release 2"):
             compare(with_cards({}), [issue("GEMBA-9")], "--row", "R2")
 
     def test_the_row_given_by_the_maintainer_wins(self):
@@ -127,16 +130,7 @@ class Differences(unittest.TestCase):
 
 
 def patch(svg, issues, *extra):
-    """Run --patch; returns (patch, stderr) or raises with the error."""
-    with tempfile.TemporaryDirectory() as tmp:
-        board, found = os.path.join(tmp, "board.svg"), os.path.join(tmp, "issues.json")
-        with open(board, "w", encoding="utf-8") as f:
-            f.write(svg)
-        with open(found, "w", encoding="utf-8") as f:
-            json.dump({"issues": issues}, f)
-        result = run(board, found, "--version", VERSION, "--patch", "--site", SITE, *extra)
-    if result.returncode:
-        raise ValueError(result.stderr)
+    result = cli(svg, issues, "--patch", "--site", SITE, *extra)
     return result.stdout, result.stderr
 
 
