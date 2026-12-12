@@ -8,6 +8,10 @@ They run over three sets:
 - The Done issues of the same component as each Story, read only with their summary and their criteria (Story) or Done when (Task, Bug).
 - The cards of the next releases and of Later of the Story Map, read only with their words.
 
+## What each issue produces and uses
+
+Before the table, list for each issue of the version, each Done issue and each card what it produces and what it uses: the data, files and states that its criteria create or change, and those its criteria need to exist first. Missing producer, Next consumer and Order run over this list, never over the criteria read one by one. The list is a working tool and never goes in the issue.
+
 | Heuristic | Question | Skip when |
 | --- | --- | --- |
 | Contradiction | Do two criteria, of the version or of a Done issue, ask for different results for the same case? | The two criteria cover different cases |
