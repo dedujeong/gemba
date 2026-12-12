@@ -66,7 +66,7 @@ Only for a Story. Once the happy-path criteria are written and before showing th
 - A line of Out of scope, only when the brief or the Story Map leave it out, in their words.
 - A question to the maintainer, for everything else. Never infer a criterion to close a gap.
 
-Ask all the questions of the Story in one single round, in the project's `Language`, each one starting with both labels, with no exception: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»). A question that cannot name a criterion and a heuristic is not asked. Do not ask them one by one. While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
+Ask all the questions of the Story in one single round, in the project's `Language`, each one starting with both labels: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»). The question of the artboards, as in the next section, is the only exception: it has its own label, «Artboards: ¿...?». Any other question that cannot name a criterion and a heuristic is not asked. Do not ask them one by one. While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
 
 When a rule depends on two or more conditions, build its decision table inside, with the method of `references/criteria-heuristics.md`, with every combination, and write one criterion per distinct result: every combination with the same result is one single criterion, even when its combinations differ in more than one condition, and that criterion names them all. The table is a working tool and never goes in the issue.
 
@@ -76,7 +76,7 @@ An Epic, a Task, a Bug and a Spike skip this check. The declared Story shows onl
 
 Only for an interface Story, the one a user does through a screen. Read the `Prototype` section of the `Design` page of the product's space and write in the Story a `### Artboards` section, after the acceptance criteria, with one bullet per artboard that belongs to it, each name in code exactly as the page gives it. A Story with no screen has no `### Artboards`: leave the section out.
 
-Never invent an artboard. When the page does not exist, or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, and do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
+Never invent an artboard. When the page does not exist, or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, with its own label: «Artboards: ¿...?». Do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
 
 ### Check the edge cases of a whole version
 
