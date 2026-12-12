@@ -40,6 +40,16 @@ To compare the criteria of a new version with what is already delivered: the Don
 
 From each description, read only its `Acceptance criteria` section, or its `Done when` section for a Task or a Bug.
 
+## Search changed issues of a version
+
+To know whether the Story Map has to be read again: the issues of a version created or moved since the last check, with only their key, state and fix version. `<last check>` is a JQL date, `yyyy-MM-dd HH:mm`.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND fixVersion = \"<version>\" AND (created >= \"<last check>\" OR status CHANGED AFTER \"<last check>\")", "fields": ["status", "fixVersions"], "maxResults": 1}`
+- `responseFields`: `["issues.key", "issues.fields.status.name", "issues.fields.fixVersions.name"]`
+
+One issue is enough to know that something changed, so one page is read.
+
 ## Read the changelog
 
 To compute the time worked in a state with `state_time.py`.
