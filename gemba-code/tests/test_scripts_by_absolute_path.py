@@ -21,3 +21,9 @@ class ScriptsByAbsolutePath(unittest.TestCase):
 
     def test_setup_runs_its_scripts_by_their_absolute_path(self):
         self.check("setup", ("init_repository.py", "write_gitignore.py", "write_license.py"))
+
+    def test_session_start_runs_its_script_by_its_absolute_path(self):
+        self.check("session-start", ("latest_handoff.py",))
+
+    def test_session_close_runs_its_script_by_its_absolute_path(self):
+        self.check("session-close", ("ensure_ignored.py",))
