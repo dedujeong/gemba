@@ -24,3 +24,10 @@ class ThePushIsAskedOnlyByTheHook(unittest.TestCase):
     def test_the_session_rule_says_the_question_is_the_hook_s(self):
         text = read("references", "context.md")
         self.assertIn("through the hook's question, the only one", text)
+
+    def test_release_and_review_leave_the_question_to_the_hook(self):
+        for name in ("release", "review"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn(ONCE, text)
+                self.assertIn(NOT_AGAIN, text)
