@@ -42,6 +42,24 @@ class WorklogTimeFromTheScript(unittest.TestCase):
                 self.assertNotIn("the time from then until now", text)
 
 
+class OneStepFromThePagesOfTheChangelog(unittest.TestCase):
+    def test_the_skills_pass_every_page_to_the_script_as_the_read_returned_it(self):
+        for name in ("implement", "review", "close", "release"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn("every page on stdin, each as the read returned it", text)
+                self.assertNotIn("in one list, to a temporary file", text)
+                self.assertNotIn("state_time.py <file>", text)
+
+    def test_the_call_reference_passes_the_pages_as_they_came(self):
+        with open(os.path.join(ROOT, "references", "jira-calls.md"), encoding="utf-8") as f:
+            text = f.read()
+        call = text[text.index("## Read the changelog"):]
+        call = call[:call.index("\n## ", 3)]
+        self.assertIn("each as the read returned it", call)
+        self.assertNotIn("in one list, to a temporary file", call)
+
+
 class OnlyTheTimeNotLoggedYet(unittest.TestCase):
     def test_the_skills_take_the_last_stretch_and_never_add_up_every_one(self):
         for name in ("implement", "review", "close"):
