@@ -29,6 +29,13 @@ def state_time(changelog, state, *extra):
     return result.returncode, result.stdout, result.stderr
 
 
+def state_time_from_stdin(pages, state, *extra):
+    """Run the script with the responses of the changelog read pasted one after another on stdin."""
+    text = "\n".join(json.dumps({"data": {"startAt": i, "values": page}}) for i, page in enumerate(pages))
+    result = subprocess.run([sys.executable, SCRIPT, state, *extra], input=text, capture_output=True, text=True)
+    return result.returncode, result.stdout, result.stderr
+
+
 class TimeInAState(unittest.TestCase):
     changelog = [
         other_edit("2026-11-04T20:00:00.000-0600"),
@@ -149,6 +156,23 @@ class StateNeverEntered(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
         self.assertIn("Review", err)
+
+
+class ChangelogPagesFromStdin(unittest.TestCase):
+    changelog = TimeInAState.changelog
+
+    def test_one_response_on_stdin_gives_the_same_time_as_the_file(self):
+        self.assertEqual(state_time_from_stdin([self.changelog], "Implement"), state_time(self.changelog, "Implement"))
+
+    def test_several_pages_in_any_order_give_the_same_time_as_the_whole_list(self):
+        whole = state_time(self.changelog, "Review")
+        self.assertEqual(state_time_from_stdin([self.changelog[:2], self.changelog[2:]], "Review"), whole)
+        self.assertEqual(state_time_from_stdin([self.changelog[2:], self.changelog[:2]], "Review"), whole)
+
+    def test_a_state_entered_only_on_the_second_page_is_found(self):
+        code, out, err = state_time_from_stdin([self.changelog[:1], self.changelog[1:]], "Implement")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(out)["timeSpent"], "1h 5m")
 
 
 if __name__ == "__main__":
