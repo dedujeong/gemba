@@ -11,6 +11,8 @@ You take one issue that is in Implement, move it to Review and review it. You ne
 
 Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
+Every `git push` of this skill is authorized once, in the question the hook asks; a clean review in `pull request` mode already decided it, so never ask for it in your text before running it.
+
 ## 2. Move the issue to Review
 
 Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, do not move it, say which state it is in and stop. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3. When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
