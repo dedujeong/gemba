@@ -290,6 +290,11 @@ class Rebases(HookCase):
         self.denied("git rebase -i --keep-base --no-keep-b develop", "rebase")
         self.passes("git rebase -i --no-keep-base --keep-base develop")
 
+    def test_an_exec_that_runs_git_is_denied(self):
+        self.denied('git rebase -i --keep-base --exec "git push --force origin develop" develop', "rebase")
+        self.denied("git rebase -i --keep-base -x 'make test && git tag x' develop", "rebase")
+        self.passes('git rebase -i --keep-base --exec "python3 -m unittest" develop')
+
     def test_ending_a_rebase_passes(self):
         self.passes("git rebase --abort", "git rebase --continue", "git rebase --skip", "git rebase --quit")
 
