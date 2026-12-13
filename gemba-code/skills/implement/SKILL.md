@@ -90,6 +90,8 @@ Once the plan is approved, build the criteria in the planned order, each one in 
 
 A commit is one change you would revert whole, and it leaves the branch working. A mechanical change (a rename, a move, formatting) goes in its own commit before the behavior change. Build the commits as the plan split them.
 
+A commit not yet pushed that has to be rebuilt, not only corrected (split, reordered, its message changed), is rebuilt in place, without moving the branch off `develop`: `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing. With `Tests` `none`, say that the project has no suite and leave out `--exec`. A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
+
 Never skip, weaken or delete a test to get green. If the test is wrong, say why and fix it in its own commit.
 
 ## 9. Finish
