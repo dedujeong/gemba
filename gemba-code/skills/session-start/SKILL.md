@@ -13,7 +13,7 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `La
 
 ## 2. Read the latest handoff
 
-Run `python3 scripts/latest_handoff.py` in the project. It prints the path of the most recent handoff of `.gemba/sessions`, found from the main working tree, and prints nothing when there is none. Read that file with Read, and tell the person which handoff it is, by the date and time in its name, so they notice if it is an old one.
+Run `python3 ${CLAUDE_SKILL_DIR}/scripts/latest_handoff.py` in the project. It prints the path of the most recent handoff of `.gemba/sessions`, found from the main working tree, and prints nothing when there is none. Read that file with Read, and tell the person which handoff it is, by the date and time in its name, so they notice if it is an old one.
 
 If there is no handoff, say so, propose nothing and stop: the person decides where to start.
 
