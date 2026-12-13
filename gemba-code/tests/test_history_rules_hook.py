@@ -258,6 +258,14 @@ class Rebases(HookCase):
         self.denied("git rebase --keep-base --autosquash develop", "rebase")
         self.denied("git rebase --onto main --autosquash develop", "rebase")
 
+    def test_an_interactive_rebase_that_keeps_its_base_over_unpushed_commits_passes(self):
+        self.passes("git rebase -i --keep-base develop",
+                    "GIT_SEQUENCE_EDITOR=\"sed -i '1s/^pick/edit/'\" git rebase -i --keep-base --exec \"python3 -m unittest\" develop")
+
+    def test_an_interactive_rebase_that_keeps_its_base_over_pushed_commits_is_denied(self):
+        git(self.repo, "push", "-q", "origin", "story/ABC-1-export")
+        self.denied("git rebase -i --keep-base develop", "rebase")
+
     def test_ending_a_rebase_passes(self):
         self.passes("git rebase --abort", "git rebase --continue", "git rebase --skip", "git rebase --quit")
 
