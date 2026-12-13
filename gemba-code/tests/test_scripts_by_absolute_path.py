@@ -1,0 +1,23 @@
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def skill(name):
+    with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as f:
+        return f.read()
+
+
+class ScriptsByAbsolutePath(unittest.TestCase):
+    def check(self, name, scripts):
+        text = skill(name)
+        for script in scripts:
+            with self.subTest(skill=name, script=script):
+                self.assertIn(f"python3 ${{CLAUDE_SKILL_DIR}}/scripts/{script}", text)
+                self.assertNotIn(f"`python3 scripts/{script}", text)
+                self.assertTrue(os.path.exists(os.path.join(ROOT, "skills", name, "scripts", script)))
+
+    def test_setup_runs_its_scripts_by_their_absolute_path(self):
+        self.check("setup", ("init_repository.py", "write_gitignore.py", "write_license.py"))
