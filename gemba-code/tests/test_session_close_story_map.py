@@ -78,9 +78,9 @@ class CompareWithJira(unittest.TestCase):
         self.assertIn('title ~ \"Story Map\"', text)
         self.assertIn("take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it", text)
         self.assertIn("Read the board once", text)
-        self.assertIn("compare_story_map.py <board> --keys", text)
+        self.assertIn("<path of compare_story_map.py> <board> --keys", text)
         self.assertIn("Read the issues of the board", text)
-        self.assertIn("compare_story_map.py <board> <issues> --version", text)
+        self.assertIn("<path of compare_story_map.py> <board> <issues> --version", text)
 
     def test_it_finds_the_script_installed_or_next_to_gemba_code(self):
         text = section()
