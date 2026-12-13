@@ -148,6 +148,24 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 - `inputs`: `{"linkType": "Blocks", "inwardIssue": "<blocker KEY>", "outwardIssue": "<blocked KEY>"}`
 - `responseFields`: `["message"]`
 
+## Read the web links of an issue
+
+To know whether an issue already links to a page before linking it, such as a Spike to its findings page.
+
+- `executeRead` → `listJiraIssueRemoteIssueLinks`
+- `inputs`: `{"issueIdOrKey": "<KEY>"}`
+- `responseFields`: `["id", "relationship", "object.url", "object.title"]`
+
+A link already points to the page when its `object.url` carries the page's id, in any of its forms: `/pages/<id>` or `pageId=<id>`. Confluence adds one by itself, `mentioned in`, when the page holds the issue as a block card.
+
+## Link an issue to a page
+
+Only after Read the web links of an issue, and only when no link points to the page: a repeated link cannot be removed.
+
+- `executeWrite` → `createJiraIssueRemoteIssueLink`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "url": "<page url>", "title": "<page title>"}`
+- `responseFields`: `["id"]`
+
 ## Edit an issue
 
 Only while the issue is in Backlog.
