@@ -75,7 +75,7 @@ class AddToChangelog(unittest.TestCase):
 class SkillAddsTheNotesInTheBumpCommit(unittest.TestCase):
     def test_it_runs_the_script_in_the_bump_commit_after_the_confirmation(self):
         text = read(SKILL)
-        self.assertIn("python3 scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>", text)
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>", text)
         self.assertIn("`CHANGELOG.md` goes in the same bump commit", text)
 
 
