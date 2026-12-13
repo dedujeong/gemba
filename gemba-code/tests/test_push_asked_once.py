@@ -31,3 +31,14 @@ class ThePushIsAskedOnlyByTheHook(unittest.TestCase):
                 text = skill(name)
                 self.assertIn(ONCE, text)
                 self.assertIn(NOT_AGAIN, text)
+
+    def test_a_declined_push_stops_and_names_what_was_left_unpushed(self):
+        for name in ("close", "release", "review"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn("When the maintainer declines it in the hook, nothing is pushed", text)
+                self.assertIn("do not retry it with another command, remote or tool", text)
+                self.assertIn("say what was left unpushed", text)
+
+    def test_close_does_not_finish_a_close_whose_push_was_declined(self):
+        self.assertIn("do not delete the branch and do not move the issue to Done", skill("close"))
