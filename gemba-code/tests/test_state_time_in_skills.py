@@ -18,11 +18,20 @@ class WorklogTimeFromTheScript(unittest.TestCase):
                 self.assertNotIn("expand: changelog", text)
 
     def test_the_skills_that_log_time_get_it_from_the_script(self):
-        for name, path in (("implement", "scripts/state_time.py"),
-                           ("review", "../implement/scripts/state_time.py"),
-                           ("close", "../implement/scripts/state_time.py")):
+        for name in ("implement", "review", "close", "release"):
             with self.subTest(skill=name):
-                self.assertIn(f"python3 {path}", skill(name))
+                self.assertIn("python3 ${CLAUDE_SKILL_DIR}/", skill(name))
+
+    def test_the_script_is_found_by_its_absolute_path_from_any_project(self):
+        for name, path in (("implement", "${CLAUDE_SKILL_DIR}/scripts/state_time.py"),
+                           ("review", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
+                           ("close", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
+                           ("release", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py")):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn(f"python3 {path}", text)
+                self.assertNotIn("`python3 scripts/state_time.py", text)
+                self.assertNotIn("`python3 ../implement/scripts/state_time.py", text)
 
     def test_started_and_time_spent_are_the_ones_the_script_prints(self):
         for name in ("implement", "review", "close"):
