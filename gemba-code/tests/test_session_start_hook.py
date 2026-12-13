@@ -8,10 +8,12 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def session_start_commands(plugin_root):
+def session_start_commands(plugin_root, source="startup"):
+    """The SessionStart commands Claude Code runs for that source: an entry with no matcher, or one that matches it."""
     with open(os.path.join(plugin_root, "hooks", "hooks.json"), encoding="utf-8") as f:
         hooks = json.load(f)["hooks"]["SessionStart"]
-    return [h["command"] for entry in hooks for h in entry["hooks"] if h["type"] == "command"]
+    return [h["command"] for entry in hooks if entry.get("matcher") in (None, "", "*", source)
+            for h in entry["hooks"] if h["type"] == "command"]
 
 
 def run_session_start(plugin_root, project):
@@ -19,7 +21,8 @@ def run_session_start(plugin_root, project):
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=plugin_root)
     outputs = []
     for command in session_start_commands(plugin_root):
-        result = subprocess.run(command, shell=True, cwd=project, env=env,
+        event = json.dumps({"hook_event_name": "SessionStart", "source": "startup", "cwd": project})
+        result = subprocess.run(command, shell=True, cwd=project, env=env, input=event,
                                 capture_output=True, text=True, check=True)
         outputs.append(result.stdout)
     return "".join(outputs)
