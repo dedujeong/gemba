@@ -9,7 +9,7 @@ You close one issue that is in Review, once the maintainer has said to. Nothing 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`.
 
 ## 2. Merge and move to Done
 
@@ -31,7 +31,7 @@ A Spike is never merged: its work is not code for `develop`, its answer is the f
 
 1. Remove its worktree: `git worktree remove .claude/worktrees/<KEY>-<slug>`.
 2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`.
-3. Set its findings page to Verified with `updateConfluenceContent`.
+3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
 5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 
