@@ -1,15 +1,10 @@
-import json
 import os
 import re
-import subprocess
-import sys
-import tempfile
 import unittest
 
-from test_confirm_push_hook import git, make_repo
+from test_history_rules_hook import BranchWithUnpushedCommits, move_develop
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HOOK = os.path.join(ROOT, "hooks", "history_rules.py")
 
 
 def read(*path):
@@ -39,41 +34,16 @@ class TheWayToRebuildIsWritten(unittest.TestCase):
         self.assertIn("git rebase -i --keep-base", text)
         self.assertIn("never `reword`", text)
         self.assertIn("neither moves the branch off its base", text)
+        self.assertIn("--keep-base", text.split("git commit --fixup")[1].split(")")[0])
 
 
-class TheWrittenCommandPassesTheHook(unittest.TestCase):
-    def test_the_hook_lets_the_command_of_implement_through(self):
-        repo = make_repo()
-        bare = tempfile.mkdtemp()
-        self.addCleanup(subprocess.run, ["rm", "-rf", repo, bare])
-        git(bare, "init", "-q", "--bare")
-        git(repo, "remote", "set-url", "origin", bare)
-        git(repo, "push", "-q", "origin", "develop")
-        git(repo, "checkout", "-q", "-b", "story/ABC-1-export")
-        git(repo, "commit", "-q", "--allow-empty", "-m", "feat: one")
-        command = rebuild_command().replace("<sha>", "abc1234").replace("<Tests>", "python3 -m unittest")
-        event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "cwd": repo}
-        result = subprocess.run([sys.executable, HOOK], input=json.dumps(event), cwd=repo, capture_output=True, text=True)
-        self.assertEqual((result.returncode, result.stdout), (0, ""), command)
+class TheWrittenCommandsPassTheHook(BranchWithUnpushedCommits):
+    def test_the_hook_lets_the_rebuild_of_implement_through(self):
+        self.passes(rebuild_command().replace("<sha>", "abc1234").replace("<Tests>", "python3 -m unittest"))
 
     def test_the_fixup_of_implement_passes_after_develop_moved(self):
-        repo = make_repo()
-        bare = tempfile.mkdtemp()
-        self.addCleanup(subprocess.run, ["rm", "-rf", repo, bare])
-        git(bare, "init", "-q", "--bare")
-        git(repo, "remote", "set-url", "origin", bare)
-        git(repo, "push", "-q", "origin", "develop")
-        git(repo, "checkout", "-q", "-b", "story/ABC-1-export")
-        git(repo, "commit", "-q", "--allow-empty", "-m", "feat: one")
-        git(repo, "checkout", "-q", "develop")
-        git(repo, "commit", "-q", "--allow-empty", "-m", "feat: newer")
-        git(repo, "checkout", "-q", "story/ABC-1-export")
-        command = re.search(r"`(GIT_SEQUENCE_EDITOR=: git rebase[^`]*)`", build_section()).group(1)
-        self.assertIn("--keep-base", read("references", "context.md").split("git commit --fixup")[1].split(")")[0])
-        event = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "cwd": repo}
-        result = subprocess.run([sys.executable, HOOK], input=json.dumps(event), cwd=repo, capture_output=True, text=True)
-        self.assertEqual((result.returncode, result.stdout), (0, ""), command)
-
+        move_develop(self.repo)
+        self.passes(re.search(r"`(GIT_SEQUENCE_EDITOR=: git rebase[^`]*)`", build_section()).group(1))
 
 if __name__ == "__main__":
     unittest.main()
