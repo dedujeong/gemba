@@ -76,13 +76,15 @@ def count(folder, *revisions, not_pushed=False):
 
 
 def rebase_problem(rebase):
-    """The reason a rebase breaks the rules, or None. The only rebase allowed is `--autosquash`
-    over commits the remote does not have."""
+    """The reason a rebase breaks the rules, or None. The only rebases allowed are `--autosquash`, which folds
+    a fixup, and `--keep-base`, which rebuilds commits in place, over commits the remote does not have."""
     names = git_commands.option_names(rebase)
     if names & REBASE_ENDS:
         return None
-    todo = "Do not rebase: merge instead. The only rebase allowed is `git rebase -i --autosquash <upstream>` over commits that are not pushed"
-    if "--autosquash" not in names or "--no-autosquash" in names:
+    todo = ("Do not rebase: merge instead. The only rebases allowed are `git rebase -i --autosquash <upstream>`, to fold a fixup,"
+            " and `git rebase -i --keep-base <upstream>`, to rebuild a commit, over commits that are not pushed")
+    autosquash = "--autosquash" in names and "--no-autosquash" not in names
+    if not autosquash and "--keep-base" not in names:
         return rule("rebase", "a rebase rewrites history", todo)
     if "--root" in names:  # every commit of the branch is rebased: `<branch>` is the only argument
         upstream = "the root"
