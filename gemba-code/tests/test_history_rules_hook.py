@@ -18,6 +18,13 @@ def run_hook(repo, command, tool="Bash", env=None):
                           capture_output=True, text=True, env=env)
 
 
+def move_develop(repo):
+    """Adds a commit to the local develop after story/ABC-1-export forked from it."""
+    git(repo, "checkout", "-q", "develop")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "newer")
+    git(repo, "checkout", "-q", "story/ABC-1-export")
+
+
 class HookCase(unittest.TestCase):
     def setUp(self):
         self.repo = make_repo()
@@ -182,7 +189,8 @@ class Merges(HookCase):
         self.assertEqual((result.returncode, result.stdout), (0, ""))
 
 
-class Rebases(HookCase):
+class BranchWithUnpushedCommits(HookCase):
+    """A pushed develop and story/ABC-1-export with two commits the remote does not have."""
     def setUp(self):
         super().setUp()
         bare = tempfile.mkdtemp()
@@ -194,6 +202,8 @@ class Rebases(HookCase):
         for name in ("one", "two"):
             git(self.repo, "commit", "-q", "--allow-empty", "-m", name)
 
+
+class Rebases(BranchWithUnpushedCommits):
     def test_a_rebase_is_denied_and_names_the_rule(self):
         reason = self.denied("git rebase develop", "rebase")
         self.assertIn("--autosquash", reason)
@@ -267,9 +277,7 @@ class Rebases(HookCase):
         self.denied("git rebase -i --keep-base develop", "rebase")
 
     def test_a_rebase_onto_a_develop_that_moved_is_denied(self):
-        git(self.repo, "checkout", "-q", "develop")
-        git(self.repo, "commit", "-q", "--allow-empty", "-m", "newer")
-        git(self.repo, "checkout", "-q", "story/ABC-1-export")
+        move_develop(self.repo)
         reason = self.denied("git rebase -i --autosquash develop", "rebase")
         self.assertIn("--keep-base", reason)
         self.passes("git rebase -i --keep-base --autosquash develop")
@@ -283,9 +291,7 @@ class Rebases(HookCase):
         self.passes("git rebase --onto develop --autosquash develop")
 
     def test_a_later_no_keep_base_does_not_keep_the_base(self):
-        git(self.repo, "checkout", "-q", "develop")
-        git(self.repo, "commit", "-q", "--allow-empty", "-m", "newer")
-        git(self.repo, "checkout", "-q", "story/ABC-1-export")
+        move_develop(self.repo)
         self.denied("git rebase -i --keep-base --no-keep-base develop", "rebase")
         self.denied("git rebase -i --keep-base --no-keep-b develop", "rebase")
         self.passes("git rebase -i --no-keep-base --keep-base develop")

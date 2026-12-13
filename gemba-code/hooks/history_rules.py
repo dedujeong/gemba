@@ -84,25 +84,27 @@ def rebase_problem(rebase):
     todo = ("Do not rebase: merge instead. The only rebases allowed are `git rebase -i --autosquash <upstream>`, to fold a fixup,"
             " and `git rebase -i --keep-base <upstream>`, to rebuild a commit, over commits that are not pushed")
     autosquash = "--autosquash" in names and "--no-autosquash" not in names
-    if not autosquash and not keeps_base(rebase):
+    keep = keeps_base(rebase)
+    if not autosquash and not keep:
         return rule("rebase", "a rebase rewrites history", todo)
     runs_git = [value for name, value in rebase.options if name in ("--exec", "-x") and re.search(r"\bgit\b", value or "")]
     if runs_git:
         return rule("rebase", f"the --exec `{runs_git[0]}` runs git inside the rebase, where the hook cannot check it",
                     "Give --exec only the tests; run any git command yourself, outside the rebase")
     if "--root" in names:  # every commit of the branch is rebased: `<branch>` is the only argument
-        upstream = "the root"
+        upstream, branch = "the root", None
         revisions = [rebase.args[0] if rebase.args else "HEAD"]
     else:
         upstream = rebase.args[0] if rebase.args else "@{u}"
-        revisions = [f"{upstream}..{rebase.args[1] if len(rebase.args) > 1 else 'HEAD'}"]
+        branch = rebase.args[1] if len(rebase.args) > 1 else "HEAD"
+        revisions = [f"{upstream}..{branch}"]
     mine = count(rebase.folder, *revisions)
     not_pushed = count(rebase.folder, *revisions, not_pushed=True)
     if mine is None or not_pushed is None:
         return rule("rebase", f"the commits to rebase on {upstream} could not be read", todo)
     if mine != not_pushed:
         return rule("rebase", "the rebase rewrites commits the remote already has", todo)
-    if "--root" not in names and moves_the_base(rebase, upstream):
+    if branch and moves_the_base(rebase, upstream, branch, keep):
         return rule("rebase", f"the rebase moves the branch off its base on {upstream}",
                     "Keep the base with `git rebase -i --keep-base <upstream>`; to bring in new work from it, merge it into the branch")
     return None
@@ -123,21 +125,17 @@ def keeps_base(rebase):
     return bool(last) and last[-1] == "--keep-base"
 
 
-def moves_the_base(rebase, upstream):
+def moves_the_base(rebase, upstream, branch, keep):
     """Whether the rebase puts the branch on another commit than the one it forked from: a `develop` that moved
-    since, or an `--onto` elsewhere. A base that cannot be read counts as moved."""
-    branch = rebase.args[1] if len(rebase.args) > 1 else "HEAD"
-    if upstream.startswith("-") or branch.startswith("-"):
+    since, or an `--onto` elsewhere. A base that cannot be read counts as moved. `count` already refused an
+    `upstream` that starts with `-`."""
+    onto = [value for name, value in rebase.options if name == "--onto"]
+    if keep and not onto:
+        return False  # git itself puts the branch back on the commit it forked from
+    if branch.startswith("-") or (onto and not onto[-1]):
         return True
     fork = git_commands.git(rebase.folder, "merge-base", upstream, branch)
-    onto = [value for name, value in rebase.options if name == "--onto"]
-    if onto:
-        new = commit_of(rebase.folder, onto[-1] or "")
-    elif keeps_base(rebase):
-        new = fork
-    else:
-        new = commit_of(rebase.folder, upstream)
-    return not fork or new != fork
+    return not fork or commit_of(rebase.folder, onto[-1] if onto else upstream) != fork
 
 
 REBASING_VALUES = {"true", "yes", "on", "1", "merges", "m", "interactive", "i"}
