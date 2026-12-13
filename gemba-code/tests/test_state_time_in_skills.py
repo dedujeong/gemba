@@ -60,6 +60,13 @@ class OneStepFromThePagesOfTheChangelog(unittest.TestCase):
         self.assertNotIn("in one list, to a temporary file", call)
 
 
+class NothingLoggedWithoutAStretch(unittest.TestCase):
+    def test_the_skills_log_nothing_and_say_so_when_the_issue_never_was_in_the_state(self):
+        for name in ("implement", "review", "close", "release"):
+            with self.subTest(skill=name):
+                self.assertIn("When the script says the issue never entered the state, log nothing and say so", skill(name))
+
+
 class OnlyTheTimeNotLoggedYet(unittest.TestCase):
     def test_the_skills_take_the_last_stretch_and_never_add_up_every_one(self):
         for name in ("implement", "review", "close"):
