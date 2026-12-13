@@ -7,8 +7,8 @@ REFERENCE = os.path.join(ROOT, "references", "jira-calls.md")
 SKILLS_THAT_CALL_JIRA = ("implement", "review", "close", "session-start", "session-close", "start", "setup")
 READS = ("Read an issue", "Read the state of an issue", "Search issues", "Read the changelog",
          "Find a project", "List the components", "List the versions", "Search delivered issues",
-         "Search changed issues of a version", "Read the issues of the board")
-WRITES = ("Log the time", "Create an issue", "Link two issues", "Edit an issue")
+         "Search changed issues of a version", "Read the issues of the board", "Read the web links of an issue")
+WRITES = ("Log the time", "Create an issue", "Link two issues", "Edit an issue", "Link an issue to a page")
 
 
 def read(path):
@@ -109,6 +109,21 @@ class IssuesMoveByTheNameOfTheirTransition(unittest.TestCase):
                 self.assertNotIn("the transition that goes to", text)
                 self.assertNotIn("listJiraIssueTransitions", text)
                 self.assertIn("Move an issue", text)
+
+
+
+class AWebLinkIsAddedOnlyOnce(unittest.TestCase):
+    def test_linking_an_issue_to_a_page_reads_its_web_links_first(self):
+        found = calls()
+        self.assertIn("listJiraIssueRemoteIssueLinks", found["Read the web links of an issue"])
+        link = found["Link an issue to a page"]
+        self.assertIn("createJiraIssueRemoteIssueLink", link)
+        self.assertIn("Read the web links of an issue", link)
+
+    def test_a_link_points_to_the_page_by_its_id_in_any_url_form(self):
+        read = calls()["Read the web links of an issue"]
+        self.assertIn("`/pages/<id>`", read)
+        self.assertIn("`pageId=<id>`", read)
 
 
 if __name__ == "__main__":
