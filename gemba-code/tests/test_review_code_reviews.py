@@ -115,5 +115,23 @@ class FindingsInThePullRequest(unittest.TestCase):
         self.assertIn("the findings of the code reviews and what was done with each", section)
 
 
+class SecurityReviewWithoutOriginHead(unittest.TestCase):
+    def test_it_checks_origin_head_before_the_security_review(self):
+        text = code_reviews_section()
+        self.assertIn("git rev-parse --verify --quiet origin/HEAD", text)
+        self.assertLess(text.index("origin/HEAD"), text.index("launches `/code-review` and `/security-review`"))
+
+    def test_it_creates_it_toward_develop_with_the_maintainer_s_yes(self):
+        text = code_reviews_section()
+        self.assertIn("`git remote set-head origin develop`", text)
+        self.assertIn("tell the maintainer once", text)
+        self.assertIn("run it with their yes", text)
+
+    def test_without_that_yes_it_launches_the_code_review_alone_and_says_why(self):
+        text = code_reviews_section()
+        self.assertIn("launch `/code-review` alone", text)
+        self.assertIn("the security review did not run and why", text)
+
+
 if __name__ == "__main__":
     unittest.main()
