@@ -175,5 +175,32 @@ class ChangelogPagesFromStdin(unittest.TestCase):
         self.assertEqual(json.loads(out)["timeSpent"], "1h 5m")
 
 
+class AStretchFarOverTheEstimate(unittest.TestCase):
+    """The Implement stretch of TimeInAState lasts 1h 5m: 3900 seconds."""
+    changelog = TimeInAState.changelog
+
+    def confirm(self, *extra):
+        code, out, err = state_time_from_stdin([self.changelog], "Implement", *extra)
+        self.assertEqual(code, 0, err)
+        return json.loads(out)["confirm"]
+
+    def test_three_times_the_estimate_asks_to_confirm(self):
+        self.assertIs(self.confirm("--estimate", "1300"), True)
+
+    def test_just_under_three_times_the_estimate_logs_without_asking(self):
+        self.assertIs(self.confirm("--estimate", "1301"), False)
+
+    def test_an_issue_without_an_estimate_logs_without_asking(self):
+        self.assertIs(self.confirm(), False)
+        self.assertIs(self.confirm("--estimate", "0"), False)
+
+    def test_the_estimate_changes_nothing_else(self):
+        code, out, _ = state_time_from_stdin([self.changelog], "Implement", "--estimate", "1300")
+        plain = json.loads(state_time_from_stdin([self.changelog], "Implement")[1])
+        flagged = json.loads(out)
+        self.assertEqual({k: flagged[k] for k in ("seconds", "timeSpent", "started")},
+                         {k: plain[k] for k in ("seconds", "timeSpent", "started")})
+
+
 if __name__ == "__main__":
     unittest.main()

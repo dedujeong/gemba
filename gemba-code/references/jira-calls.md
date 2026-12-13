@@ -6,11 +6,11 @@ Every call Gemba Code makes to Jira, so each skill asks only for the fields it u
 
 ## Read an issue
 
-To take, review or close an issue: its state, its type, its criteria and its links.
+To take, review or close an issue: its state, its type, its criteria, its links and its original estimate.
 
 - `executeRead` → `getJiraIssue`
-- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks"], "fieldsByKeys": true}`
-- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking"], "fieldsByKeys": true}`
+- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
 
 A link of type `Blocks` with an `inwardIssue` is an issue that blocks this one.
 
