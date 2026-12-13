@@ -95,9 +95,8 @@ Never skip, weaken or delete a test to get green. If the test is wrong, say why 
 
 When every criterion is built and the tests of the change are green, without running the full suite, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
 
-1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and save it, with all its pages in one list, to a temporary file.
-2. Run `python3 scripts/state_time.py <file> Implement`. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
-3. Log those two values. Never copy the original estimate.
+1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/scripts/state_time.py Implement <<'EOF'` followed by the pages and `EOF`. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
+2. Log those two values. Never copy the original estimate. When the script says the issue never entered the state, log nothing and say so.
 
 Tell the person the time you logged, so they can correct it. Moving the issue to Review is not part of this skill.
 

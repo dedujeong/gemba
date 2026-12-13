@@ -1,8 +1,10 @@
 """Print the time an issue spent in a state, from its Jira changelog.
 
-Usage: python3 state_time.py <changelog.json> <State> [--now <ISO datetime>]
+Usage: python3 state_time.py [<changelog.json>] <State> [--now <ISO datetime>]
 
-The file is what listJiraIssueChangelogs returned (its `data`, or just its `values`). The time
+The file is what listJiraIssueChangelogs returned (its `data`, or just its `values`). With no file,
+the script reads stdin: one or more responses of that read pasted one after another, as they came,
+one per page, and it joins their entries. The time
 is the last span the issue spent in the state: from the status change that last moved it in to
 the one that moved it out, or until --now (the current time when it is not given) when the issue
 has not left the state yet. Earlier spans are not counted: the method logs each span when the
@@ -16,12 +18,27 @@ import sys
 from datetime import datetime, timezone
 
 
-def read_entries(path):
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+def entries_of(data):
     if isinstance(data, dict):
         data = data.get("data", data).get("values", [])
     return data
+
+
+def read_entries(path):
+    with open(path, encoding="utf-8") as f:
+        return entries_of(json.load(f))
+
+
+def read_pages(text):
+    """The entries of every response pasted in the text, one after another."""
+    decoder, entries, position = json.JSONDecoder(), [], 0
+    while True:
+        while position < len(text) and text[position].isspace():
+            position += 1
+        if position == len(text):
+            return entries
+        page, position = decoder.raw_decode(text, position)
+        entries.extend(entries_of(page))
 
 
 def status_changes(entries):
@@ -63,7 +80,8 @@ if __name__ == "__main__":
         now = datetime.fromisoformat(arguments[position + 1])
         del arguments[position:position + 2]
     try:
-        print(json.dumps(time_in_state(read_entries(arguments[0]), arguments[1], now)))
+        entries = read_entries(arguments[0]) if len(arguments) > 1 else read_pages(sys.stdin.read())
+        print(json.dumps(time_in_state(entries, arguments[-1], now)))
     except ValueError as error:
         print(error, file=sys.stderr)
         sys.exit(1)

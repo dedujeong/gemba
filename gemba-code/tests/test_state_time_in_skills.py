@@ -18,11 +18,20 @@ class WorklogTimeFromTheScript(unittest.TestCase):
                 self.assertNotIn("expand: changelog", text)
 
     def test_the_skills_that_log_time_get_it_from_the_script(self):
-        for name, path in (("implement", "scripts/state_time.py"),
-                           ("review", "../implement/scripts/state_time.py"),
-                           ("close", "../implement/scripts/state_time.py")):
+        for name in ("implement", "review", "close", "release"):
             with self.subTest(skill=name):
-                self.assertIn(f"python3 {path}", skill(name))
+                self.assertIn("python3 ${CLAUDE_SKILL_DIR}/", skill(name))
+
+    def test_the_script_is_found_by_its_absolute_path_from_any_project(self):
+        for name, path in (("implement", "${CLAUDE_SKILL_DIR}/scripts/state_time.py"),
+                           ("review", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
+                           ("close", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
+                           ("release", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py")):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn(f"python3 {path}", text)
+                self.assertNotIn("`python3 scripts/state_time.py", text)
+                self.assertNotIn("`python3 ../implement/scripts/state_time.py", text)
 
     def test_started_and_time_spent_are_the_ones_the_script_prints(self):
         for name in ("implement", "review", "close"):
@@ -31,6 +40,31 @@ class WorklogTimeFromTheScript(unittest.TestCase):
                 self.assertIn("`started`", text)
                 self.assertIn("`timeSpent`", text)
                 self.assertNotIn("the time from then until now", text)
+
+
+class OneStepFromThePagesOfTheChangelog(unittest.TestCase):
+    def test_the_skills_pass_every_page_to_the_script_as_the_read_returned_it(self):
+        for name in ("implement", "review", "close", "release"):
+            with self.subTest(skill=name):
+                text = skill(name)
+                self.assertIn("every page on stdin, each as the read returned it", text)
+                self.assertNotIn("in one list, to a temporary file", text)
+                self.assertNotIn("state_time.py <file>", text)
+
+    def test_the_call_reference_passes_the_pages_as_they_came(self):
+        with open(os.path.join(ROOT, "references", "jira-calls.md"), encoding="utf-8") as f:
+            text = f.read()
+        call = text[text.index("## Read the changelog"):]
+        call = call[:call.index("\n## ", 3)]
+        self.assertIn("each as the read returned it", call)
+        self.assertNotIn("in one list, to a temporary file", call)
+
+
+class NothingLoggedWithoutAStretch(unittest.TestCase):
+    def test_the_skills_log_nothing_and_say_so_when_the_issue_never_was_in_the_state(self):
+        for name in ("implement", "review", "close", "release"):
+            with self.subTest(skill=name):
+                self.assertIn("When the script says the issue never entered the state, log nothing and say so", skill(name))
 
 
 class OnlyTheTimeNotLoggedYet(unittest.TestCase):
