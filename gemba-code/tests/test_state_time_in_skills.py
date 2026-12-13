@@ -105,3 +105,11 @@ class AskBeforeLoggingAStretchFarOverTheEstimate(unittest.TestCase):
         section = jira_calls_section("Read an issue")
         self.assertIn('"timetracking"', section)
         self.assertIn('"fields.timetracking.originalEstimateSeconds"', section)
+
+
+class TheMaintainersOwnTime(unittest.TestCase):
+    def test_the_skills_log_the_time_the_maintainer_gives_instead(self):
+        for name in TIME_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn("When the maintainer gives another time, log theirs, with the same `started`.",
+                              skill(name))
