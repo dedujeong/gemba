@@ -15,7 +15,7 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integ
 
 The handoffs live in `.gemba/sessions/` of the main working tree: the directory that holds the one `git rev-parse --git-common-dir` returns, never the worktree of a Spike, which is removed when the Spike closes.
 
-Before writing a handoff, run `python3 scripts/ensure_ignored.py <main working tree>/.gitignore ".gemba/sessions/" "Session handoffs written by session-close, one per session"`. It adds the section only when the pattern is not there, shaped like the others of the file: a blank line after the last section, a comment that says what is ignored and the pattern. Never edit the `.gitignore` by hand. Run it every time: when the pattern is already there it changes nothing.
+Before writing a handoff, run `python3 ${CLAUDE_SKILL_DIR}/scripts/ensure_ignored.py <main working tree>/.gitignore ".gemba/sessions/" "Session handoffs written by session-close, one per session"`. It adds the section only when the pattern is not there, shaped like the others of the file: a blank line after the last section, a comment that says what is ignored and the pattern. Never edit the `.gitignore` by hand. Run it every time: when the pattern is already there it changes nothing.
 
 ## 3. Gather the state
 
@@ -33,20 +33,20 @@ Only when the session has an open fix version: the one of the issue in progress 
 
 The last check is the date of the `Checked:` line in the `## Story Map` section of the latest handoff that has one, among those of `.gemba/sessions/`. Ask Jira with Search changed issues of a version (`searchJiraIssuesUsingJql`): the issues of the version created or moved to another state since that date, with only their key, state and fix version. When there is a last check and the search returns no issue, the check ends here: do not read the board, and the new handoff keeps that same date. With no last check, the board is read.
 
-The comparison is done by `compare_story_map.py`, a script of Gemba Product. Look for it in the highest version folder of `~/.claude/plugins/cache/*/gemba-product/`, under `skills/story-map/scripts/`, and, in a working copy of the plugins, at `../../../gemba-product/skills/story-map/scripts/compare_story_map.py` from this skill's folder. When it is in neither place, say that the check needs Gemba Product and write the handoff without it. Without a connection to Confluence, say that the Story Map could not be read and write the handoff without the check.
+The comparison is done by `compare_story_map.py`, a script of Gemba Product. Look for it in the highest version folder of `~/.claude/plugins/cache/*/gemba-product/`, under `skills/story-map/scripts/`, and, in a working copy of the plugins, at `../../../gemba-product/skills/story-map/scripts/compare_story_map.py` from this skill's folder. Run it by the absolute path where you found it, written below as `<path of compare_story_map.py>`. When it is in neither place, say that the check needs Gemba Product and write the handoff without it. Without a connection to Confluence, say that the Story Map could not be read and write the handoff without the check.
 
 1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with Search content (`searchConfluence`), `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
 2. Read the board once with Read a whiteboard (`getConfluenceContent`, `content_format: svg`) and save the SVG exactly as it comes to a temporary file, `<board>`.
-3. List its cards with `python3 compare_story_map.py <board> --keys`.
+3. List its cards with `python3 <path of compare_story_map.py> <board> --keys`.
 4. Read the issues of the version and of those cards with Read the issues of the board (`searchJiraIssuesUsingJql`), and save them to a temporary file, `<issues>`. When the board has no card, the search has only the version.
-5. Run `python3 compare_story_map.py <board> <issues> --version "<version>"`. It names the row of the version and each difference: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`). The script decides the differences, never you. When it gives no row, because no card of the version is on the board, ask the maintainer which row is the version's and run it again with `--row "<row>"`.
+5. Run `python3 <path of compare_story_map.py> <board> <issues> --version "<version>"`. It names the row of the version and each difference: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`). The script decides the differences, never you. When it gives no row, because no card of the version is on the board, ask the maintainer which row is the version's and run it again with `--row "<row>"`.
 
 When the script gives no difference, say so in one line, with the version and its row, and ask nothing. Otherwise, show each difference on its own line: the issue, what is wrong and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
 
 Write nothing on the board until the maintainer says yes. With the yes:
 
 1. The board may have changed while you waited: read the board again, save it to `<board>` and run the comparison on it. When its differences are not the ones shown, show them and ask again.
-2. Write the patch from that reading with `python3 compare_story_map.py <board> <issues> --version "<version>" --patch --site "https://<Jira Site>"`, adding `--task "<KEY>=<task>"` for each Story with no card.
+2. Write the patch from that reading with `python3 <path of compare_story_map.py> <board> <issues> --version "<version>" --patch --site "https://<Jira Site>"`, adding `--task "<KEY>=<task>"` for each Story with no card.
 3. Apply the patch once with Patch a whiteboard (`updateConfluenceContent`), right after the reading it was built from.
 4. Then read the board again and run the comparison on that reading: it must give no difference of the row of the version. Say what it gives.
 
