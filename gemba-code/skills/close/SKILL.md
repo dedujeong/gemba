@@ -31,7 +31,7 @@ A Spike is never merged: its work is not code for `develop`, its answer is the f
 
 1. Remove its worktree: `git worktree remove .claude/worktrees/<KEY>-<slug>`.
 2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`.
-3. Set its findings page to Verified with `updateConfluenceContent`.
+3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
 5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 
