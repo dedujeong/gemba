@@ -26,15 +26,15 @@ Read `CLAUDE.md` at the root of the repository, if it exists. A `## Gemba` secti
 
 ## 3. Gather the values
 
-Each value comes from what the person said, from the existing block, or from a read in Jira or Confluence. Get the site once with `getAccessibleAtlassianResources`: it is the `Jira Site` of the block and the `cloudId` of the other calls. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`.
+Each value comes from what the person said, from the existing block, or from a read in Jira or Confluence. Get the site once with `getAccessibleAtlassianResources`: it is the `Jira Site` of the block and the `cloudId` of the other calls. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`.
 
 | Field | Where it comes from |
 |---|---|
 | Jira Project | The key the person names. Check that it exists with Find a project (`listJiraProjects`); the search also matches names, so only a result with exactly that key counts. If they named none, list the visible projects and ask which one. |
 | Jira Site | The host of the `url` that `getAccessibleAtlassianResources` returns, without `https://` (`acme.atlassian.net`). With more than one site, ask which one holds the Jira Project. Without a connection, the one the person gives. |
-| Confluence Space | The key the person names. Check that it exists with `executeRead` → `listConfluenceSpaces` (`keys`: the key). If they named none, list the spaces and ask which one. Each product has its own Jira project and its own Confluence space. |
+| Confluence Space | The key the person names. Check that it exists with Check a space (`listConfluenceSpaces`). If they named none, list the spaces and ask which one. Each product has its own Jira project and its own Confluence space. |
 | Integration | Only the person knows it: `merge` or `pull request`, as the asset explains. |
-| Language | The language the Product Brief in that space is written in, read with `searchConfluence` and `getConfluenceContent`. If there is no brief, ask. |
+| Language | The language the Product Brief in that space is written in, read with Search content (`searchConfluence`) and Read a page (`getConfluenceContent`). If there is no brief, ask. |
 | Changelog | Only the person knows it. Ask whether the project keeps a changelog: `CHANGELOG.md` when it does, `none` when it does not. |
 | Tests | Read from the repository: its package or build files and the commands of its `CLAUDE.md`. The command that runs the whole suite. |
 | Related tests | Read from the repository the same way. The command that runs only the tests related to `{files}`, as the asset explains. |
@@ -104,7 +104,7 @@ When the repository already has a `README.md`, never replace or rewrite it, and 
 
 ## 10. Write the code layout
 
-`architecture` decides where each file goes and records it as an ADR, so every session can know it without asking. Search the `Decisions` folder of the Confluence Space for the ADR of the code layout, and read it with `getConfluenceContent`. Use only an ADR whose page status is Verified (accepted) and that no later ADR replaces. A Rough draft or a replaced ADR is not used.
+`architecture` decides where each file goes and records it as an ADR, so every session can know it without asking. Search the `Decisions` folder of the Confluence Space for the ADR of the code layout, and read it with Read a page (`getConfluenceContent`). Use only an ADR whose page status is Verified (accepted) and that no later ADR replaces. A Rough draft or a replaced ADR is not used.
 
 - With that ADR, write a `## Code layout` section in `CLAUDE.md`, right after `## Gemba`, taken from the Decision of the ADR and written in the project's `Language`. It holds, in this order:
   - The named layout the ADR cites, in one sentence; leave it out when the ADR cites none.
