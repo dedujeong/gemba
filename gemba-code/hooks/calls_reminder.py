@@ -3,7 +3,7 @@
 
 After a compaction the skills' pointer to `references/jira-calls.md` is gone and the Atlassian connector's tools are
 deferred again, so a call is made with a wrong operation name or wrong inputs. In a project with a `## Gemba` section
-this prints the absolute path of the Jira calls, where the Confluence calls are, and that each connector tool's schema
+this prints the absolute paths of the Jira and the Confluence calls, and that each connector tool's schema
 is loaded with ToolSearch before it is called. Without that section it prints nothing; when anything fails it prints
 nothing, so the session always starts.
 """
@@ -13,13 +13,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JIRA_CALLS = os.path.join(os.path.dirname(HERE), "references", "jira-calls.md")
+CONFLUENCE_CALLS = os.path.join(os.path.dirname(HERE), "references", "confluence-calls.md")
 
 
 def reminder():
     return ("## Gemba: Jira and Confluence calls\n\n"
             f"- Every call to Jira is the one written in `{JIRA_CALLS}`, with its `fields` and `responseFields`:"
             " read the section of the call before making it.\n"
-            "- Every call to Confluence is the one the `SKILL.md` of the skill that makes it names.\n"
+            f"- Every call to Confluence is the one written in `{CONFLUENCE_CALLS}`, with its `inputs` and"
+            " `responseFields`.\n"
             "- The Atlassian connector's tools are deferred after a compaction: load each tool's schema with"
             " ToolSearch (`select:<tool name>`) before calling it.\n")
 

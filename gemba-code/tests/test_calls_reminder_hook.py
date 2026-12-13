@@ -50,6 +50,12 @@ class CallsReminderAfterACompaction(unittest.TestCase):
         self.assertTrue(os.path.isfile(path))
         self.assertIn(path, after_compaction(self.project))
 
+    def test_it_names_the_absolute_path_of_the_confluence_calls(self):
+        self.write(GEMBA)
+        path = os.path.join(ROOT, "references", "confluence-calls.md")
+        self.assertTrue(os.path.isfile(path))
+        self.assertIn(path, after_compaction(self.project))
+
     def test_it_says_where_the_confluence_calls_are_and_to_load_the_schemas_first(self):
         self.write(GEMBA)
         text = after_compaction(self.project)
