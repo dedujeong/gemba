@@ -266,6 +266,30 @@ class Rebases(HookCase):
         git(self.repo, "push", "-q", "origin", "story/ABC-1-export")
         self.denied("git rebase -i --keep-base develop", "rebase")
 
+    def test_a_rebase_onto_a_develop_that_moved_is_denied(self):
+        git(self.repo, "checkout", "-q", "develop")
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "newer")
+        git(self.repo, "checkout", "-q", "story/ABC-1-export")
+        reason = self.denied("git rebase -i --autosquash develop", "rebase")
+        self.assertIn("--keep-base", reason)
+        self.passes("git rebase -i --keep-base --autosquash develop")
+
+    def test_a_rebase_onto_another_base_over_unpushed_commits_is_denied(self):
+        git(self.repo, "branch", "main", "HEAD~1")
+        self.denied("git rebase --onto main --autosquash develop", "rebase")
+        self.denied("git rebase --onto=main -i --keep-base develop", "rebase")
+
+    def test_a_rebase_onto_its_own_base_passes(self):
+        self.passes("git rebase --onto develop --autosquash develop")
+
+    def test_a_later_no_keep_base_does_not_keep_the_base(self):
+        git(self.repo, "checkout", "-q", "develop")
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "newer")
+        git(self.repo, "checkout", "-q", "story/ABC-1-export")
+        self.denied("git rebase -i --keep-base --no-keep-base develop", "rebase")
+        self.denied("git rebase -i --keep-base --no-keep-b develop", "rebase")
+        self.passes("git rebase -i --no-keep-base --keep-base develop")
+
     def test_ending_a_rebase_passes(self):
         self.passes("git rebase --abort", "git rebase --continue", "git rebase --skip", "git rebase --quit")
 
