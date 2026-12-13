@@ -11,6 +11,8 @@ You close one issue that is in Review, once the maintainer has said to. Nothing 
 
 Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`.
 
+Every `git push` of this skill is authorized once, in the question the hook asks; the maintainer's close already decided it, so never ask for it in your text before running it.
+
 ## 2. Merge and move to Done
 
 Read the issue with Read an issue (`getJiraIssue`). Only an issue in Review is closed: if it is in any other state, do not merge, do not push and do not move it to Done; say which state it is in and stop. If it is an Epic, close it as in section 3; if it is a Spike, as in section 4. Otherwise, if `Integration` is `pull request`, close it as in section 5. If it is `merge`, in this order:
