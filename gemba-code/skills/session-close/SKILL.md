@@ -15,7 +15,7 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integ
 
 The handoffs live in `.gemba/sessions/` of the main working tree: the directory that holds the one `git rev-parse --git-common-dir` returns, never the worktree of a Spike, which is removed when the Spike closes.
 
-Before writing a handoff, run `python3 scripts/ensure_ignored.py <main working tree>/.gitignore ".gemba/sessions/" "Session handoffs written by session-close, one per session"`. It adds the section only when the pattern is not there, shaped like the others of the file: a blank line after the last section, a comment that says what is ignored and the pattern. Never edit the `.gitignore` by hand. Run it every time: when the pattern is already there it changes nothing.
+Before writing a handoff, run `python3 ${CLAUDE_SKILL_DIR}/scripts/ensure_ignored.py <main working tree>/.gitignore ".gemba/sessions/" "Session handoffs written by session-close, one per session"`. It adds the section only when the pattern is not there, shaped like the others of the file: a blank line after the last section, a comment that says what is ignored and the pattern. Never edit the `.gitignore` by hand. Run it every time: when the pattern is already there it changes nothing.
 
 ## 3. Gather the state
 
