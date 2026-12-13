@@ -64,6 +64,7 @@ When the walk is done and before any code or test changes, enter plan mode (`Ent
 
 - The commits you intend to make, in order: first the mechanical changes (renames, moves, formatting), each in its own commit, then at least one commit per criterion.
 - For each criterion, the test that will show it and why it fails now.
+- A criterion the code already meets, as the walk found it: say so, and its test goes in its own `test:` commit, which passes from the start and carries no code.
 - A criterion too big for one commit is split here, by behavior, into commits you would revert separately, each one a red, green, refactor cycle. If it cannot be split, say so in the plan and let the person decide: the issue is not edited outside Backlog.
 - Anything the walk found that the criteria do not cover. If a criterion looks wrong or incomplete, say so: the issue is not edited outside Backlog, so the person decides.
 
@@ -75,7 +76,7 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 
 Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
 
-1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that passes before the code, or fails for another reason, is wrong: fix the test first.
+1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that fails for another reason is wrong: fix the test first. When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion. Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
 2. Green: write the least code that makes it pass.
 3. Refactor with the tests still green.
 4. Commit the test and the code together. Red is never committed. The message is one line, with no body or footer:
