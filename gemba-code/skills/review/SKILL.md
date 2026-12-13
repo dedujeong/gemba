@@ -1,6 +1,6 @@
 ---
 name: review
-description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key.
+description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
 ---
 
 # Review an issue
@@ -15,7 +15,7 @@ Every `git push` of this skill is authorized once, in the question the hook asks
 
 ## 2. Move the issue to Review
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, do not move it, say which state it is in and stop. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3. When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
+Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3. When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
 
 - Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
 - A `CLAUDE.md` with no `## Code layout` section, or one that has no validator command: say that the project has no validator command, run nothing and go on with the review. It does not block the issue.
