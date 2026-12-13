@@ -78,3 +78,38 @@ class OnlyTheTimeNotLoggedYet(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+TIME_SKILLS = ("implement", "review", "close", "release")
+
+
+def jira_calls_section(title):
+    with open(os.path.join(ROOT, "references", "jira-calls.md"), encoding="utf-8") as f:
+        return f.read().split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+
+
+class AskBeforeLoggingAStretchFarOverTheEstimate(unittest.TestCase):
+    def test_the_skills_pass_the_original_estimate_to_the_script(self):
+        for name in TIME_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn("`--estimate <originalEstimateSeconds>` when the issue has an original estimate",
+                              skill(name))
+
+    def test_the_skills_ask_before_logging_when_the_script_says_confirm(self):
+        for name in TIME_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn("When the script prints `confirm` true, show `started` and `timeSpent` and ask the"
+                              " maintainer before logging; otherwise log without asking.", skill(name))
+
+    def test_reading_an_issue_returns_its_original_estimate(self):
+        section = jira_calls_section("Read an issue")
+        self.assertIn('"timetracking"', section)
+        self.assertIn('"fields.timetracking.originalEstimateSeconds"', section)
+
+
+class TheMaintainersOwnTime(unittest.TestCase):
+    def test_the_skills_log_the_time_the_maintainer_gives_instead(self):
+        for name in TIME_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn("When the maintainer gives another time, log theirs, with the same `started`.",
+                              skill(name))
