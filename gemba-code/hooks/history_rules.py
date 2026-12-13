@@ -86,6 +86,10 @@ def rebase_problem(rebase):
     autosquash = "--autosquash" in names and "--no-autosquash" not in names
     if not autosquash and not keeps_base(rebase):
         return rule("rebase", "a rebase rewrites history", todo)
+    runs_git = [value for name, value in rebase.options if name in ("--exec", "-x") and re.search(r"\bgit\b", value or "")]
+    if runs_git:
+        return rule("rebase", f"the --exec `{runs_git[0]}` runs git inside the rebase, where the hook cannot check it",
+                    "Give --exec only the tests; run any git command yourself, outside the rebase")
     if "--root" in names:  # every commit of the branch is rebased: `<branch>` is the only argument
         upstream = "the root"
         revisions = [rebase.args[0] if rebase.args else "HEAD"]
