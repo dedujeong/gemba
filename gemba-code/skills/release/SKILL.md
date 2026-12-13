@@ -101,7 +101,7 @@ Every run, before step 1, find where the release is, so it goes on from the firs
 
 Start at the first step that is not done and go on in order from there.
 
-Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog and run `python3 ../implement/scripts/state_time.py <file> <state>`, never copying the estimate. Every push is asked of the maintainer first, as every push of the method.
+Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog and run `python3 ${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py <file> <state>`, never copying the estimate. Every push is asked of the maintainer first, as every push of the method.
 
 When the Version line is `none`, there is no bump: step 2 is left out. On the first release the branch still exists for the commit of `## Release`; on later releases there is no branch, so steps 1 to 3 are left out and the Task moves to Implement and Review without a branch.
 
