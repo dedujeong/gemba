@@ -8,6 +8,15 @@
             "command": "cat \"${CLAUDE_PLUGIN_ROOT}/references/context.md\""
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/calls_reminder.py\""
+          }
+        ]
       }
     ],
     "PreToolUse": [
