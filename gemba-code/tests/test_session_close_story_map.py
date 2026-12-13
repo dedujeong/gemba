@@ -111,7 +111,7 @@ class FixOnlyWithTheYes(unittest.TestCase):
         text = section()
         self.assertIn('--patch --site "https://<Jira Site>"', text)
         self.assertIn('--task "<KEY>=<task>"', text)
-        self.assertIn("Apply the patch once with `updateConfluenceContent`", text)
+        self.assertIn("Apply the patch once with Patch a whiteboard (`updateConfluenceContent`)", text)
         self.assertIn("read the board again and run the comparison on that reading", text)
 
 

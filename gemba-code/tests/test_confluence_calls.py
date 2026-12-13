@@ -41,3 +41,35 @@ class ConfluenceCalls(unittest.TestCase):
 
     def test_the_status_of_a_page_is_never_set_with_an_update(self):
         self.assertNotIn("updateConfluenceContent", section("Set the status of a page"))
+
+
+import re
+
+CONFLUENCE_SKILLS = ("setup", "implement", "close", "session-close")
+OPERATIONS = ("listConfluenceSpaces", "searchConfluence", "getConfluenceContent", "createConfluenceContent",
+              "updateConfluenceContent", "setConfluenceContentStatus", "listConfluenceAvailableContentStatuses")
+
+
+def skill(name):
+    with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as f:
+        return f.read()
+
+
+class SkillsMakeTheCallsFromTheReference(unittest.TestCase):
+    def test_the_skills_that_call_confluence_point_to_the_reference(self):
+        for name in CONFLUENCE_SKILLS:
+            with self.subTest(skill=name):
+                self.assertIn("Every call to Confluence is the one written in `../../references/confluence-calls.md`",
+                              skill(name))
+
+    def test_every_confluence_operation_a_skill_names_is_named_by_its_call(self):
+        with open(REFERENCE, encoding="utf-8") as f:
+            titles = re.findall(r"^## (.+)$", f.read(), re.MULTILINE)
+        for name in sorted(os.listdir(os.path.join(ROOT, "skills"))):
+            text = skill(name)
+            for operation in OPERATIONS:
+                for match in re.finditer(rf"`{operation}`", text):
+                    before = text[max(0, match.start() - 60):match.start()]
+                    with self.subTest(skill=name, operation=operation):
+                        self.assertTrue(any(f"{title} (" in before for title in titles),
+                                        f"{operation} is not named by a call of the reference: ...{before}")
