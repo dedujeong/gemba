@@ -68,7 +68,7 @@ To compute the time worked in a state with `state_time.py`.
 - `inputs`: `{"issueIdOrKey": "<KEY>", "maxResults": 50}`, and `startAt` for the next page while `total` is larger than what was read
 - `responseFields`: `["total", "startAt", "values.created", "values.items.field", "values.items.fromString", "values.items.toString"]`
 
-Save every page, in one list, to a temporary file for the script.
+Pass every page to the script on stdin, each as the read returned it, one after another: no temporary file and no list put together by hand.
 
 ## Find a project
 
