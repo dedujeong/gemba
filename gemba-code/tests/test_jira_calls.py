@@ -76,7 +76,7 @@ class TheJiraSiteLivesInTheGembaBlock(unittest.TestCase):
         text = skill("setup")
         self.assertIn("| Jira Site |", text)
         self.assertIn("getAccessibleAtlassianResources", text)
-        self.assertIn("update its eight fields", text)
+        self.assertIn("update its nine fields", text)
 
     def test_the_readme_lists_the_jira_site_among_the_block_fields(self):
         self.assertIn("Jira project, Jira site, Confluence space", read(os.path.join(ROOT, "README.md")))
