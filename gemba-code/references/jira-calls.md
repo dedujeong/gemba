@@ -6,11 +6,11 @@ Every call Gemba Code makes to Jira, so each skill asks only for the fields it u
 
 ## Read an issue
 
-To take, review or close an issue: its state, its type, its criteria and its links.
+To take, review or close an issue: its state, its type, its criteria, its links and its original estimate.
 
 - `executeRead` → `getJiraIssue`
-- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks"], "fieldsByKeys": true}`
-- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking"], "fieldsByKeys": true}`
+- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
 
 A link of type `Blocks` with an `inwardIssue` is an issue that blocks this one.
 
@@ -30,6 +30,36 @@ To list the children of an Epic (`parent = <KEY> ORDER BY Rank`) or the open iss
 - `inputs`: `{"jql": "<JQL>", "fields": ["summary", "status", "issuetype", "issuelinks"], "maxResults": 50}`, and `nextPageToken` for the next page while `isLast` is false
 - `responseFields`: `["issues.key", "issues.fields.summary", "issues.fields.status.name", "issues.fields.issuetype.name", "issues.fields.issuelinks.type.name", "issues.fields.issuelinks.inwardIssue.key", "issues.fields.issuelinks.inwardIssue.fields.status.name", "isLast", "nextPageToken"]`
 
+## Search delivered issues
+
+To compare the criteria of a new version with what is already delivered: the Done issues of one component, with their summary and their description, nothing else. A Cancelled issue is not delivered.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND component = \"<component>\" AND status = Done ORDER BY key", "fields": ["summary", "description"], "maxResults": 50}`, and `nextPageToken` for the next page while `isLast` is false
+- `responseFields`: `["issues.key", "issues.fields.summary", "issues.fields.description", "isLast", "nextPageToken"]`
+
+From each description, read only its `Acceptance criteria` section, or its `Done when` section for a Task or a Bug.
+
+## Search changed issues of a version
+
+To know whether the Story Map has to be read again: the issues of a version created or moved since the last check, with only their key, state and fix version. `<last check>` is a JQL date, `yyyy-MM-dd HH:mm`.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND fixVersion = \"<version>\" AND (created >= \"<last check>\" OR status CHANGED AFTER \"<last check>\")", "fields": ["status", "fixVersions"], "maxResults": 1}`
+- `responseFields`: `["issues.key", "issues.fields.status.name", "issues.fields.fixVersions.name"]`
+
+One issue is enough to know that something changed, so one page is read.
+
+## Read the issues of the board
+
+To compare the Story Map with Jira: the issues of a version and every issue that has a card on the board, with the state, work type and fix version of each. `<keys>` are the keys of the cards, separated by commas.
+
+- `executeRead` → `searchJiraIssuesUsingJql`
+- `inputs`: `{"jql": "project = <Jira Project> AND (fixVersion = \"<version>\" OR key in (<keys>)) ORDER BY key", "fields": ["status", "issuetype", "fixVersions"], "maxResults": 100}`, and `nextPageToken` for the next page while `isLast` is false
+- `responseFields`: `["issues.key", "issues.fields.status.name", "issues.fields.issuetype.name", "issues.fields.fixVersions.name", "isLast", "nextPageToken"]`
+
+When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL. Save every page in one `{"issues": [...]}` list for the script.
+
 ## Read the changelog
 
 To compute the time worked in a state with `state_time.py`.
@@ -38,7 +68,7 @@ To compute the time worked in a state with `state_time.py`.
 - `inputs`: `{"issueIdOrKey": "<KEY>", "maxResults": 50}`, and `startAt` for the next page while `total` is larger than what was read
 - `responseFields`: `["total", "startAt", "values.created", "values.items.field", "values.items.fromString", "values.items.toString"]`
 
-Save every page, in one list, to a temporary file for the script.
+Pass every page to the script on stdin, each as the read returned it, one after another: no temporary file and no list put together by hand.
 
 ## Find a project
 
@@ -63,6 +93,22 @@ To find the earliest unreleased fix version, or the dates of one.
 - `executeRead` → `getJiraProjectVersions`
 - `inputs`: `{"projectIdOrKey": "<Jira Project>"}`
 - `responseFields`: `["values.name", "values.released", "values.startDate", "values.releaseDate"]`
+
+## Release a fix version
+
+To publish a version in Jira, once its tag and its GitHub release exist. First its id, then the release.
+
+- `executeRead` → `getJiraProjectVersions`
+- `inputs`: `{"projectIdOrKey": "<Jira Project>", "query": "<version>"}`
+- `responseFields`: `["values.id", "values.name", "values.released"]`
+
+Then, with the `id` of the version whose `name` is exactly `<version>`:
+
+- `executeDestructive` → `manageJiraProjectVersion`
+- `inputs`: `{"action": "release", "versionId": "<id>", "releaseDate": "<yyyy-mm-dd>"}`
+- `responseFields`: `["name", "released"]`
+
+When `released` is already `true`, the step is done: do not release it again.
 
 ## Move an issue
 
@@ -101,6 +147,24 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 - `executeWrite` → `createJiraIssueLink`
 - `inputs`: `{"linkType": "Blocks", "inwardIssue": "<blocker KEY>", "outwardIssue": "<blocked KEY>"}`
 - `responseFields`: `["message"]`
+
+## Read the web links of an issue
+
+To know whether an issue already links to a page before linking it, such as a Spike to its findings page.
+
+- `executeRead` → `listJiraIssueRemoteIssueLinks`
+- `inputs`: `{"issueIdOrKey": "<KEY>"}`
+- `responseFields`: `["id", "relationship", "object.url", "object.title"]`
+
+A link already points to the page when its `object.url` carries the page's id, in any of its forms: `/pages/<id>` or `pageId=<id>`. Confluence adds one by itself, `mentioned in`, when the page holds the issue as a block card.
+
+## Link an issue to a page
+
+Only after Read the web links of an issue, and only when no link points to the page: a repeated link cannot be removed.
+
+- `executeWrite` → `createJiraIssueRemoteIssueLink`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "url": "<page url>", "title": "<page title>"}`
+- `responseFields`: `["id"]`
 
 ## Edit an issue
 
