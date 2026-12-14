@@ -52,7 +52,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Look at the recent history: `git log` of those files.
 - Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - For a Bug, reproduce it by hand and note what you saw.
-- For an interface Story, read its `### Artboards` section and then, from the `Prototype` section of the `Design` page, only those artboards, never the whole prototype. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
+- For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype: with a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`; with a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
 What you find feeds the plan, in section 7; it is not a separate deliverable.
 
