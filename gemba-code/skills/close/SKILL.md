@@ -1,6 +1,6 @@
 ---
 name: close
-description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key.
+description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key. When the same request also says revisa, review goes first.
 ---
 
 # Close an issue
@@ -9,7 +9,9 @@ You close one issue that is in Review, once the maintainer has said to. Nothing 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`.
+
+Every `git push` of this skill is authorized once, in the question the hook asks; the maintainer's close already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. Then do not delete the branch and do not move the issue to Done.
 
 ## 2. Merge and move to Done
 
@@ -18,7 +20,7 @@ Read the issue with Read an issue (`getJiraIssue`). Only an issue in Review is c
 1. Merge the branch into `develop`: `git switch develop`, then `git merge --no-ff <branch>` with Git's default message. Never squash and never rebase.
 2. Push `develop`: `git push origin develop`.
 3. Delete the branch: `git branch -d <branch>`.
-4. Log the real time worked in Review with Log the time (`addOrEditJiraIssueWorklog`): read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, save it, with all its pages in one list, to a temporary file and run `python3 ../implement/scripts/state_time.py <file> Review`. It takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate. Tell the person the time you logged, so they can correct it.
+4. Log the real time worked in Review with Log the time (`addOrEditJiraIssueWorklog`): read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py Review <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. It takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so. Tell the person the time you logged, so they can correct it.
 5. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 
 ## 3. Close an Epic
@@ -31,7 +33,7 @@ A Spike is never merged: its work is not code for `develop`, its answer is the f
 
 1. Remove its worktree: `git worktree remove .claude/worktrees/<KEY>-<slug>`.
 2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`.
-3. Set its findings page to Verified with `updateConfluenceContent`.
+3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
 5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 

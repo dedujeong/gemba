@@ -9,7 +9,9 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`.
+
+When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead wherever this skill runs the related tests; do not say it again at each step, and never make up a related-tests command.
 
 ## 2. Take the issue
 
@@ -48,9 +50,9 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the issue: its criteria (Story) or Done when (Task, Bug), and its links.
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
-- Run the existing tests and note which pass.
+- Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - For a Bug, reproduce it by hand and note what you saw.
-- For an interface Story, read its `### Artboards` section and then, from the `Prototype` section of the `Design` page, only those artboards, never the whole prototype. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
+- For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype: with a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`, and when the artifact cannot be opened, stop and say so, and never read the `Design` page in its place; with a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
 What you find feeds the plan, in section 7; it is not a separate deliverable.
 
@@ -62,6 +64,7 @@ When the walk is done and before any code or test changes, enter plan mode (`Ent
 
 - The commits you intend to make, in order: first the mechanical changes (renames, moves, formatting), each in its own commit, then at least one commit per criterion.
 - For each criterion, the test that will show it and why it fails now.
+- A criterion the code already meets, as the walk found it: say so, and its test goes in its own `test:` commit, which passes from the start and carries no code.
 - A criterion too big for one commit is split here, by behavior, into commits you would revert separately, each one a red, green, refactor cycle. If it cannot be split, say so in the plan and let the person decide: the issue is not edited outside Backlog.
 - Anything the walk found that the criteria do not cover. If a criterion looks wrong or incomplete, say so: the issue is not edited outside Backlog, so the person decides.
 
@@ -71,9 +74,9 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 
 ## 8. Build each criterion
 
-Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle:
+Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
 
-1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that passes before the code, or fails for another reason, is wrong: fix the test first.
+1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that fails for another reason than the criterion, such as the harness or a fixture, is not red yet: fix that reason in its own `test:` commit, before the commit of the criterion, with the rest of the suite still green, and run the test again until it fails for the expected reason. When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion. Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
 2. Green: write the least code that makes it pass.
 3. Refactor with the tests still green.
 4. Commit the test and the code together. Red is never committed. The message is one line, with no body or footer:
@@ -87,15 +90,16 @@ Once the plan is approved, build the criteria in the planned order, each one in 
 
 A commit is one change you would revert whole, and it leaves the branch working. A mechanical change (a rename, a move, formatting) goes in its own commit before the behavior change. Build the commits as the plan split them.
 
+A commit not yet pushed that has to be rebuilt, not only corrected (split, reordered, its message changed), is rebuilt in place, without moving the branch off `develop`: `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing. With `Tests` `none`, say that the project has no suite and leave out `--exec`. A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
+
 Never skip, weaken or delete a test to get green. If the test is wrong, say why and fix it in its own commit.
 
 ## 9. Finish
 
-When every criterion is built and every test is green, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
+When every criterion is built and the tests of the change are green, without running the full suite, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
 
-1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and save it, with all its pages in one list, to a temporary file.
-2. Run `python3 scripts/state_time.py <file> Implement`. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
-3. Log those two values. Never copy the original estimate.
+1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/scripts/state_time.py Implement <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
+2. Log those two values. Never copy the original estimate. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so.
 
 Tell the person the time you logged, so they can correct it. Moving the issue to Review is not part of this skill.
 
@@ -103,8 +107,8 @@ Tell the person the time you logged, so they can correct it. Moving the issue to
 
 A Spike has no criteria to build and does not follow TDD: its test answers the question. When the test ends, and not before, publish its answer in a findings page in the product's Confluence space, never in the issue or the repo:
 
-1. Search for the `Work` > `Spikes` folders of the space; create a folder only if it does not exist.
-2. Create the page there with `createConfluenceContent`, titled `<KEY> <Summary>` exactly as in Jira, with the issue as a block card at the top and then the sections Recommendation, Options, Impact on scope and Sources. Answer the Spike's question in it, with what the test showed. Sources lists, as block cards (`<a href="URL" data-card-appearance="block"></a>`, one per line), every ADR and every link consulted while running the test. Sources never cites the Spike's branch or its worktree, which are deleted when the Spike closes. Its status is Rough draft.
-3. Link the issue to the page once, in the issue's remote links.
+1. Search for the `Work` > `Spikes` folders of the space with Search content (`searchConfluence`); create a folder with Create a folder (`createConfluenceContent`) only if it does not exist.
+2. Create the page there with Create a page (`createConfluenceContent`), titled `<KEY> <Summary>` exactly as in Jira, with the issue as a block card at the top and then the sections Recommendation, Options, Impact on scope and Sources. Answer the Spike's question in it, with what the test showed. Sources lists, as block cards (`<a href="URL" data-card-appearance="block"></a>`, one per line), every ADR and every link consulted while running the test. Sources never cites the Spike's branch or its worktree, which are deleted when the Spike closes. Set it to Rough draft with Set the status of a page (`setConfluenceContentStatus`).
+3. Link the issue to the page once: read its web links with Read the web links of an issue (`listJiraIssueRemoteIssueLinks`); when one already carries the page's id, link nothing, since Confluence links the issue by itself from its block card; otherwise link it with Link an issue to a page (`createJiraIssueRemoteIssueLink`).
 
 Then log the real time worked, as in section 9. Moving the Spike to Review is not part of this skill.

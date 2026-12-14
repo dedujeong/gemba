@@ -9,7 +9,7 @@ You write the project's data in its `CLAUDE.md`, so every session knows where to
 
 ## 1. Prepare the repository
 
-The method works on `main` (production) and `develop` (integration), so they exist before anything else. Run `python3 scripts/init_repository.py <project folder>`:
+The method works on `main` (production) and `develop` (integration), so they exist before anything else. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/init_repository.py <project folder>`:
 
 - A folder with no repository, or a repository with no commit yet, gets `git init`, an empty `initial commit` on `main` and `develop` created from `main`. The repository stays on `main`, and the files already in the folder stay uncommitted.
 - A repository with `main` and no `develop` gets `develop` from `main`.
@@ -26,15 +26,21 @@ Read `CLAUDE.md` at the root of the repository, if it exists. A `## Gemba` secti
 
 ## 3. Gather the values
 
-Each value comes from what the person said, from the existing block, or from a read in Jira or Confluence. Get the site once with `getAccessibleAtlassianResources`: it is the `Jira Site` of the block and the `cloudId` of the other calls. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`.
+Each value comes from what the person said, from the existing block, or from a read in Jira or Confluence. Get the site once with `getAccessibleAtlassianResources`: it is the `Jira Site` of the block and the `cloudId` of the other calls. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`.
 
 | Field | Where it comes from |
 |---|---|
 | Jira Project | The key the person names. Check that it exists with Find a project (`listJiraProjects`); the search also matches names, so only a result with exactly that key counts. If they named none, list the visible projects and ask which one. |
 | Jira Site | The host of the `url` that `getAccessibleAtlassianResources` returns, without `https://` (`acme.atlassian.net`). With more than one site, ask which one holds the Jira Project. Without a connection, the one the person gives. |
-| Confluence Space | The key the person names. Check that it exists with `executeRead` → `listConfluenceSpaces` (`keys`: the key). If they named none, list the spaces and ask which one. Each product has its own Jira project and its own Confluence space. |
+| Confluence Space | The key the person names. Check that it exists with Check a space (`listConfluenceSpaces`). If they named none, list the spaces and ask which one. Each product has its own Jira project and its own Confluence space. |
 | Integration | Only the person knows it: `merge` or `pull request`, as the asset explains. |
-| Language | The language the Product Brief in that space is written in, read with `searchConfluence` and `getConfluenceContent`. If there is no brief, ask. |
+| Language | The language the Product Brief in that space is written in, read with Search content (`searchConfluence`) and Read a page (`getConfluenceContent`). If there is no brief, ask. |
+| Changelog | Only the person knows it. Ask whether the project keeps a changelog: `CHANGELOG.md` when it does, `none` when it does not. |
+| Tests | Read from the repository: its package or build files and the commands of its `CLAUDE.md`. The command that runs the whole suite. |
+| Related tests | Read from the repository the same way. The command that runs only the tests related to `{files}`, as the asset explains. |
+| Design source | Ask for the link of the claude.ai artifact that holds the prototype. When the `Prototype` section of the `Design` page in the space links one, propose that link and wait for the person to confirm it; never write a link that is not confirmed. `none` when the person says the project has no prototype artifact. |
+
+Propose both test commands from what the repository states, its stack and its test runner (`npx vitest run` and `npx vitest related --run {files}` for Vitest), show them and wait for the person to confirm them or correct them; never write a test command that is not confirmed. When the repository states no stack and no test, both are `none`: write them without asking and say so in the report.
 
 A value you cannot read and the person did not give is asked, never assumed: no default, no guess from another value (the space is not the Jira key just because they often match, and working alone is not assumed). Ask for every missing value in one message, and write nothing until they are answered. A key that does not exist in Jira or Confluence is also asked again.
 
@@ -46,7 +52,7 @@ Follow `assets/gemba-block.md`: same heading, same fields, same order.
 
 - No `CLAUDE.md`: create it with only the block.
 - A `CLAUDE.md` without a `## Gemba` section: add the block at the end. Keep everything that was there, unchanged.
-- A `CLAUDE.md` with a `## Gemba` section: update its five fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
+- A `CLAUDE.md` with a `## Gemba` section: update its nine fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
 
 If you cannot write files, put the whole resulting `CLAUDE.md` in the reply and say that nothing was written.
 
@@ -64,7 +70,7 @@ If you cannot write files, put the whole resulting file in the reply and say tha
 
 ## 7. Write the base .gitignore
 
-Claude's local files and the Spikes' worktrees must never reach the repository. Run `python3 scripts/write_gitignore.py <repository root>/.gitignore`. It creates the file when it does not exist, and otherwise adds only the entries it lacks, so the lines already there are neither deleted nor reordered. The base is three groups, each with a comment in English:
+Claude's local files and the Spikes' worktrees must never reach the repository. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/write_gitignore.py <repository root>/.gitignore`. It creates the file when it does not exist, and otherwise adds only the entries it lacks, so the lines already there are neither deleted nor reordered. The base is three groups, each with a comment in English:
 
 - `.claude/settings.local.json` and `CLAUDE.local.md`, the personal Claude Code files;
 - `.claude/worktrees/`, the worktrees of the Spikes;
@@ -77,7 +83,7 @@ Never edit the `.gitignore` by hand. If you cannot run commands, put the command
 Only when the repository has no `LICENSE` (nor `LICENSE.md` or `LICENSE.txt`). When it has one, ask nothing and leave it as it is; the README reads its name in step 9.
 
 1. Ask which license to use: Apache-2.0, MIT or none. Offer exactly those three and do not choose for the person. In the same message, for Apache-2.0 or MIT, propose the data and ask the person to confirm or correct it: the holder (`git config user.name`), the holder URL (the owner of `git remote get-url origin` as `https://github.com/<owner>`; none when there is no remote) and the year (the current one). Never write the files before the person confirms.
-2. Run `python3 scripts/write_license.py <repository root> <Apache-2.0|MIT|none> --holder "<holder>" --year <year> --product "<product name>"`, adding `--holder-url <url>` when there is one. The product name is the title of the Product Brief. The script fetches the official text when it runs, writes the `LICENSE` (inside it, for MIT, the holder and the year) and, for Apache-2.0, the `NOTICE`; with none it writes nothing. You never type or paraphrase a license text yourself, and you never keep a copy of one.
+2. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/write_license.py <repository root> <Apache-2.0|MIT|none> --holder "<holder>" --year <year> --product "<product name>"`, adding `--holder-url <url>` when there is one. The product name is the title of the Product Brief. The script fetches the official text when it runs, writes the `LICENSE` (inside it, for MIT, the holder and the year) and, for Apache-2.0, the `NOTICE`; with none it writes nothing. You never type or paraphrase a license text yourself, and you never keep a copy of one.
 3. If the script cannot read the official text it writes nothing: say what is missing, which license text and which address, and go on with the rest of setup.
 
 The license is not saved in the Gemba block. If you cannot run commands, put the command in the reply and say that it was not run.
@@ -99,7 +105,7 @@ When the repository already has a `README.md`, never replace or rewrite it, and 
 
 ## 10. Write the code layout
 
-`architecture` decides where each file goes and records it as an ADR, so every session can know it without asking. Search the `Decisions` folder of the Confluence Space for the ADR of the code layout, and read it with `getConfluenceContent`. Use only an ADR whose page status is Verified (accepted) and that no later ADR replaces. A Rough draft or a replaced ADR is not used.
+`architecture` decides where each file goes and records it as an ADR, so every session can know it without asking. Search the `Decisions` folder of the Confluence Space for the ADR of the code layout, and read it with Read a page (`getConfluenceContent`). Use only an ADR whose page status is Verified (accepted) and that no later ADR replaces. A Rough draft or a replaced ADR is not used.
 
 - With that ADR, write a `## Code layout` section in `CLAUDE.md`, right after `## Gemba`, taken from the Decision of the ADR and written in the project's `Language`. It holds, in this order:
   - The named layout the ADR cites, in one sentence; leave it out when the ADR cites none.

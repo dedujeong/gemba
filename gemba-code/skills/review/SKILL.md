@@ -1,6 +1,6 @@
 ---
 name: review
-description: Move an issue from Implement to Review once every test is green, and review it there. Use when someone says "revisa", "revisemos" or "review" followed by an issue key.
+description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
 ---
 
 # Review an issue
@@ -9,15 +9,17 @@ You take one issue that is in Implement, move it to Review and review it. You ne
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+
+Every `git push` of this skill is authorized once, in the question the hook asks; a clean review in `pull request` mode already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed.
 
 ## 2. Move the issue to Review
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, do not move it, say which state it is in and stop. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the project's tests, and then the layout validator.
+Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3. When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
 
 - Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
 - A `CLAUDE.md` with no `## Code layout` section, or one that has no validator command: say that the project has no validator command, run nothing and go on with the review. It does not block the issue.
-- If every test and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`).
+- If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`).
 - If a test fails, the issue stays in Implement: say which test fails and stop.
 
 ## 3. Review the diff
@@ -41,9 +43,10 @@ Choose which code reviews to run by the size and the risk of the change, so qual
 
 - A change that only touches docs (Markdown and documentation folders), skills (`SKILL.md` and their assets) or behavior checked by evals (the `evals` folders) launches no code review. Say that this is verified with evals or another mechanism.
 - A small code change of low risk may launch none. Small is a few lines; low risk is that it touches none of auth, permissions, money, personal data, migrations, dependencies, deploy or any other security-sensitive path. Say why no review was launched.
+- Before launching `/security-review`, check that `origin/HEAD` exists (`git rev-parse --verify --quiet origin/HEAD`): `/security-review` compares the branch against it and fails without it. When it is missing, tell the maintainer once that the security review needs it and that `git remote set-head origin develop` creates it, a local ref that pushes nothing, and run it with their yes. Without that yes, launch `/code-review` alone and say in the report that the security review did not run and why.
 - Any other code change that review decides to review launches `/code-review` and `/security-review` in the same turn, in parallel. The level of `/code-review` is chosen by the size and the risk of the change: `low`, `medium`, `high` or `xhigh`, never `max` or `ultra`, which only the person launches. Say what was launched and why.
 - Each finding is fixed or discarded with its reason. A real finding is fixed in Review, on the same branch, with its test and a one-line commit (folded into the commit it corrects if that is not pushed yet); this exception is only for findings, an unmet criterion still goes back to Implement. A fix that does not fit a small commit sends the issue back to Implement, as in section 4. A finding that is not real is discarded and its reason written down. The report lists every finding with what was done.
-- With the findings resolved, run `/simplify` and then the project's tests again. `/simplify` runs only when code reviews were launched. The issue does not pass if any test fails: it goes back to Implement, as in section 4.
+- With the findings resolved, run `/simplify` and then run the full suite once, with the `Tests` command of the block. `/simplify` runs only when code reviews were launched. When no code review was launched, the full suite runs at this same point. It runs once per review, never again in the same review. If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test: the issue does not pass if any test fails.
 
 ## 4. Return an unmet criterion to Implement
 
@@ -51,7 +54,7 @@ If a criterion is not met, a new file is outside the layout or a test fails afte
 
 1. Move the issue back to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
 2. Name the criterion that is missing and say what is missing from it, the file that is outside the layout and where the layout says it should go, or the test that fails.
-3. Log the real time worked in Review on the issue with Log the time (`addOrEditJiraIssueWorklog`): read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, save it, with all its pages in one list, to a temporary file and run `python3 ../implement/scripts/state_time.py <file> Review`. It takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate. Tell the person the time you logged, so they can correct it.
+3. Log the real time worked in Review on the issue with Log the time (`addOrEditJiraIssueWorklog`): read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py Review <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. It takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so. Tell the person the time you logged, so they can correct it.
 
 ## 5. Open the pull request
 

@@ -9,7 +9,7 @@ You declare one unit of work in Jira so it can be built: the right work type, a 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Confluence Space` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Confluence Space` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
 Read the Product Brief in the Confluence space for its actors and business rules. The issue content is written in `Language`.
 
@@ -66,7 +66,7 @@ Only for a Story. Once the happy-path criteria are written and before showing th
 - A line of Out of scope, only when the brief or the Story Map leave it out, in their words.
 - A question to the maintainer, for everything else. Never infer a criterion to close a gap.
 
-Ask all the questions of the Story in one single round, in the project's `Language`, each one starting with both labels, with no exception: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»). A question that cannot name a criterion and a heuristic is not asked. Do not ask them one by one. While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
+Ask all the questions of the Story in one single round, in the project's `Language`, each one starting with both labels: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»). The question of the artboards, as in the next section, is the only exception: it has its own label, «Artboards: ¿...?». Any other question that cannot name a criterion and a heuristic is not asked. Do not ask them one by one. While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
 
 When a rule depends on two or more conditions, build its decision table inside, with the method of `references/criteria-heuristics.md`, with every combination, and write one criterion per distinct result: every combination with the same result is one single criterion, even when its combinations differ in more than one condition, and that criterion names them all. The table is a working tool and never goes in the issue.
 
@@ -74,13 +74,26 @@ An Epic, a Task, a Bug and a Spike skip this check. The declared Story shows onl
 
 ### Name the artboards of an interface Story
 
-Only for an interface Story, the one a user does through a screen. Read the `Prototype` section of the `Design` page of the product's space and write in the Story a `### Artboards` section, after the acceptance criteria, with one bullet per artboard that belongs to it, each name in code exactly as the page gives it. A Story with no screen has no `### Artboards`: leave the section out.
+Only for an interface Story, the one a user does through a screen. Read which artboards belong to it from the `Design source` of the project's Gemba block, and write in the Story a `### Artboards` section, after the acceptance criteria, with one bullet per artboard that belongs to it, each name in code exactly as the source gives it. A Story with no screen has no `### Artboards`: leave the section out.
 
-Never invent an artboard. When the page does not exist, or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, and do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
+- A `Design source` that is a claude.ai artifact link: read its index `project/stories.json` with Read the index of `../../references/artifact-calls.md`. The artboards of the Story are the ones listed under the text of its story. When the artifact cannot be opened, stop: say that the design source cannot be read, create nothing and never read the `Design` page in its place.
+- A `Design source` of `none`, or a block with no `Design source`: read the `Prototype` section of the `Design` page of the product's space.
+
+Never invent an artboard. When the artifact has no `project/stories.json` or its index does not list the story, or when the page does not exist or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, with its own label: «Artboards: ¿...?». Do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
 
 ### Check the edge cases of a whole version
 
-When Gemba Product's `version-start` hands over the whole release in one request, pass the Stories of every card through the heuristics as above, the Stories of an Epic too, before creating any issue. Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format above. A Story that raises no question does not appear in the round. While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing. When every question is answered, or the round had none, create the whole version without asking for another confirmation.
+When Gemba Product's `version-start` hands over the whole release in one request, pass the Stories of every card through the heuristics as above, the Stories of an Epic too, before creating any issue.
+
+Then read `references/version-heuristics.md` and run it once per version over the draft criteria of every Story of the version and over the Done issues of the same component as each Story, read with Search delivered issues (`searchJiraIssuesUsingJql`), one search per component. Without a connection to Jira, say in the round that the delivered issues could not be read and run it over the version alone.
+
+It also runs over the cards of the next releases and of Later, read from the Story Map that the Product Brief links. Without a connection to Confluence, say in the round that the Story Map could not be read and run it without those cards.
+
+Order and Missing producer also compare the issues of the version with each other, so they run even with no Done issue and no card.
+
+Each of its questions goes in the same single round of the version, after the questions of the Stories, and names the two issues and the heuristic, with no exception: «Issues: <A> y <B>. Heurística: <nombre>. ¿...?». An issue is named by its key when it has one, a Done issue, and by its Summary while it is a draft (for example: «Issues: TALLER-14 y Notify the customer by email. Heurística: contradicción. ¿...?»).
+
+Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format of its origin, named explicitly: a question of a Story «Criterio: <criterio>. Heurística: <nombre>. ¿...?» (its artboards question «Artboards: ¿...?»), and a question of the version heuristics «Issues: <A> y <B>. Heurística: <nombre>. ¿...?». A Story that raises no question does not appear in the round. While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing. When every question is answered, or the round had none, create the whole version without asking for another confirmation.
 
 ## 5. Show it, then create it
 
@@ -102,4 +115,4 @@ When someone asks to change an issue, read its status first. In Backlog, edit it
 
 ## 7. Report
 
-Reply with the keys as links, one line each, and anything you decided for the person (a work type, a priority, a blocker). Nothing else.
+Reply in `Language` with the keys as links, one line each, and anything you decided for the person (a work type, a priority, a blocker). Nothing else.

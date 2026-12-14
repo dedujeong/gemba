@@ -29,6 +29,13 @@ def state_time(changelog, state, *extra):
     return result.returncode, result.stdout, result.stderr
 
 
+def state_time_from_stdin(pages, state, *extra):
+    """Run the script with the responses of the changelog read pasted one after another on stdin."""
+    text = "\n".join(json.dumps({"data": {"startAt": i, "values": page}}) for i, page in enumerate(pages))
+    result = subprocess.run([sys.executable, SCRIPT, state, *extra], input=text, capture_output=True, text=True)
+    return result.returncode, result.stdout, result.stderr
+
+
 class TimeInAState(unittest.TestCase):
     changelog = [
         other_edit("2026-11-04T20:00:00.000-0600"),
@@ -149,6 +156,50 @@ class StateNeverEntered(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(out, "")
         self.assertIn("Review", err)
+
+
+class ChangelogPagesFromStdin(unittest.TestCase):
+    changelog = TimeInAState.changelog
+
+    def test_one_response_on_stdin_gives_the_same_time_as_the_file(self):
+        self.assertEqual(state_time_from_stdin([self.changelog], "Implement"), state_time(self.changelog, "Implement"))
+
+    def test_several_pages_in_any_order_give_the_same_time_as_the_whole_list(self):
+        whole = state_time(self.changelog, "Review")
+        self.assertEqual(state_time_from_stdin([self.changelog[:2], self.changelog[2:]], "Review"), whole)
+        self.assertEqual(state_time_from_stdin([self.changelog[2:], self.changelog[:2]], "Review"), whole)
+
+    def test_a_state_entered_only_on_the_second_page_is_found(self):
+        code, out, err = state_time_from_stdin([self.changelog[:1], self.changelog[1:]], "Implement")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(json.loads(out)["timeSpent"], "1h 5m")
+
+
+class AStretchFarOverTheEstimate(unittest.TestCase):
+    """The Implement stretch of TimeInAState lasts 1h 5m: 3900 seconds."""
+    changelog = TimeInAState.changelog
+
+    def confirm(self, *extra):
+        code, out, err = state_time_from_stdin([self.changelog], "Implement", *extra)
+        self.assertEqual(code, 0, err)
+        return json.loads(out)["confirm"]
+
+    def test_three_times_the_estimate_asks_to_confirm(self):
+        self.assertIs(self.confirm("--estimate", "1300"), True)
+
+    def test_just_under_three_times_the_estimate_logs_without_asking(self):
+        self.assertIs(self.confirm("--estimate", "1301"), False)
+
+    def test_an_issue_without_an_estimate_logs_without_asking(self):
+        self.assertIs(self.confirm(), False)
+        self.assertIs(self.confirm("--estimate", "0"), False)
+
+    def test_the_estimate_changes_nothing_else(self):
+        code, out, _ = state_time_from_stdin([self.changelog], "Implement", "--estimate", "1300")
+        plain = json.loads(state_time_from_stdin([self.changelog], "Implement")[1])
+        flagged = json.loads(out)
+        self.assertEqual({k: flagged[k] for k in ("seconds", "timeSpent", "started")},
+                         {k: plain[k] for k in ("seconds", "timeSpent", "started")})
 
 
 if __name__ == "__main__":
