@@ -663,5 +663,34 @@ class SimplifiedHelpersTest(unittest.TestCase):
             git_commands.run_hook(lambda event: self.fail("called"), ("commit",), "broken")
 
 
+class AbbreviatedOptionsTest(unittest.TestCase):
+    """Git reads a unique prefix of a long option as that option; the parser reads it the same way."""
+
+    def test_a_prefix_with_its_value_after_an_equals_sign(self):
+        self.assertEqual(only("git rebase --ont=main develop").options, [("--onto", "main")])
+
+    def test_a_prefix_of_an_option_with_a_value_takes_the_next_word(self):
+        command = only("git rebase --ont main develop")
+        self.assertEqual((command.options, command.args), ([("--onto", "main")], ["develop"]))
+        self.assertEqual(only('git rebase -i --exe "git push" develop').options, [("-i", None), ("--exec", "git push")])
+
+    def test_a_prefix_of_a_flag_and_of_a_negated_flag(self):
+        self.assertEqual(only("git push --force-w origin develop").options, [("--force-with-lease", None)])
+        self.assertEqual(only("git merge --no-f story/ABC-1-x").options, [("--no-ff", None)])
+        self.assertEqual(only("git rebase --no-keep-b develop").options, [("--no-keep-base", None)])
+
+    def test_a_prefix_in_the_commands_that_make_or_end_a_commit(self):
+        self.assertEqual(only("git cherry-pick --no-comm abc1234").options, [("--no-commit", None)])
+        self.assertEqual(only("git revert --ab").options, [("--abort", None)])
+        self.assertEqual(only("git am --abo").options, [("--abort", None)])
+
+    def test_an_exact_name_wins_over_a_longer_option(self):
+        self.assertEqual(only("git merge --ff story/ABC-1-x").options, [("--ff", None)])
+
+    def test_an_ambiguous_or_unknown_prefix_stays_as_written(self):
+        self.assertEqual(only("git push --forc origin develop").options, [("--forc", None)])
+        self.assertEqual(only("git rebase --zzz develop").options, [("--zzz", None)])
+
+
 if __name__ == "__main__":
     unittest.main()
