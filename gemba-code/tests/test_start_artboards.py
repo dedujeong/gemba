@@ -40,6 +40,13 @@ class StartNamesTheArtboards(unittest.TestCase):
         self.assertIn("### Artboards", template)
         self.assertLess(template.index("### Acceptance criteria"), template.index("### Artboards"))
 
+    def test_the_artboards_question_has_its_own_label_in_the_round(self):
+        self.assertIn("«Artboards: ¿...?»", artboards_section())
+        skill = read("skills", "start", "SKILL.md")
+        rule = skill.split("Ask all the questions of the Story", 1)[1].split("\n", 1)[0]
+        self.assertIn("«Artboards: ¿...?»", rule)
+        self.assertIn("the only exception", rule)
+
 
 if __name__ == "__main__":
     unittest.main()

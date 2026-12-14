@@ -18,7 +18,7 @@ These rules apply to every session in a project that uses Gemba Code. The projec
 
 - Backlog: the item is declared and waits.
 - Implement: when its branch is created from `develop`, before the first change.
-- Review: when its implementation is finished, with every test green, before the merge. No item reaches Done without Review.
+- Review: when its implementation is finished, with the tests of the change green, before the merge. No item reaches Done without Review.
 - Done: when its branch is merged into `develop` and pushed (in `pull request` mode, when the maintainer has merged the pull request and the local `develop` is up to date). A Spike reaches Done when its findings are published and its branch is deleted.
 - Cancelled: from any state, when the person drops the item. Its branch, if any, is deleted without merging.
 - When the item leaves Implement and when it leaves Review, log the real time worked in that state on the item, never a copy of the estimate.
@@ -40,14 +40,14 @@ How a branch reaches `develop` depends on `Integration` in the Gemba section:
 
 In both: never squash, and never rebase a branch onto `develop` or `main`; to bring in new work from `develop`, merge it into the branch. Prevents: lost history and rewritten commits that someone else already has.
 
-In a project with setup, every `git push` asks the maintainer first, with the branch and the remote. If the maintainer declines, nothing is pushed: do not retry it with another command, another remote or another tool (`gh`, the GitHub API or an MCP server), and say what was left unpushed. Prevents: work reaching the remote without the maintainer seeing it.
+In a project with setup, every `git push` asks the maintainer first, with the branch and the remote, through the hook's question, the only one: never ask for it again in the text. If the maintainer declines, nothing is pushed: do not retry it with another command, another remote or another tool (`gh`, the GitHub API or an MCP server), and say what was left unpushed. Prevents: work reaching the remote without the maintainer seeing it.
 
 ## Commits
 
 - One line, with no body or footer: `<type>(<scope>): <description>`. Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. The scope is optional and is the name, in lowercase, of the `## Code layout` area the change touches; with no area that fits, or two or more, the commit has no scope. A breaking change adds `!` before the colon and its description says what breaks. The only exceptions are the merge commit and a repository's `initial commit`. Prevents: a history nobody can read or filter.
 - The description starts with a verb in the imperative mood, has no final period and keeps proper names in their canonical form (Jira, GitHub, API).
 - A commit is one coherent change you would revert as a whole, and it leaves the branch working. Its tests and docs go in the same commit. Prevents: reverts that break something else.
-- A correction to a commit not yet pushed is folded into it (`git commit --fixup`, then `git rebase --autosquash`). This is the only rebase allowed.
+- A correction to a commit not yet pushed is folded into it (`git commit --fixup`, then `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`). A commit not yet pushed that has to be rebuilt (split, reordered, its message changed) is rebuilt in place with `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` as `git log --oneline` shows it: it stops at that commit, rebuild it with `git reset HEAD~1` and new commits or with `git commit --amend -m`, never `reword`, then `git rebase --continue`; `--exec` runs the tests after each commit, and each earlier commit made at the stop is tested by hand. These are the only rebases allowed, and neither moves the branch off its base.
 
 ## Test-driven development
 

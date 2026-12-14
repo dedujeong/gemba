@@ -95,8 +95,10 @@ class VersionCloseKeepsTheStoryMapAsItIs(unittest.TestCase):
 
 
 class VersionCloseLeavesPublishingToGembaCode(unittest.TestCase):
-    def test_it_says_merging_tagging_and_the_github_release_stay_in_gemba_code(self):
-        self.assertIn("Merging `develop` into `main`, tagging it and the GitHub release stay in Gemba Code's `version-close`", skill())
+    def test_it_points_the_publication_to_gemba_codes_release(self):
+        text = skill()
+        self.assertIn("Publishing the version is Gemba Code's `release`", text)
+        self.assertNotIn("Gemba Code's `version-close`", text)
 
     def test_it_runs_no_git_or_github_command(self):
         text = skill()
@@ -112,7 +114,7 @@ class VersionCloseLeavesPublishingToGembaCode(unittest.TestCase):
     def test_the_readme_says_publishing_is_gemba_codes(self):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             bullet = next(line for line in f if line.startswith("- `version-close`"))
-        self.assertIn("Gemba Code", bullet)
+        self.assertIn("Gemba Code's `release`", bullet)
         self.assertIn("publish", bullet)
 
 

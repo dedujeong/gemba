@@ -224,7 +224,7 @@ class OptionsFoundInReviewTest(unittest.TestCase):
                          GitCommand(None, "pull", [("--strategy", "ours"), ("--strategy-option", "theirs")], ["origin", "main"]))
 
     def test_pull_options_with_a_value_do_not_shift_the_positionals(self):
-        for option in ("--depth", "--deepen", "--shallow-since", "--shallow-exclude", "--jobs", "--upstream-pack",
+        for option in ("--depth", "--deepen", "--shallow-since", "--shallow-exclude", "--jobs", "--upload-pack",
                        "--server-option", "-j", "-o"):
             found = parse(["git", "pull", option, "5", "origin", "main"])
             self.assertEqual(found.args, ["origin", "main"], option)
@@ -661,6 +661,51 @@ class SimplifiedHelpersTest(unittest.TestCase):
     def test_run_hook_reads_the_event_from_stdin_and_ignores_bad_input(self):
         with mock.patch.object(sys, "stdin", io.StringIO("not json")):
             git_commands.run_hook(lambda event: self.fail("called"), ("commit",), "broken")
+
+
+class AbbreviatedOptionsTest(unittest.TestCase):
+    """Git reads a unique prefix of a long option as that option; the parser reads it the same way."""
+
+    def test_a_prefix_with_its_value_after_an_equals_sign(self):
+        self.assertEqual(only("git rebase --ont=main develop").options, [("--onto", "main")])
+
+    def test_a_prefix_of_an_option_with_a_value_takes_the_next_word(self):
+        command = only("git rebase --ont main develop")
+        self.assertEqual((command.options, command.args), ([("--onto", "main")], ["develop"]))
+        self.assertEqual(only('git rebase -i --exe "git push" develop').options, [("-i", None), ("--exec", "git push")])
+
+    def test_a_prefix_of_a_flag_and_of_a_negated_flag(self):
+        self.assertEqual(only("git push --force-w origin develop").options, [("--force-with-lease", None)])
+        self.assertEqual(only("git merge --no-f story/ABC-1-x").options, [("--no-ff", None)])
+        self.assertEqual(only("git rebase --no-keep-b develop").options, [("--no-keep-base", None)])
+
+    def test_a_prefix_in_the_commands_that_make_or_end_a_commit(self):
+        self.assertEqual(only("git cherry-pick --no-comm abc1234").options, [("--no-commit", None)])
+        self.assertEqual(only("git revert --ab").options, [("--abort", None)])
+        self.assertEqual(only("git am --abo").options, [("--abort", None)])
+
+    def test_an_exact_name_wins_over_a_longer_option(self):
+        self.assertEqual(only("git merge --ff story/ABC-1-x").options, [("--ff", None)])
+
+    def test_an_ambiguous_or_unknown_prefix_stays_as_written(self):
+        self.assertEqual(only("git push --forc origin develop").options, [("--forc", None)])
+        self.assertEqual(only("git rebase --zzz develop").options, [("--zzz", None)])
+
+
+class LongOptionsWithAValueTest(unittest.TestCase):
+    """A long option git requires a value for takes the next word, as in git."""
+
+    def test_pull_upload_pack_takes_its_path(self):
+        command = only("git pull --upload-pack /usr/bin/git-upload-pack origin main")
+        self.assertEqual((command.options, command.args), ([("--upload-pack", "/usr/bin/git-upload-pack")], ["origin", "main"]))
+
+    def test_rebase_empty_and_push_recurse_submodules_take_their_value(self):
+        self.assertEqual(only("git rebase --empty drop develop").args, ["develop"])
+        self.assertEqual(only("git push --recurse-submodules check origin develop").args, ["origin", "develop"])
+
+    def test_the_options_git_does_not_mark_still_take_their_value(self):
+        self.assertEqual(only("git tag --contains v0.1.0").options, [("--contains", "v0.1.0")])
+        self.assertEqual(only("git merge --file msg.txt story/ABC-1-x").args, ["story/ABC-1-x"])
 
 
 if __name__ == "__main__":

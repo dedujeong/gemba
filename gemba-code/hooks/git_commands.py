@@ -74,29 +74,32 @@ import sys
 from collections import namedtuple
 
 import fallback_words
+import git_long_options
 
 PROTECTED_BRANCHES = fallback_words.PROTECTED_BRANCHES  # develop and main: the one place the rules read them from
 SEPARATORS = "();<>|&\n"
 GLOBAL_OPTIONS_WITH_A_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path",
                                 "--attr-source", "--config-env", "--super-prefix", "--list-cmds"}
 
-# The options that take a value, per subcommand: the parser cannot tell `-m msg` from `-a msg` without it.
+# The options that take a value, per subcommand, that `git_long_options.VALUE_OPTIONS` does not list: the short
+# ones, the long ones git does not mark with `=`, and those of `worktree`. The parser cannot tell `-m msg` from
+# `-a msg` without them.
 OPTIONS_WITH_A_VALUE = {
-    "commit": {"-m", "--message", "-F", "--file", "-C", "-c", "--reuse-message", "--reedit-message",
-               "--author", "--date", "--fixup", "--squash", "-t", "--template", "--trailer", "--cleanup",
-               "--pathspec-from-file"},
-    "merge": {"-m", "--message", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option"},
-    "push": {"-o", "--push-option", "--repo", "--receive-pack", "--exec"},
-    "branch": {"-u", "--set-upstream-to"},
-    "switch": {"-c", "-C", "--create", "--force-create", "--orphan"},
-    "checkout": {"-b", "-B", "--orphan"},
+    "commit": {"-m", "-F", "-C", "-c", "-t"},
+    "merge": {"-m", "-F", "--file", "-s", "-X"},
+    "push": {"-o"},
+    "branch": {"-u"},
+    "switch": {"-c", "-C"},
+    "checkout": {"-b", "-B"},
     "worktree": {"-b", "-B", "--reason"},
-    "tag": {"-m", "--message", "-F", "--file", "-u", "--local-user", "--cleanup", "--sort", "--format",
-            "--contains", "--no-contains", "--points-at", "--merged", "--no-merged"},
-    "rebase": {"--onto", "-x", "--exec", "-s", "--strategy", "-X", "--strategy-option"},
-    "pull": {"-s", "--strategy", "-X", "--strategy-option", "--depth", "--deepen", "--shallow-since",
-             "--shallow-exclude", "-j", "--jobs", "--upstream-pack", "-o", "--server-option"},
+    "tag": {"-m", "-F", "-u", "--contains", "--no-contains", "--points-at", "--merged", "--no-merged"},
+    "rebase": {"-x", "-s", "-X"},
+    "pull": {"-s", "-X", "-j", "--jobs", "-o"},
 }
+TAKES_A_VALUE = {subcommand: frozenset(OPTIONS_WITH_A_VALUE.get(subcommand, ())) | git_long_options.VALUE_OPTIONS.get(subcommand, frozenset())
+                 for subcommand in OPTIONS_WITH_A_VALUE.keys() | git_long_options.VALUE_OPTIONS.keys()}
+BRANCH_OPTIONS = {"switch": {"-c", "-C", "--create", "--force-create", "--orphan"},
+                  "checkout": {"-b", "-B", "--orphan"}}  # the options that create a branch take its name
 
 # The git builtins (porcelain and plumbing). A subcommand outside this set is an alias or an external command.
 BUILTINS = frozenset("""add am annotate apply archive bisect blame branch bugreport bundle cat-file check-attr check-ignore
@@ -242,9 +245,19 @@ def segments(command):
         yield current
 
 
+def expand(subcommand, name):
+    """The long option git reads for `name`: the name itself when it is exact, the one option it is a unique
+    prefix of (`--ont` is `--onto`), or the name as written when git would not read it as one option."""
+    known = git_long_options.LONG_OPTIONS.get(subcommand)
+    if not known or name in known:
+        return name
+    matches = [option for option in known if option.startswith(name)]
+    return matches[0] if len(matches) == 1 else name
+
+
 def parse_options_and_args(subcommand, words):
     """(options, args) of the words after the subcommand."""
-    takes_a_value = OPTIONS_WITH_A_VALUE.get(subcommand, set())
+    takes_a_value = TAKES_A_VALUE.get(subcommand, frozenset())
     options, args = [], []
     i = 0
     only_args = False
@@ -257,6 +270,7 @@ def parse_options_and_args(subcommand, words):
             only_args = True
         elif word.startswith("--"):
             name, equals, value = word.partition("=")
+            name = expand(subcommand, name)
             if equals:
                 options.append((name, value))
             elif name in takes_a_value:
@@ -332,6 +346,12 @@ def option_names(command):
     return {name for name, _ in command.options}
 
 
+def push_refspecs(push):
+    """The refspecs of a `git push`: `--repo <remote>` names the remote, so every positional is a refspec;
+    otherwise the first positional is the remote."""
+    return list(push.args) if dict(push.options).get("--repo") else push.args[1:]
+
+
 def _cd_target(words):
     """The folder a `cd` segment goes to as written (`~` expanded), or None when it cannot be told."""
     args = [word for word in words[1:] if word not in ("-L", "-P", "-e", "-@", "--")]
@@ -349,7 +369,7 @@ def _switches_to(command, words, folder):
     if command.subcommand not in ("switch", "checkout"):
         return UNCHANGED
     names = dict(command.options)
-    for name in OPTIONS_WITH_A_VALUE[command.subcommand]:  # the options that create a branch take its name
+    for name in BRANCH_OPTIONS[command.subcommand]:
         if names.get(name):
             return names[name]
     if "-d" in names or "--detach" in names:
