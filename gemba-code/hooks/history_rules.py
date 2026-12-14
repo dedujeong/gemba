@@ -180,7 +180,7 @@ def push_problem(push):
         return rule("history", "a force push rewrites the history of the remote",
                     "Push without --force, --force-with-lease, --mirror or a `+` refspec; if the remote moved, merge it first")
     names = git_commands.option_names(push)
-    refspecs = push.args if dict(push.options).get("--repo") else push.args[1:]  # the remote is --repo or the first argument
+    refspecs = git_commands.push_refspecs(push)
     deleted = refspecs if names & {"--delete", "-d"} else [arg[1:] for arg in refspecs if arg.startswith(":")]
     releases = [name for name in deleted if VERSION_TAG.fullmatch(name.removeprefix("refs/tags/"))]
     if releases:
