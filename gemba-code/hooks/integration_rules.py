@@ -60,8 +60,7 @@ def pushed_branches(push, created=()):
         return []
     if flags & {"--all", "--branches", "--mirror"}:
         return ["all branches"]
-    names = dict(push.options)
-    refspecs = push.args if names.get("--repo") else push.args[1:]
+    refspecs = git_commands.push_refspecs(push)
     tracked = push.branch
     if not refspecs:
         if "--tags" in flags:

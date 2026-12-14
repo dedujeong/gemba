@@ -247,7 +247,7 @@ def expand(subcommand, name):
     """The long option git reads for `name`: the name itself when it is exact, the one option it is a unique
     prefix of (`--ont` is `--onto`), or the name as written when git would not read it as one option."""
     known = git_long_options.LONG_OPTIONS.get(subcommand)
-    if not known or name in known or name in OPTIONS_WITH_A_VALUE.get(subcommand, ()):
+    if not known or name in known:
         return name
     matches = [option for option in known if option.startswith(name)]
     return matches[0] if len(matches) == 1 else name
@@ -342,6 +342,12 @@ def hides_subcommand(command, cwd):
 def option_names(command):
     """The set of option names of a GitCommand."""
     return {name for name, _ in command.options}
+
+
+def push_refspecs(push):
+    """The refspecs of a `git push`: `--repo <remote>` names the remote, so every positional is a refspec;
+    otherwise the first positional is the remote."""
+    return list(push.args) if dict(push.options).get("--repo") else push.args[1:]
 
 
 def _cd_target(words):
