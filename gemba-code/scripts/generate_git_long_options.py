@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes hooks/git_long_options.py from the git installed here: the long options of each subcommand the hook
-rules read, as `git <subcommand> --git-completion-helper-all` lists them, without the `=` of a value.
+rules read, as `git <subcommand> --git-completion-helper-all` lists them, and the ones it marks with `=`, which take a value.
 
 Usage: python3 scripts/generate_git_long_options.py [--check]
 With --check it writes nothing and exits 1 when the file differs from what this git would generate.
@@ -19,20 +19,30 @@ def git_version():
     return subprocess.run(["git", "--version"], capture_output=True, text=True, check=True).stdout.split()[-1]
 
 
+def table(name, sets):
+    lines = [f"{name} = {{"]
+    for subcommand, names in sets.items():
+        body = textwrap.fill(" ".join(sorted(names)), 110, initial_indent=" " * 8, subsequent_indent=" " * 8,
+                             break_on_hyphens=False, break_long_words=False)
+        lines.append(f'    "{subcommand}": frozenset("""\n{body}\n    """.split()),')
+    return lines + ["}"]
+
+
 def generate():
     lines = ['"""The long options git knows for each subcommand the hook rules read, so the parser can read a unique prefix',
-             'of one (`--ont` for `--onto`) as git does.', '',
+             'of one (`--ont` for `--onto`) and the value of one that takes it as git does.', '',
              f'Generated from git {git_version()} by `scripts/generate_git_long_options.py`, which runs',
-             '`git <subcommand> --git-completion-helper-all` and drops the `=` that marks an option with a value.',
-             'Regenerate it when the release raises the git it is tested on.', '"""', '', 'LONG_OPTIONS = {']
+             '`git <subcommand> --git-completion-helper-all`. `LONG_OPTIONS` are all its long options, without the `=`;',
+             '`VALUE_OPTIONS` the ones git marks with `=`, which take a value. Regenerate it when the release raises the',
+             'git it is tested on.', '"""', '']
+    options, values = {}, {}
     for subcommand in SUBCOMMANDS:
         out = subprocess.run(["git", subcommand, "--git-completion-helper-all"], capture_output=True, text=True,
                              cwd=ROOT, check=True).stdout
-        names = sorted({word.rstrip("=") for word in out.split() if word.startswith("--") and word != "--"})
-        body = textwrap.fill(" ".join(names), 110, initial_indent=" " * 8, subsequent_indent=" " * 8,
-                             break_on_hyphens=False, break_long_words=False)
-        lines.append(f'    "{subcommand}": frozenset("""\n{body}\n    """.split()),')
-    return "\n".join(lines + ["}"]) + "\n"
+        words = [word for word in out.split() if word.startswith("--") and word != "--"]
+        options[subcommand] = {word.rstrip("=") for word in words}
+        values[subcommand] = {word[:-1] for word in words if word.endswith("=")}
+    return "\n".join(lines + table("LONG_OPTIONS", options) + [""] + table("VALUE_OPTIONS", values)) + "\n"
 
 
 def main():
