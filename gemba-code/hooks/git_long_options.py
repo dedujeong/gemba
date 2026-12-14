@@ -1,8 +1,9 @@
 """The long options git knows for each subcommand the hook rules read, so the parser can read a unique prefix
 of one (`--ont` for `--onto`) as git does.
 
-Generated from git 2.47.3 with `git <subcommand> --git-completion-helper-all` (run inside a repository),
-without the `=` that marks an option with a value. Regenerate it when the release raises the git it is tested on.
+Generated from git 2.47.3 by `scripts/generate_git_long_options.py`, which runs
+`git <subcommand> --git-completion-helper-all` and drops the `=` that marks an option with a value.
+Regenerate it when the release raises the git it is tested on.
 """
 
 LONG_OPTIONS = {
