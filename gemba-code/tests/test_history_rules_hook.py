@@ -301,6 +301,12 @@ class Rebases(BranchWithUnpushedCommits):
         self.denied("git rebase -i --keep-base -x 'make test && git tag x' develop", "rebase")
         self.passes('git rebase -i --keep-base --exec "python3 -m unittest" develop')
 
+    def test_an_abbreviated_option_is_checked_like_the_full_one(self):
+        git(self.repo, "branch", "main", "HEAD~1")
+        self.denied("git rebase --ont=main --autosquash develop", "rebase")
+        self.denied('git rebase -i --keep-base --exe="git push --force origin develop" develop', "rebase")
+        self.denied("git push --force-w origin develop", "history")
+
     def test_ending_a_rebase_passes(self):
         self.passes("git rebase --abort", "git rebase --continue", "git rebase --skip", "git rebase --quit")
 
@@ -382,6 +388,11 @@ class ForcePushes(HookCase):
                         "git push origin --delete refs/heads/main", "git push origin :refs/heads/develop",
                         "git push --delete origin story/ABC-1-export develop", "git push origin :story/ABC-1-export :main"):
             self.assertIn("lose", self.denied(command, "history"), command)
+
+    def test_deleting_develop_with_the_remote_given_by_repo_is_denied(self):
+        for command in ("git push --repo origin :develop", "git push --repo=origin --delete develop",
+                        "git push --rep origin :develop"):
+            self.denied(command, "history")
 
     def test_deleting_a_version_tag_on_the_remote_is_denied(self):
         for command in ("git push origin --delete v0.3.1", "git push origin :refs/tags/gemba-code--v0.1.0", "git push origin :v0.3.1",

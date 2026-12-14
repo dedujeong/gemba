@@ -74,6 +74,7 @@ import sys
 from collections import namedtuple
 
 import fallback_words
+import git_long_options
 
 PROTECTED_BRANCHES = fallback_words.PROTECTED_BRANCHES  # develop and main: the one place the rules read them from
 SEPARATORS = "();<>|&\n"
@@ -242,6 +243,16 @@ def segments(command):
         yield current
 
 
+def expand(subcommand, name):
+    """The long option git reads for `name`: the name itself when it is exact, the one option it is a unique
+    prefix of (`--ont` is `--onto`), or the name as written when git would not read it as one option."""
+    known = git_long_options.LONG_OPTIONS.get(subcommand)
+    if not known or name in known or name in OPTIONS_WITH_A_VALUE.get(subcommand, ()):
+        return name
+    matches = [option for option in known if option.startswith(name)]
+    return matches[0] if len(matches) == 1 else name
+
+
 def parse_options_and_args(subcommand, words):
     """(options, args) of the words after the subcommand."""
     takes_a_value = OPTIONS_WITH_A_VALUE.get(subcommand, set())
@@ -257,6 +268,7 @@ def parse_options_and_args(subcommand, words):
             only_args = True
         elif word.startswith("--"):
             name, equals, value = word.partition("=")
+            name = expand(subcommand, name)
             if equals:
                 options.append((name, value))
             elif name in takes_a_value:

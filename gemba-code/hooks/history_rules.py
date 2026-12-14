@@ -118,10 +118,8 @@ def commit_of(folder, revision):
 
 
 def keeps_base(rebase):
-    """Whether the rebase keeps its base: the last of `--keep-base` and `--no-keep-base` wins, as in git, which
-    also takes a unique prefix of either (`--no-keep-b`)."""
-    last = [name for name, _ in rebase.options
-            if (len(name) > 4 and "--keep-base".startswith(name)) or (len(name) > 5 and "--no-keep-base".startswith(name))]
+    """Whether the rebase keeps its base: the last of `--keep-base` and `--no-keep-base` wins, as in git."""
+    last = [name for name, _ in rebase.options if name in ("--keep-base", "--no-keep-base")]
     return bool(last) and last[-1] == "--keep-base"
 
 
@@ -182,7 +180,7 @@ def push_problem(push):
         return rule("history", "a force push rewrites the history of the remote",
                     "Push without --force, --force-with-lease, --mirror or a `+` refspec; if the remote moved, merge it first")
     names = git_commands.option_names(push)
-    refspecs = push.args[1:]  # the first argument is the remote
+    refspecs = push.args if dict(push.options).get("--repo") else push.args[1:]  # the remote is --repo or the first argument
     deleted = refspecs if names & {"--delete", "-d"} else [arg[1:] for arg in refspecs if arg.startswith(":")]
     releases = [name for name in deleted if VERSION_TAG.fullmatch(name.removeprefix("refs/tags/"))]
     if releases:
