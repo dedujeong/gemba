@@ -38,6 +38,7 @@ Each value comes from what the person said, from the existing block, or from a r
 | Changelog | Only the person knows it. Ask whether the project keeps a changelog: `CHANGELOG.md` when it does, `none` when it does not. |
 | Tests | Read from the repository: its package or build files and the commands of its `CLAUDE.md`. The command that runs the whole suite. |
 | Related tests | Read from the repository the same way. The command that runs only the tests related to `{files}`, as the asset explains. |
+| Design source | Ask for the link of the claude.ai artifact that holds the prototype. When the `Prototype` section of the `Design` page in the space links one, propose that link and wait for the person to confirm it; never write a link that is not confirmed. `none` when the person says the project has no prototype artifact. |
 
 Propose both test commands from what the repository states, its stack and its test runner (`npx vitest run` and `npx vitest related --run {files}` for Vitest), show them and wait for the person to confirm them or correct them; never write a test command that is not confirmed. When the repository states no stack and no test, both are `none`: write them without asking and say so in the report.
 
@@ -51,7 +52,7 @@ Follow `assets/gemba-block.md`: same heading, same fields, same order.
 
 - No `CLAUDE.md`: create it with only the block.
 - A `CLAUDE.md` without a `## Gemba` section: add the block at the end. Keep everything that was there, unchanged.
-- A `CLAUDE.md` with a `## Gemba` section: update its eight fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
+- A `CLAUDE.md` with a `## Gemba` section: update its nine fields in place. Keep its other lines and the rest of the file, unchanged. The file ends with one `## Gemba` section and each field once.
 
 If you cannot write files, put the whole resulting `CLAUDE.md` in the reply and say that nothing was written.
 
