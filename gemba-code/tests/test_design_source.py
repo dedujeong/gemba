@@ -74,5 +74,13 @@ class AnArtifactThatDoesNotOpenStops(unittest.TestCase):
         self.assertIn(self.RULE, text)
 
 
+class AnIndexWithoutTheStoryAsks(unittest.TestCase):
+    def test_start_asks_when_the_artifact_has_no_index_or_the_index_lacks_the_story(self):
+        text = section("start", "### Name the artboards of an interface Story", "### Check the edge cases of a whole version")
+        self.assertIn("has no `project/stories.json`", text)
+        self.assertIn("its index does not list the story", text)
+        self.assertIn("«Artboards: ¿...?»", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -79,7 +79,7 @@ Only for an interface Story, the one a user does through a screen. Read which ar
 - A `Design source` that is a claude.ai artifact link: read its index `project/stories.json` with Read the index of `../../references/artifact-calls.md`. The artboards of the Story are the ones listed under the text of its story. When the artifact cannot be opened, stop: say that the design source cannot be read, create nothing and never read the `Design` page in its place.
 - A `Design source` of `none`, or a block with no `Design source`: read the `Prototype` section of the `Design` page of the product's space.
 
-Never invent an artboard. When the page does not exist, or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, with its own label: «Artboards: ¿...?». Do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
+Never invent an artboard. When the artifact has no `project/stories.json` or its index does not list the story, or when the page does not exist or does not say which artboards the Story uses, ask which they are in the single round of questions of the Story, with its own label: «Artboards: ¿...?». Do not create the Story while that question has no answer. The Story shows only the artboards, never how they were chosen.
 
 ### Check the edge cases of a whole version
 
