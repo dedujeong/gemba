@@ -224,7 +224,7 @@ class OptionsFoundInReviewTest(unittest.TestCase):
                          GitCommand(None, "pull", [("--strategy", "ours"), ("--strategy-option", "theirs")], ["origin", "main"]))
 
     def test_pull_options_with_a_value_do_not_shift_the_positionals(self):
-        for option in ("--depth", "--deepen", "--shallow-since", "--shallow-exclude", "--jobs", "--upstream-pack",
+        for option in ("--depth", "--deepen", "--shallow-since", "--shallow-exclude", "--jobs", "--upload-pack",
                        "--server-option", "-j", "-o"):
             found = parse(["git", "pull", option, "5", "origin", "main"])
             self.assertEqual(found.args, ["origin", "main"], option)
@@ -690,6 +690,22 @@ class AbbreviatedOptionsTest(unittest.TestCase):
     def test_an_ambiguous_or_unknown_prefix_stays_as_written(self):
         self.assertEqual(only("git push --forc origin develop").options, [("--forc", None)])
         self.assertEqual(only("git rebase --zzz develop").options, [("--zzz", None)])
+
+
+class LongOptionsWithAValueTest(unittest.TestCase):
+    """A long option git requires a value for takes the next word, as in git."""
+
+    def test_pull_upload_pack_takes_its_path(self):
+        command = only("git pull --upload-pack /usr/bin/git-upload-pack origin main")
+        self.assertEqual((command.options, command.args), ([("--upload-pack", "/usr/bin/git-upload-pack")], ["origin", "main"]))
+
+    def test_rebase_empty_and_push_recurse_submodules_take_their_value(self):
+        self.assertEqual(only("git rebase --empty drop develop").args, ["develop"])
+        self.assertEqual(only("git push --recurse-submodules check origin develop").args, ["origin", "develop"])
+
+    def test_the_options_git_does_not_mark_still_take_their_value(self):
+        self.assertEqual(only("git tag --contains v0.1.0").options, [("--contains", "v0.1.0")])
+        self.assertEqual(only("git merge --file msg.txt story/ABC-1-x").args, ["story/ABC-1-x"])
 
 
 if __name__ == "__main__":
