@@ -23,5 +23,13 @@ class TheTableMatchesGit(unittest.TestCase):
         self.assertEqual(result.returncode, 0, "hooks/git_long_options.py is stale: run scripts/generate_git_long_options.py")
 
 
+class EverySubcommandIsGenerated(unittest.TestCase):
+    def test_every_subcommand_with_value_options_but_worktree_is_generated(self):
+        sys.path.insert(0, os.path.join(ROOT, "hooks"))
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import git_commands, generate_git_long_options
+        self.assertLessEqual(git_commands.OPTIONS_WITH_A_VALUE.keys() - {"worktree"}, set(generate_git_long_options.SUBCOMMANDS))
+
+
 if __name__ == "__main__":
     unittest.main()

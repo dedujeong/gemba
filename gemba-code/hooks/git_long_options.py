@@ -1,9 +1,10 @@
 """The long options git knows for each subcommand the hook rules read, so the parser can read a unique prefix
-of one (`--ont` for `--onto`) as git does.
+of one (`--ont` for `--onto`) and the value of one that takes it as git does.
 
 Generated from git 2.47.3 by `scripts/generate_git_long_options.py`, which runs
-`git <subcommand> --git-completion-helper-all` and drops the `=` that marks an option with a value.
-Regenerate it when the release raises the git it is tested on.
+`git <subcommand> --git-completion-helper-all`. `LONG_OPTIONS` are all its long options, without the `=`;
+`VALUE_OPTIONS` the ones git marks with `=`, which take a value. Regenerate it when the release raises the
+git it is tested on.
 """
 
 LONG_OPTIONS = {
@@ -120,5 +121,46 @@ LONG_OPTIONS = {
         --no-column --no-contains --no-create-reflog --no-edit --no-file --no-force --no-format
         --no-ignore-case --no-local-user --no-merged --no-omit-empty --no-points-at --no-sign --no-sort
         --omit-empty --points-at --sign --sort --trailer --verify --with --without
+    """.split()),
+}
+
+VALUE_OPTIONS = {
+    "am": frozenset("""
+        --directory --empty --exclude --include --patch-format --quoted-cr --resolvemsg --whitespace
+    """.split()),
+    "branch": frozenset("""
+        --format --points-at --set-upstream-to --sort
+    """.split()),
+    "checkout": frozenset("""
+        --conflict --orphan --pathspec-from-file
+    """.split()),
+    "cherry-pick": frozenset("""
+        --cleanup --empty --mainline --strategy --strategy-option
+    """.split()),
+    "commit": frozenset("""
+        --author --cleanup --date --file --fixup --message --pathspec-from-file --reedit-message
+        --reuse-message --squash --template --trailer
+    """.split()),
+    "merge": frozenset("""
+        --cleanup --into-name --message --strategy --strategy-option
+    """.split()),
+    "pull": frozenset("""
+        --cleanup --deepen --depth --negotiation-tip --refmap --server-option --shallow-exclude
+        --shallow-since --strategy --strategy-option --upload-pack
+    """.split()),
+    "push": frozenset("""
+        --exec --push-option --receive-pack --recurse-submodules --repo
+    """.split()),
+    "rebase": frozenset("""
+        --empty --exec --onto --strategy --strategy-option --whitespace
+    """.split()),
+    "revert": frozenset("""
+        --cleanup --mainline --strategy --strategy-option
+    """.split()),
+    "switch": frozenset("""
+        --conflict --create --force-create --orphan
+    """.split()),
+    "tag": frozenset("""
+        --cleanup --file --format --local-user --message --sort --trailer
     """.split()),
 }
