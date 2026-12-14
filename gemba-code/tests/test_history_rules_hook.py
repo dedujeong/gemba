@@ -305,7 +305,6 @@ class Rebases(BranchWithUnpushedCommits):
         git(self.repo, "branch", "main", "HEAD~1")
         self.denied("git rebase --ont=main --autosquash develop", "rebase")
         self.denied('git rebase -i --keep-base --exe="git push --force origin develop" develop', "rebase")
-        self.denied("git push --force-w origin develop", "history")
 
     def test_ending_a_rebase_passes(self):
         self.passes("git rebase --abort", "git rebase --continue", "git rebase --skip", "git rebase --quit")
@@ -388,6 +387,9 @@ class ForcePushes(HookCase):
                         "git push origin --delete refs/heads/main", "git push origin :refs/heads/develop",
                         "git push --delete origin story/ABC-1-export develop", "git push origin :story/ABC-1-export :main"):
             self.assertIn("lose", self.denied(command, "history"), command)
+
+    def test_an_abbreviated_force_option_is_denied(self):
+        self.denied("git push --force-w origin develop", "history")
 
     def test_deleting_develop_with_the_remote_given_by_repo_is_denied(self):
         for command in ("git push --repo origin :develop", "git push --repo=origin --delete develop",

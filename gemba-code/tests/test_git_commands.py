@@ -663,10 +663,6 @@ class SimplifiedHelpersTest(unittest.TestCase):
             git_commands.run_hook(lambda event: self.fail("called"), ("commit",), "broken")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class AbbreviatedOptionsTest(unittest.TestCase):
     """Git reads a unique prefix of a long option as that option; the parser reads it the same way."""
 
@@ -694,3 +690,7 @@ class AbbreviatedOptionsTest(unittest.TestCase):
     def test_an_ambiguous_or_unknown_prefix_stays_as_written(self):
         self.assertEqual(only("git push --forc origin develop").options, [("--forc", None)])
         self.assertEqual(only("git rebase --zzz develop").options, [("--zzz", None)])
+
+
+if __name__ == "__main__":
+    unittest.main()
