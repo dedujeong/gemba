@@ -88,5 +88,18 @@ class ARealFinding(unittest.TestCase):
         self.assertIn("one finding at a time", text)
 
 
+class TheReportOfTheReview(unittest.TestCase):
+    def report(self):
+        return review("## 6. Report and stop", "## 7. Review an Epic")
+
+    def test_it_names_what_no_test_shows_in_merge_mode_too(self):
+        text = self.report()
+        self.assertIn("Not verified", text)
+        self.assertIn("in `merge` mode too", text)
+
+    def test_it_says_that_something_passes_only_when_it_was_run(self):
+        self.assertIn("only of what was run in this review", self.report())
+
+
 if __name__ == "__main__":
     unittest.main()
