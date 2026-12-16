@@ -82,6 +82,11 @@ class ARealFinding(unittest.TestCase):
     def test_rejecting_hiding_or_skipping_a_case_the_code_produces_is_not_a_fix(self):
         self.assertIn("rejecting, hiding or skipping the case is not a fix", code_reviews())
 
+    def test_it_is_fixed_red_first_and_one_finding_at_a_time(self):
+        text = code_reviews()
+        self.assertIn("see it fail because of that finding", text)
+        self.assertIn("one finding at a time", text)
+
 
 if __name__ == "__main__":
     unittest.main()
