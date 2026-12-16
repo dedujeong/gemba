@@ -51,6 +51,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
 - Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
+- When you will touch a file that other files use, such as a shared component or a helper, run its own tests too, not only the tests of the code that uses it.
 - For a Bug, reproduce it by hand and note what you saw.
 - For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype: with a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`, and when the artifact cannot be opened, stop and say so, and never read the `Design` page in its place; with a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
@@ -76,6 +77,8 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 
 Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
 
+When the change touches a file that other files use, run its own tests in that same step, besides the tests of the change: the tests of the new behavior do not show what the change broke in the shared file.
+
 1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that fails for another reason than the criterion, such as the harness or a fixture, is not red yet: fix that reason in its own `test:` commit, before the commit of the criterion, with the rest of the suite still green, and run the test again until it fails for the expected reason. When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion. Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
 2. Green: write the least code that makes it pass.
 3. Refactor with the tests still green.
@@ -90,9 +93,17 @@ Once the plan is approved, build the criteria in the planned order, each one in 
 
 A commit is one change you would revert whole, and it leaves the branch working. A mechanical change (a rename, a move, formatting) goes in its own commit before the behavior change. Build the commits as the plan split them.
 
+When building a criterion would contradict the approved plan (a file the plan said does not change, a behavior it said stays, a different split of the commits), stop and tell the maintainer before making the change: what the plan said, what the build needs and why. Go on only with their answer. Never make the change first and report it afterwards.
+
 A commit not yet pushed that has to be rebuilt, not only corrected (split, reordered, its message changed), is rebuilt in place, without moving the branch off `develop`: `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing. With `Tests` `none`, say that the project has no suite and leave out `--exec`. A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
 
 Never skip, weaken or delete a test to get green. If the test is wrong, say why and fix it in its own commit.
+
+When a test or a rule of the repository that already existed fails while you build, it is information, not an obstacle:
+
+1. Read it and say what it protects.
+2. Find the piece where the cause lives. When your change needs something another piece does not give, that piece is the one that changes.
+3. Make the change there. Never change the approach only to get around it: a way that leaves the test green and its cause in place is not a fix.
 
 ## 9. Finish
 
