@@ -65,5 +65,23 @@ class ABuildThatContradictsTheApprovedPlan(unittest.TestCase):
         self.assertIn("stop and tell the maintainer before making the change", text)
 
 
+def review(title, next_title):
+    return section(read("skills", "review", "SKILL.md"), title, next_title)
+
+
+def code_reviews():
+    return review("### Code reviews of the change", "## 4. Return an unmet criterion to Implement")
+
+
+class ARealFinding(unittest.TestCase):
+    def test_the_report_names_its_cause_and_the_piece_where_it_is_produced(self):
+        text = code_reviews()
+        self.assertIn("name its cause and the piece where it is produced", text)
+        self.assertIn("fix it there, not where it shows", text)
+
+    def test_rejecting_hiding_or_skipping_a_case_the_code_produces_is_not_a_fix(self):
+        self.assertIn("rejecting, hiding or skipping the case is not a fix", code_reviews())
+
+
 if __name__ == "__main__":
     unittest.main()
