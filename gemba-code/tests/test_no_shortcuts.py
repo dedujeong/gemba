@@ -58,5 +58,12 @@ class AFileThatOtherFilesUse(unittest.TestCase):
         self.assertIn("its own tests", text)
 
 
+class ABuildThatContradictsTheApprovedPlan(unittest.TestCase):
+    def test_it_stops_and_tells_the_maintainer_before_the_change(self):
+        text = build()
+        self.assertIn("contradict the approved plan", text)
+        self.assertIn("stop and tell the maintainer before making the change", text)
+
+
 if __name__ == "__main__":
     unittest.main()
