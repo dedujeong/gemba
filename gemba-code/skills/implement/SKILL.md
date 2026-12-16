@@ -94,6 +94,12 @@ A commit not yet pushed that has to be rebuilt, not only corrected (split, reord
 
 Never skip, weaken or delete a test to get green. If the test is wrong, say why and fix it in its own commit.
 
+When a test or a rule of the repository that already existed fails while you build, it is information, not an obstacle:
+
+1. Read it and say what it protects.
+2. Find the piece where the cause lives. When your change needs something another piece does not give, that piece is the one that changes.
+3. Make the change there. Never change the approach only to get around it: a way that leaves the test green and its cause in place is not a fix.
+
 ## 9. Finish
 
 When every criterion is built and the tests of the change are green, without running the full suite, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:

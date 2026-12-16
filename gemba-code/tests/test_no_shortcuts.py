@@ -32,5 +32,21 @@ class TheMethodContext(unittest.TestCase):
         self.assertLess(len(read("references", "context.md")), SESSION_START_CAP)
 
 
+def implement(title, next_title):
+    return section(read("skills", "implement", "SKILL.md"), title, next_title)
+
+
+def build():
+    return implement("## 8. Build each criterion", "## 9. Finish")
+
+
+class AFailingTestOrRuleWhileBuilding(unittest.TestCase):
+    def test_it_is_fixed_in_the_piece_where_its_cause_lives_and_not_worked_around(self):
+        text = build()
+        self.assertIn("say what it protects", text)
+        self.assertIn("the piece where the cause lives", text)
+        self.assertIn("Never change the approach only to get around it", text)
+
+
 if __name__ == "__main__":
     unittest.main()
