@@ -56,6 +56,10 @@ In a project with setup, every `git push` asks the maintainer first, with the br
 - A test is never skipped, weakened or deleted to get green. If the test is wrong, say why and fix it in its own commit. Prevents: a green suite that hides a failure.
 - Before the merge into `develop`, every test passes.
 
+## No shortcuts
+
+- What fails or misbehaves is never masked: it is fixed at its root, in the piece where the cause lives. A failing test or rule is not worked around, and "done" or "passes" is said only of what was run; the rest is named as not verified. Prevents: a failure hidden under a patch.
+
 ## Versions and releases
 
 - Each Story Map release is a Jira fix version named `<Product> vX.Y.Z`. Each release raises the minor number (`v0.1.0`, `v0.2.0`); a bug fix on a released version raises the third (`v0.1.1`). The major number stays at 0 until the first paying customer. The version in the code is bumped only at the release, never per commit. Prevents: version numbers that say nothing about what shipped.
