@@ -51,6 +51,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
 - Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
+- When you will touch a file that other files use, such as a shared component or a helper, run its own tests too, not only the tests of the code that uses it.
 - For a Bug, reproduce it by hand and note what you saw.
 - For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype: with a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`, and when the artifact cannot be opened, stop and say so, and never read the `Design` page in its place; with a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
 
@@ -75,6 +76,8 @@ Change nothing until the maintainer approves the plan (`ExitPlanMode`). Then bui
 ## 8. Build each criterion
 
 Once the plan is approved, build the criteria in the planned order, each one in a red, green, refactor cycle. In each step, run the test of the criterion and the `Related tests` command with the files that changed, never the whole suite. An end-to-end test runs only when the change touches a route or a screen it walks; otherwise it stays out, even when the command would include it.
+
+When the change touches a file that other files use, run its own tests in that same step, besides the tests of the change: the tests of the new behavior do not show what the change broke in the shared file.
 
 1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that fails for another reason than the criterion, such as the harness or a fixture, is not red yet: fix that reason in its own `test:` commit, before the commit of the criterion, with the rest of the suite still green, and run the test again until it fails for the expected reason. When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion. Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
 2. Green: write the least code that makes it pass.
