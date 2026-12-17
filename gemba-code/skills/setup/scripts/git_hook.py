@@ -226,6 +226,29 @@ def creation_problem(new, name):
     return None
 
 
+def history_rule(problem, fix):
+    return f"Gemba rule (history): {problem}. {fix}."
+
+
+def count(*revisions):
+    out = git("rev-list", "--count", *revisions)
+    return int(out) if out else 0
+
+
+def rewrite_problem(old, new, name):
+    """The reason a rewrite of a work branch (a rebase, an amend) breaks the rules, or None: it keeps the branch on
+    its base in develop, and it rewrites no commit that a remote branch already has."""
+    develop = tip_of("develop")
+    if develop and git("merge-base", old, develop) != git("merge-base", new, develop):
+        return history_rule(f"this moves `{name}` off its base in develop",
+                            "Keep the base: `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, "
+                            "and bring in new work from develop with `git merge develop`")
+    if count(old, f"^{new}") != count(old, f"^{new}", "--not", "--remotes"):
+        return history_rule(f"this rewrites commits of `{name}` that were already pushed",
+                            "Leave them as they are and add a new commit with the correction")
+    return None
+
+
 def update_problem(old, new, ref, project):
     name = ref[len("refs/heads/"):]
     if old == ZERO:
@@ -238,6 +261,10 @@ def update_problem(old, new, ref, project):
             return problem
     elif old == ZERO:
         problem = creation_problem(new, name)
+        if problem:
+            return problem
+    elif not is_ancestor(old, new):
+        problem = rewrite_problem(old, new, name)
         if problem:
             return problem
     for commit in new_commits(new):

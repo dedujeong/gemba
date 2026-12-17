@@ -267,6 +267,44 @@ class WorkBranches(Repository):
         self.assertFalse(self.exists("spike/ABC-5-a-question"))
 
 
+class RewritesOfAWorkBranch(Repository):
+    def setUp(self):
+        super().setUp()
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "commit", "-q", "--allow-empty", "--fixup", "HEAD")
+        plain(self.repo, "switch", "-q", "-c", "story/ABC-2-other", "develop")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add another thing")
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-2-other")
+        plain(self.repo, "switch", "-q", "story/ABC-1-a-story")
+
+    def test_a_rebase_that_moves_the_branch_off_its_base_is_denied(self):
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent("git rebase -q develop")
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+    def test_an_amend_of_a_pushed_commit_is_denied(self):
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "story/ABC-1-a-story")
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent('git commit -q --allow-empty --amend -m "feat: add it again"')
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+    def test_the_rebase_that_keeps_the_base_passes(self):
+        result = self.agent("GIT_SEQUENCE_EDITOR=: git rebase -q -i --keep-base --autosquash develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.tip(), "feat: add a thing")
+
+    def test_an_amend_of_an_unpushed_commit_passes(self):
+        result = self.agent('git commit -q --allow-empty --amend -m "feat: add it again"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.tip(), "feat: add it again")
+
+
 class ANewRepository(unittest.TestCase):
     def test_main_and_develop_are_created_as_setup_creates_them(self):
         folder = tempfile.mkdtemp()
