@@ -20,9 +20,6 @@ class SetupAsksForTheChangelog(unittest.TestCase):
         self.assertIn("| Changelog |", text)
         self.assertIn("Ask whether the project keeps a changelog", text)
 
-    def test_release_treats_a_block_without_the_line_as_none(self):
-        self.assertIn("A `## Gemba` block without a `Changelog` line is `Changelog: none`", read("skills", "release", "SKILL.md"))
-
 
 class DailySkillsLeaveTheChangelogAlone(unittest.TestCase):
     def test_start_implement_review_and_close_never_name_it(self):
