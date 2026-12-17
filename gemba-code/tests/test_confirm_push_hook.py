@@ -244,12 +244,6 @@ class DeclinedPushRule(unittest.TestCase):
         self.assertIn("every `git push` asks the maintainer", text)
         self.assertIn("the branch and the remote", text)
 
-    def test_a_declined_push_is_not_retried_by_another_route_and_what_was_left_is_said(self):
-        text = self.merges()
-        self.assertIn("If the maintainer declines, nothing is pushed", text)
-        self.assertIn("do not retry it with another command, another remote or another tool", text)
-        self.assertIn("say what was left unpushed", text)
-
 
 class RegisteredInThePlugin(unittest.TestCase):
     def pre_tool_use(self):

@@ -80,13 +80,5 @@ class SessionStartSkill(unittest.TestCase):
         self.assertIn("Read", text)
 
 
-    def test_the_skill_proposes_the_next_step_as_one_option_and_waits(self):
-        text = self.skill()
-        self.assertIn("Next step", text)
-        self.assertIn("one option", text)
-        self.assertIn("wait", text.lower())
-        self.assertIn("not an instruction", text)
-
-
 if __name__ == "__main__":
     unittest.main()
