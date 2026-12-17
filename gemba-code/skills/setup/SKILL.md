@@ -130,9 +130,18 @@ When `gh` lacks permission to change the setting (the PATCH fails with 403 or 40
 
 If you cannot run commands, put the commands in the reply and say that they were not run.
 
-## 12. Report
+## 12. Install the git hooks
 
-Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add, for the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written, for a README written the sections left out because the repository states no command for them, for an existing README the sections that were proposed, and for the code layout, when it was not written, that `architecture` has not decided it yet. Nothing else.
+The commit, branch and push rules of the method are checked by git itself, so they hold however a command is written. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/install_git_hooks.py <repository root>`. It installs two git hooks, `reference-transaction` and `pre-push`, which check the rules only when git runs under Claude Code; the person's own terminal is never checked. It prints one line per hook:
+
+- `installed`: the hook is there, or was updated from an earlier setup.
+- `not installed`: the project already has its own hook with that name, or reads its hooks from `core.hooksPath`. Never overwrite, move or edit that hook and never write into that folder: say which hook was not installed and why, and go on.
+
+If you cannot run commands, put the command in the reply and say that it was not run.
+
+## 13. Report
+
+Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add, for the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written, for each git hook whether it was installed or not installed and why, for a README written the sections left out because the repository states no command for them, for an existing README the sections that were proposed, and for the code layout, when it was not written, that `architecture` has not decided it yet. Nothing else.
 
 ## Style
 
