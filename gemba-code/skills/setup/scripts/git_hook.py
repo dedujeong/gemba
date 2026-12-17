@@ -21,6 +21,7 @@ REVERT = re.compile(r'Revert ".+"(\n\nThis reverts commit [0-9a-f]{7,40}\.)?')
 FORMAT = "`<type>(<scope>): <description>`"
 EXAMPLE = "for example `feat(hooks): block commit messages that break the commit format`"
 ZERO = "0" * 40
+PROTECTED = ("main", "develop")
 
 
 def git(*args):
@@ -150,9 +151,57 @@ def message_of(commit):
     return git("log", "-1", "--format=%B", commit) or ""
 
 
+def branch_rule(problem, fix):
+    return f"Gemba rule (branches): {problem}. {fix}."
+
+
+def remote_tips(name):
+    out = git("for-each-ref", "--format=%(objectname)", f"refs/remotes/*/{name}")
+    return set(out.split()) if out else set()
+
+
+def tip_of(name):
+    return git("rev-parse", "-q", "--verify", f"refs/heads/{name}^{{commit}}")
+
+
+def parents_of(commit):
+    out = git("rev-list", "--parents", "-n", "1", commit)
+    return out.split()[1:] if out else []
+
+
+def protected_problem(old, new, name):
+    """The reason an update of main or develop breaks the rules, or None. They move only by a merge onto their
+    previous tip, or to the tip of their remote branch; they are created only as setup creates them."""
+    if new in remote_tips(name):
+        return None
+    if old == ZERO:
+        others = git("for-each-ref", "--format=%(refname)", "refs/heads/")
+        if name == "main" and not others:
+            return None
+        if name == "develop" and new == tip_of("main"):
+            return None
+        return branch_rule(f"`{name}` is created only from `main`, as setup creates it",
+                           "Let setup prepare the repository, or create it with `git branch develop main`")
+    parents = parents_of(new)
+    if len(parents) >= 2 and parents[0] == old:
+        if name == "develop" or parents[1] in {tip_of("develop"), *remote_tips("develop")}:
+            return None
+        return branch_rule("`main` takes only merges of develop",
+                           "Merge the work item into develop first, and merge develop into main when the version is released")
+    return branch_rule(f"`{name}` moves only by a `git merge --no-ff` onto its tip, and nothing is committed, reset, "
+                       "fast-forwarded, squashed or cherry-picked onto main or develop",
+                       "Create a branch for the work item (`story/`, `task/`, `bug/` or `spike/`, then its key and a short "
+                       "name), commit there, and merge it with `git merge --no-ff`")
+
+
 def update_problem(old, new, ref, project):
     if new == ZERO:
         return None
+    name = ref[len("refs/heads/"):]
+    if name in PROTECTED:
+        problem = protected_problem(old, new, name)
+        if problem:
+            return problem
     for commit in new_commits(new):
         problem = message_problem(message_of(commit), project)
         if problem:
