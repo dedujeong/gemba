@@ -198,6 +198,75 @@ class DevelopAndMain(Repository):
         self.assertEqual(git(self.repo, "rev-parse", "develop"), merged)
 
 
+class WorkBranches(Repository):
+    def setUp(self):
+        super().setUp()
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        plain(self.repo, "switch", "-q", "-c", "story/ABC-2-unmerged")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add another thing")
+        plain(self.repo, "switch", "-q", "develop")
+
+    def exists(self, name):
+        return bool(git(self.repo, "rev-parse", "-q", "--verify", f"refs/heads/{name}"))
+
+    def test_a_branch_with_a_wrong_name_is_denied(self):
+        result = self.agent("git switch -q -c wrong-name develop")
+        self.assertIn("Gemba rule (branches)", result.stderr)
+        self.assertFalse(self.exists("wrong-name"))
+
+    def test_a_branch_created_from_main_is_denied(self):
+        result = self.agent("git switch -q -c story/ABC-3-from-main main")
+        self.assertIn("Gemba rule (branches)", result.stderr)
+        self.assertFalse(self.exists("story/ABC-3-from-main"))
+
+    def test_the_forced_deletion_of_an_unmerged_branch_is_denied(self):
+        result = self.agent("git branch -q -D story/ABC-2-unmerged")
+        self.assertIn("Gemba rule (branches)", result.stderr)
+        self.assertTrue(self.exists("story/ABC-2-unmerged"))
+
+    def test_the_deletion_of_develop_is_denied(self):
+        plain(self.repo, "switch", "-q", "main")
+        result = self.agent("git branch -q -D develop")
+        self.assertIn("Gemba rule (branches)", result.stderr)
+        self.assertTrue(self.exists("develop"))
+
+    def test_a_branch_from_develop_passes(self):
+        result = self.agent("git switch -q -c story/ABC-3-a-story develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.exists("story/ABC-3-a-story"))
+
+    def test_a_branch_taken_back_from_its_remote_copy_passes(self):
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "story/ABC-2-unmerged")
+        plain(self.repo, "branch", "-q", "-D", "story/ABC-2-unmerged")
+        result = self.agent("git switch -q story/ABC-2-unmerged")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.exists("story/ABC-2-unmerged"))
+
+    def test_the_worktree_of_a_spike_passes(self):
+        path = os.path.join(self.folder, "spike")
+        result = self.agent(f"git worktree add -q -b spike/ABC-4-a-question {path} develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.exists("spike/ABC-4-a-question"))
+
+    def test_the_deletion_of_a_merged_branch_passes(self):
+        result = self.agent("git branch -q -d story/ABC-1-a-story")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.exists("story/ABC-1-a-story"))
+
+    def test_the_forced_deletion_of_a_spike_passes(self):
+        plain(self.repo, "switch", "-q", "-c", "spike/ABC-5-a-question")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "test: try a thing")
+        plain(self.repo, "switch", "-q", "develop")
+        result = self.agent("git branch -q -D spike/ABC-5-a-question")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.exists("spike/ABC-5-a-question"))
+
+
 class ANewRepository(unittest.TestCase):
     def test_main_and_develop_are_created_as_setup_creates_them(self):
         folder = tempfile.mkdtemp()
