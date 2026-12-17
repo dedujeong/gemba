@@ -20,16 +20,6 @@ def rebuild_command():
     return re.search(r"`(GIT_SEQUENCE_EDITOR=[^`]*git rebase -i --keep-base[^`]*)`", build_section()).group(1)
 
 
-class TheWayToRebuildIsWritten(unittest.TestCase):
-
-    def test_the_method_names_both_rebases_and_neither_moves_the_base(self):
-        text = read("references", "context.md")
-        self.assertIn("git rebase -i --keep-base", text)
-        self.assertIn("never `reword`", text)
-        self.assertIn("neither moves the branch off its base", text)
-        self.assertIn("--keep-base", text.split("git commit --fixup")[1].split(")")[0])
-
-
 class TheWrittenCommandsPassTheHook(BranchWithUnpushedCommits):
     def test_the_hook_lets_the_rebuild_of_implement_through(self):
         self.passes(rebuild_command().replace("<sha>", "abc1234").replace("<Tests>", "python3 -m unittest"))

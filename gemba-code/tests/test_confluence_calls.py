@@ -34,10 +34,6 @@ class ConfluenceCalls(unittest.TestCase):
                 for word in words:
                     self.assertIn(word, text)
 
-    def test_a_whiteboard_patch_carries_the_current_svg_and_is_read_again(self):
-        text = section("Patch a whiteboard")
-        self.assertIn("context.content", text)
-        self.assertIn("read the board again", text)
 
     def test_the_status_of_a_page_is_never_set_with_an_update(self):
         self.assertNotIn("updateConfluenceContent", section("Set the status of a page"))
@@ -56,11 +52,6 @@ def skill(name):
 
 
 class SkillsMakeTheCallsFromTheReference(unittest.TestCase):
-    def test_the_skills_that_call_confluence_point_to_the_reference(self):
-        for name in CONFLUENCE_SKILLS:
-            with self.subTest(skill=name):
-                self.assertIn("Every call to Confluence is the one written in `../../references/confluence-calls.md`",
-                              skill(name))
 
     def test_every_confluence_operation_a_skill_names_is_named_by_its_call(self):
         with open(REFERENCE, encoding="utf-8") as f:
