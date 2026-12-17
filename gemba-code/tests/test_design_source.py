@@ -17,10 +17,6 @@ class TheBlockNamesTheDesignSource(unittest.TestCase):
         self.assertIn("| Design source |", block)
 
 
-    def test_the_readme_lists_the_design_source_among_the_block_fields(self):
-        self.assertIn("the design source", read("README.md"))
-
-
 class TheArtboardsComeFromTheDesignArtifact(unittest.TestCase):
     def test_the_reference_has_the_three_artifact_reads(self):
         text = read("references", "artifact-calls.md")

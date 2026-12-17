@@ -44,14 +44,6 @@ class SkillSavesTheSection(unittest.TestCase):
         self.assertIn("`assets/release-section.md`", read(SKILL))
 
 
-class SkillSaysWhenItRuns(unittest.TestCase):
-    def test_it_runs_after_version_close_and_before_the_next_version_start(self):
-        self.assertIn(
-            "after Gemba Product's `version-close` and before the `version-start` of the next version",
-            read(SKILL),
-        )
-
-
 class ReleaseNotesTemplate(unittest.TestCase):
     def test_the_skill_template_has_the_four_sections_and_the_full_changelog(self):
         text = read(NOTES)

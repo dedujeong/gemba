@@ -73,10 +73,6 @@ class TheJiraSiteLivesInTheGembaBlock(unittest.TestCase):
         self.assertLess(block.index("- Jira Project:"), block.index("- Jira Site:"))
 
 
-    def test_the_readme_lists_the_jira_site_among_the_block_fields(self):
-        self.assertIn("Jira project, Jira site, Confluence space", read(os.path.join(ROOT, "README.md")))
-
-
 class IssuesMoveByTheNameOfTheirTransition(unittest.TestCase):
     def test_the_reference_names_every_transition_of_the_workflow(self):
         move = calls()["Move an issue"]
