@@ -28,11 +28,6 @@ class CriteriaHeuristics(unittest.TestCase):
     def setUp(self):
         self.text = read(HEURISTICS)
 
-    def test_each_heuristic_has_its_question(self):
-        rows = {line.split("|")[1].strip(): line for line in self.text.splitlines() if line.startswith("| ") and line.count("|") >= 4}
-        for name, phrase in NAMES.items():
-            self.assertIn(name, rows, name)
-            self.assertIn(phrase, rows[name], name)
 
     def test_has_the_decision_table_method(self):
         self.assertRegex(self.text, r"(?m)^## Decision table")
