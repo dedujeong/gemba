@@ -13,7 +13,7 @@ def read(*path):
 
 
 def build_section():
-    return read("skills", "implement", "SKILL.md").split("## 8. Build each criterion")[1].split("## 9.")[0]
+    return read("skills", "implement", "SKILL.md")
 
 
 def rebuild_command():
