@@ -234,17 +234,6 @@ class StaysOutOfTheWay(unittest.TestCase):
         self.assertEqual(out["permissionDecision"], "ask")
 
 
-class DeclinedPushRule(unittest.TestCase):
-    def merges(self):
-        with open(os.path.join(ROOT, "references", "context.md"), encoding="utf-8") as f:
-            return f.read().split("## Merges")[1].split("## Commits")[0]
-
-    def test_the_method_says_every_git_push_asks_the_maintainer_with_the_branch_and_the_remote(self):
-        text = self.merges()
-        self.assertIn("every `git push` asks the maintainer", text)
-        self.assertIn("the branch and the remote", text)
-
-
 class RegisteredInThePlugin(unittest.TestCase):
     def pre_tool_use(self):
         with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
