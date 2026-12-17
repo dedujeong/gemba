@@ -23,6 +23,11 @@ def git(folder, *args):
     return result.stdout.strip()
 
 
+def plain(folder, *args):
+    """git with the hooks turned off, for what a test prepares rather than checks."""
+    return git(folder, "-c", "core.hooksPath=/dev/null", *args)
+
+
 class Repository(unittest.TestCase):
     """A repository with main, develop and a work branch, the hooks installed, and a fake `claude` to run git under."""
 
@@ -133,6 +138,83 @@ class AProjectWithoutTheGembaBlock(Repository):
         os.remove(os.path.join(self.repo, "CLAUDE.md"))
         result = self.agent('git commit -q --allow-empty -m "bad message"')
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class DevelopAndMain(Repository):
+    def setUp(self):
+        super().setUp()
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "switch", "-q", "develop")
+
+    def assert_denied(self, command, ref="develop"):
+        before = git(self.repo, "rev-parse", ref)
+        result = self.agent(command)
+        self.assertIn("Gemba rule (branches)", result.stderr, command)
+        self.assertEqual(git(self.repo, "rev-parse", ref), before, command)
+
+    def test_a_commit_on_develop_is_denied(self):
+        self.assert_denied('git commit -q --allow-empty -m "feat: add a thing"')
+
+    def test_a_commit_on_main_is_denied(self):
+        plain(self.repo, "switch", "-q", "main")
+        self.assert_denied('git commit -q --allow-empty -m "feat: add a thing"', "main")
+
+    def test_a_reset_of_develop_is_denied(self):
+        self.assert_denied("git reset -q --hard story/ABC-1-a-story")
+
+    def test_a_fast_forward_of_develop_is_denied(self):
+        self.assert_denied("git merge -q --ff-only story/ABC-1-a-story")
+
+    def test_the_commit_of_a_squash_merge_is_denied(self):
+        plain(self.repo, "merge", "-q", "--squash", "story/ABC-1-a-story")
+        self.assert_denied('git commit -q --allow-empty -m "feat: add a thing"')
+
+    def test_a_cherry_pick_onto_develop_is_denied(self):
+        self.assert_denied("git cherry-pick --allow-empty story/ABC-1-a-story")
+
+    def test_a_merge_no_ff_of_a_work_branch_passes(self):
+        result = self.agent("git merge -q --no-ff --no-edit story/ABC-1-a-story")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.tip("develop"), "Merge branch 'story/ABC-1-a-story' into develop")
+
+    def test_a_merge_no_ff_of_develop_into_main_passes(self):
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        plain(self.repo, "switch", "-q", "main")
+        result = self.agent("git merge -q --no-ff --no-edit develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.tip("main"), "Merge branch 'develop'")
+
+    def test_a_merge_of_a_work_branch_straight_into_main_is_denied(self):
+        plain(self.repo, "switch", "-q", "main")
+        self.assert_denied("git merge -q --no-ff --no-edit story/ABC-1-a-story", "main")
+
+    def test_catching_up_with_its_remote_branch_passes(self):
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        merged = git(self.repo, "rev-parse", "develop")
+        plain(self.repo, "update-ref", "refs/remotes/origin/develop", merged)
+        plain(self.repo, "reset", "-q", "--hard", "HEAD~1")
+        result = self.agent("git merge -q --ff-only origin/develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), merged)
+
+
+class ANewRepository(unittest.TestCase):
+    def test_main_and_develop_are_created_as_setup_creates_them(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        repo = os.path.join(folder, "repo")
+        os.mkdir(repo)
+        claude = os.path.join(folder, "claude")
+        os.symlink("/bin/sh", claude)
+        git(repo, "init", "-q", "-b", "main")
+        with open(os.path.join(repo, "CLAUDE.md"), "w", encoding="utf-8") as f:
+            f.write(GEMBA)
+        for name in ("reference-transaction", "pre-push"):
+            shutil.copy(HOOK, os.path.join(repo, ".git", "hooks", name))
+        result = subprocess.run([claude, "-c", 'git commit -q --allow-empty -m "initial commit" && git branch develop'],
+                                cwd=repo, capture_output=True, text=True, env={**os.environ, **IDENTITY})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(repo, "rev-parse", "develop"), git(repo, "rev-parse", "main"))
 
 
 def load_hook():
