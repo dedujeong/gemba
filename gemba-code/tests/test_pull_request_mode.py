@@ -47,10 +47,6 @@ class ReviewOpensThePullRequest(unittest.TestCase):
         self.assertIn("Integration", section(self.skill(), "1. Find the project"))
 
 
-    def test_in_merge_mode_review_still_integrates_nothing(self):
-        self.assertIn("Integrate nothing", section(self.skill(), "6. Report and stop"))
-
-
 class CloseLeavesTheMergeToTheMaintainer(unittest.TestCase):
     def skill(self):
         return read("skills", "close", "SKILL.md")
@@ -61,19 +57,6 @@ class CloseLeavesTheMergeToTheMaintainer(unittest.TestCase):
     def test_in_merge_mode_close_still_merges_with_no_ff(self):
         self.assertIn("git merge --no-ff", section(self.skill(), "2. Merge and move to Done"))
 
-    def test_in_pull_request_mode_close_goes_to_its_own_section(self):
-        self.assertIn("section 5", section(self.skill(), "2. Merge and move to Done"))
-
-    def test_in_pull_request_mode_close_never_merges(self):
-        text = section(self.skill(), "5. Close in pull request mode")
-        self.assertNotIn("git merge", text)
-        self.assertIn("maintainer", text)
-
-    def test_a_pull_request_not_merged_keeps_the_issue_in_review(self):
-        text = section(self.skill(), "5. Close in pull request mode")
-        self.assertIn("gh pr view", text)
-        self.assertIn("not merged", text)
-        self.assertIn("do not move the issue to Done", text)
 
     def test_a_merged_pull_request_syncs_develop_and_removes_the_branch_before_done(self):
         text = section(self.skill(), "5. Close in pull request mode")

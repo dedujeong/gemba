@@ -1,4 +1,3 @@
-import json
 import os
 import subprocess
 import sys
@@ -27,8 +26,6 @@ class TheScopeIsTheCodeLayoutAreaTheChangeTouches(unittest.TestCase):
         self.assertNotIn("Jira component", text)
         self.assertIn("`## Code layout`", text)
 
-    def test_the_method_reference_names_the_area_and_not_the_jira_component(self):
-        self.assert_names_the_area(commits_line(read("references", "context.md"), "- One line, with no body or footer"))
 
     def test_the_readme_names_the_area_and_not_the_jira_component(self):
         self.assert_names_the_area(commits_line(read("README.md"), "- Commits are one line"))

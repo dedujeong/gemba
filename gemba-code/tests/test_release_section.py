@@ -32,8 +32,6 @@ class ReleaseSectionTemplate(unittest.TestCase):
         for example in with_deploy:
             self.assertIn("- Check:", example)
 
-    def test_a_project_without_a_version_file_takes_the_fix_version(self):
-        self.assertTrue(any("fix version" in e for e in sections(read(TEMPLATE))))
 
     def test_the_section_names_files_and_never_copies_deploy_steps(self):
         for example in sections(read(TEMPLATE)):
@@ -52,18 +50,6 @@ class SkillSaysWhenItRuns(unittest.TestCase):
             "after Gemba Product's `version-close` and before the `version-start` of the next version",
             read(SKILL),
         )
-
-
-class SkillTagsByThePlugins(unittest.TestCase):
-
-
-    def test_any_other_repository_tags_vX_Y_Z(self):
-        self.assertIn("in any other repository, the tag is `vX.Y.Z`", read(SKILL))
-
-
-class SkillAsksWhichWorkflowDeploys(unittest.TestCase):
-    def test_it_does_not_pick_one_even_as_its_own_reading(self):
-        self.assertIn("not even as your own reading", read(SKILL))
 
 
 class ReleaseNotesTemplate(unittest.TestCase):

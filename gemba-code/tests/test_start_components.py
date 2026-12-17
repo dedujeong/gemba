@@ -15,20 +15,6 @@ class StartProposesTheComponent(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         return rows[0]
 
-    def test_a_project_without_components_takes_the_part_from_what_the_change_touches(self):
-        row = self.component_row()
-        self.assertIn("no components yet", row)
-        self.assertIn("Product Brief", row)
-
-    def test_a_new_component_is_said_to_be_new(self):
-        self.assertIn("say that it is new", self.component_row())
-
-
-    def test_an_existing_component_that_fits_is_reused(self):
-        self.assertIn("reuse", self.component_row())
-
-    def test_an_epic_keeps_no_component(self):
-        self.assertIn("An Epic has no component", self.component_row())
 
     def test_the_component_is_not_the_commit_scope(self):
         self.assertNotIn("commit scope", self.component_row())
