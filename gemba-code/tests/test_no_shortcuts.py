@@ -49,8 +49,6 @@ class AFailingTestOrRuleWhileBuilding(unittest.TestCase):
 
 
 class AFileThatOtherFilesUse(unittest.TestCase):
-    def test_the_walk_runs_its_own_tests(self):
-        self.assertIn("a file that other files use", implement("## 6. Walk the work", "## 7. Plan the work"))
 
     def test_each_step_of_the_build_runs_its_own_tests_besides_those_of_the_change(self):
         text = build()

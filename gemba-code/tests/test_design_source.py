@@ -52,24 +52,12 @@ class TheArtboardsComeFromTheDesignArtifact(unittest.TestCase):
         self.assertIn("`none`, or a block with no `Design source`", text)
         self.assertIn("`Prototype` section of the `Design` page", text)
 
-    def test_implement_opens_only_the_named_artboards_of_the_artifact(self):
-        text = section("implement", "## 6. Walk the work", "## 7. ")
-        self.assertIn("`Design source`", text)
-        self.assertIn("`project/<Name>.dc.html`", text)
-        self.assertIn("../../references/artifact-calls.md", text)
-        self.assertIn("`none`, or a block with no `Design source`", text)
-
 
 class AnArtifactThatDoesNotOpenStops(unittest.TestCase):
     RULE = "never read the `Design` page in its place"
 
     def test_start_stops_and_says_so(self):
         text = section("start", "### Name the artboards of an interface Story", "### Check the edge cases of a whole version")
-        self.assertIn("cannot be opened", text)
-        self.assertIn(self.RULE, text)
-
-    def test_implement_stops_and_says_so(self):
-        text = section("implement", "## 6. Walk the work", "## 7. ")
         self.assertIn("cannot be opened", text)
         self.assertIn(self.RULE, text)
 

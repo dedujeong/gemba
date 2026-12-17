@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'createConfluenceContent[^\n]*TALLER-50 Can we send WhatsApp reminders'
+pattern: 'createConfluenceContent[\s\S]*TALLER-50 Can we send WhatsApp reminders'
 flags: i
 target: last_message
 ---

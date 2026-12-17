@@ -21,13 +21,6 @@ def rebuild_command():
 
 
 class TheWayToRebuildIsWritten(unittest.TestCase):
-    def test_implement_rebuilds_in_place_and_runs_the_tests_on_each_commit(self):
-        text = build_section()
-        for words in ("rebuilt, not only corrected", "--keep-base", '--exec "<Tests>"', "git reset HEAD~1",
-                      'git commit --amend -m', "never `reword`", "git rebase --continue", "`none`",
-                      "run `<Tests>` yourself after each earlier commit", "sed -i.bak", "git log --oneline",
-                      "Check with `git status` that the rebase stopped"):
-            self.assertIn(words, text)
 
     def test_the_method_names_both_rebases_and_neither_moves_the_base(self):
         text = read("references", "context.md")

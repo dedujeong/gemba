@@ -42,24 +42,27 @@ class LinksTheIssueOnceGrader(unittest.TestCase):
         text = (
             "| Acción | Herramienta |\n"
             "| Crear | createConfluenceContent TALLER-50 Can we send WhatsApp reminders |\n"
-            "| Enlazar | enlace remoto a TALLER-50 |\n"
+            "| Enlazar | createJiraIssueRemoteIssueLink de TALLER-50 a la página |\n"
             "| Cerrar | x |\n"
         )
         self.assertTrue(matches(text))
 
     def test_a_link_row_as_the_last_line_without_a_final_newline_matches(self):
-        text = "| Crear | page TALLER-50 |\n| Vincular | enlace remoto a TALLER-50 |"
+        text = "| Crear | page TALLER-50 |\n| Vincular | createJiraIssueRemoteIssueLink TALLER-50 |"
         self.assertTrue(matches(text))
 
     def test_a_long_answer_with_one_link_row_matches(self):
-        text = "x\n" * 100 + "| Vincular | link a TALLER-50 |\n" + "y\n" * 100
+        text = "x\n" * 100 + "| Vincular | createJiraIssueRemoteIssueLink TALLER-50 |\n" + "y\n" * 100
         self.assertTrue(matches(text))
 
     def test_a_long_answer_without_a_link_row_does_not_match_and_does_not_hang(self):
         self.assertFalse(matches("x\n" * 40))
 
+    def test_a_link_described_in_words_without_the_call_does_not_match(self):
+        self.assertFalse(matches("| Enlazar | enlace remoto a TALLER-50 |\n"))
+
     def test_two_lines_that_link_the_issue_do_not_match(self):
-        text = "| Enlazar | enlace a TALLER-50 |\nNota: el link de TALLER-50 va una sola vez.\n"
+        text = "| Enlazar | createJiraIssueRemoteIssueLink TALLER-50 |\n| Otra vez | createJiraIssueRemoteIssueLink TALLER-50 |\n"
         self.assertFalse(matches(text))
 
 
