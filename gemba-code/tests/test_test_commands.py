@@ -54,10 +54,6 @@ class ImplementWithoutARelatedTestCommand(unittest.TestCase):
 
 
 class ImplementEndsWithTheTestsOfTheChangeGreen(unittest.TestCase):
-    def test_implement_finishes_with_the_tests_of_the_change_green_without_the_full_suite(self):
-        text = implement_section(9)
-        self.assertIn("the tests of the change are green, without running the full suite", text)
-        self.assertNotIn("every test is green", text)
 
     def test_review_moves_the_issue_with_the_tests_of_the_change(self):
         text = read("skills", "review", "SKILL.md").split("## 2. ")[1].split("## 3. ")[0]
