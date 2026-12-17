@@ -8,6 +8,7 @@ it tells which one it is from the name it was called by. It checks only a reposi
 It reads what git is about to do, not how the command was written, so `--no-verify`, a missing `CLAUDECODE` or
 `bash -c` change nothing. It depends on nothing but Python and git, because the copy outlives the plugin version.
 """
+import functools
 import os
 import re
 import subprocess
@@ -31,8 +32,9 @@ def git(*args):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def commit_rule(problem, fix):
-    return f"Gemba rule (commits): {problem}. {fix}."
+def rule(kind, problem, fix):
+    """The message of a broken rule: `kind` is commits, branches or history."""
+    return f"Gemba rule ({kind}): {problem}. {fix}."
 
 
 def message_problem(message, project=None):
@@ -43,25 +45,25 @@ def message_problem(message, project=None):
     if REVERT.fullmatch(message):
         return None
     if "\n" in message:
-        return commit_rule("the message has more than one line (a body or a footer)",
+        return rule("commits", "the message has more than one line (a body or a footer)",
                            f"Use one line only, {FORMAT}, with no body and no footer")
     header = HEADER.fullmatch(message)
     if header is None:
-        return commit_rule(f"the message is not {FORMAT}", f"Start it with a type and a colon, {EXAMPLE}")
+        return rule("commits", f"the message is not {FORMAT}", f"Start it with a type and a colon, {EXAMPLE}")
     kind, scope = header.group(1), header.group(2)
     if kind not in TYPES:
-        return commit_rule(f"`{kind}` is not an allowed type", f"Use one of {', '.join(TYPES)}, {EXAMPLE}")
+        return rule("commits", f"`{kind}` is not an allowed type", f"Use one of {', '.join(TYPES)}, {EXAMPLE}")
     if project and re.search(rf"\b(?i:{re.escape(project)})-\d+\b", message):
-        return commit_rule("the message has a Jira key",
+        return rule("commits", "the message has a Jira key",
                            "Remove it: the branch and the work item link the commit, not the message")
     if scope == "":
-        return commit_rule("the scope is empty",
+        return rule("commits", "the scope is empty",
                            "Name the scope, the name of the Code layout area the change touches, or remove the parentheses")
     if scope is not None and not re.fullmatch(r"[a-z0-9-]+", scope):
-        return commit_rule(f"the scope `{scope}` is not in lowercase",
+        return rule("commits", f"the scope `{scope}` is not in lowercase",
                            "Write the scope in lowercase, the name of the Code layout area the change touches")
     if message.endswith("."):
-        return commit_rule("the description ends with a period", "Remove the final period")
+        return rule("commits", "the description ends with a period", "Remove the final period")
     return None
 
 
@@ -69,11 +71,12 @@ def project_folders():
     """The folders whose CLAUDE.md may hold the Gemba section: the top of the working tree, and the folder of the
     repository's common git directory, for a hook git runs outside any working tree (`git push .` runs it from
     inside the git directory, and `--git-dir` from any folder)."""
-    folders = [git("rev-parse", "--show-toplevel")]
+    top = git("rev-parse", "--show-toplevel")
+    if top:
+        yield top
     common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
-    if common:
-        folders.append(os.path.dirname(common.rstrip("/")))
-    return [folder for folder in dict.fromkeys(folders) if folder]
+    if common and os.path.dirname(common.rstrip("/")) != top:
+        yield os.path.dirname(common.rstrip("/"))
 
 
 def gemba_section():
@@ -143,25 +146,23 @@ UNKNOWN_PROCESS = ("Gemba: this hook could not tell which process runs git, so i
                    "as if Claude Code ran it.")
 
 
-def new_commits(new):
-    """The commits of `new` that no branch, tag or remote branch has yet: the ones this update brings."""
-    out = git("rev-list", new, "--not", "--branches", "--tags", "--remotes")
-    return out.split() if out else []
+def new_messages(new):
+    """The messages of the commits of `new` that no branch, tag or remote branch has yet: the ones this update
+    brings."""
+    out = subprocess.run(["git", "log", "--format=%B%x00", new, "--not", "--branches", "--tags", "--remotes"],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return []
+    return [message.strip("\n") for message in out.stdout.split("\0")[:-1]]
 
 
-def message_of(commit):
-    return git("log", "-1", "--format=%B", commit) or ""
-
-
-def branch_rule(problem, fix):
-    return f"Gemba rule (branches): {problem}. {fix}."
-
-
+@functools.lru_cache(maxsize=None)
 def remote_tips(name):
     out = git("for-each-ref", "--format=%(objectname)", f"refs/remotes/*/{name}")
     return set(out.split()) if out else set()
 
 
+@functools.lru_cache(maxsize=None)
 def tip_of(name):
     return git("rev-parse", "-q", "--verify", f"refs/heads/{name}^{{commit}}")
 
@@ -173,62 +174,57 @@ def parents_of(commit):
 
 def protected_problem(old, new, name):
     """The reason an update of main or develop breaks the rules, or None. They move only by a merge onto their
-    previous tip, or to the tip of their remote branch; they are created only as setup creates them."""
-    if new in remote_tips(name):
-        return None
+    previous tip; they are created only as setup creates them."""
     if old == ZERO:
         others = git("for-each-ref", "--format=%(refname)", "refs/heads/")
         if name == "main" and not others:
             return None
         if name == "develop" and new == tip_of("main"):
             return None
-        return branch_rule(f"`{name}` is created only from `main`, as setup creates it",
+        return rule("branches", f"`{name}` is created only from `main`, as setup creates it",
                            "Let setup prepare the repository, or create it with `git branch develop main`")
     parents = parents_of(new)
     if len(parents) >= 2 and parents[0] == old:
         if name == "develop" or parents[1] in {tip_of("develop"), *remote_tips("develop")}:
             return None
-        return branch_rule("`main` takes only merges of develop",
+        return rule("branches", "`main` takes only merges of develop",
                            "Merge the work item into develop first, and merge develop into main when the version is released")
-    return branch_rule(f"`{name}` moves only by a `git merge --no-ff` onto its tip, and nothing is committed, reset, "
+    return rule("branches", f"`{name}` moves only by a `git merge --no-ff` onto its tip, and nothing is committed, reset, "
                        "fast-forwarded, squashed or cherry-picked onto main or develop",
                        "Create a branch for the work item (`story/`, `task/`, `bug/` or `spike/`, then its key and a short "
                        "name), commit there, and merge it with `git merge --no-ff`")
 
 
 def is_ancestor(commit, of):
-    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, of], capture_output=True).returncode == 0
+    """Whether `commit` is in the history of `of`; False too when either is not in the repository."""
+    return git("merge-base", "--is-ancestor", commit, of) is not None
 
 
 def deletion_problem(old, name):
     """The reason the deletion of a branch breaks the rules, or None: only a branch already in develop, or a
     Spike's, which is never merged, is deleted."""
     if name in PROTECTED:
-        return branch_rule(f"`{name}` is never deleted", "Leave main and develop in place")
+        return rule("branches", f"`{name}` is never deleted", "Leave main and develop in place")
     if name.startswith("spike/"):
         return None
     develop = tip_of("develop")
     if old == ZERO or (develop and is_ancestor(old, develop)):
         return None
-    return branch_rule(f"`{name}` has commits that are not in develop, and deleting it would lose them",
+    return rule("branches", f"`{name}` has commits that are not in develop, and deleting it would lose them",
                        "Merge it into develop first, through review and close, and then delete it with `git branch -d`")
 
 
 def creation_problem(new, name):
     """The reason a new work branch breaks the rules, or None: its name is `<type>/<KEY>-<slug>` and it starts at
-    the tip of develop, or at its own remote copy when it is taken back from the remote."""
+    the tip of develop."""
     if not NAME.fullmatch(name):
-        return branch_rule(f"`{name}` is not `<type>/<KEY>-<slug>`",
+        return rule("branches", f"`{name}` is not `<type>/<KEY>-<slug>`",
                            "Name it story/, task/, bug/ or spike/, then the Jira key and the Summary as a slug of "
                            "lowercase letters, digits and single hyphens, for example `story/ABC-12-export-invoices-as-csv`")
-    if new != tip_of("develop") and new not in remote_tips(name):
-        return branch_rule(f"`{name}` does not start at the tip of develop",
+    if new != tip_of("develop"):
+        return rule("branches", f"`{name}` does not start at the tip of develop",
                            f"Create it from develop: `git switch -c {name} develop`")
     return None
-
-
-def history_rule(problem, fix):
-    return f"Gemba rule (history): {problem}. {fix}."
 
 
 def count(*revisions):
@@ -241,11 +237,11 @@ def rewrite_problem(old, new, name):
     its base in develop, and it rewrites no commit that a remote branch already has."""
     develop = tip_of("develop")
     if develop and git("merge-base", old, develop) != git("merge-base", new, develop):
-        return history_rule(f"this moves `{name}` off its base in develop",
+        return rule("history", f"this moves `{name}` off its base in develop",
                             "Keep the base: `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, "
                             "and bring in new work from develop with `git merge develop`")
     if count(old, f"^{new}") != count(old, f"^{new}", "--not", "--remotes"):
-        return history_rule(f"this rewrites commits of `{name}` that were already pushed",
+        return rule("history", f"this rewrites commits of `{name}` that were already pushed",
                             "Leave them as they are and add a new commit with the correction")
     return None
 
@@ -256,20 +252,20 @@ def update_problem(old, new, ref, project):
         old = tip_of(name) or ZERO  # git leaves the old value out when it does not verify it, as `branch -D` does
     if new == ZERO:
         return deletion_problem(old, name)
-    if name in PROTECTED:
+    if new in remote_tips(name):
+        problem = None  # the branch takes its own remote copy: a pull, or a branch taken back from the remote
+    elif name in PROTECTED:
         problem = protected_problem(old, new, name)
-        if problem:
-            return problem
     elif old == ZERO:
         problem = creation_problem(new, name)
-        if problem:
-            return problem
     elif not is_ancestor(old, new):
         problem = rewrite_problem(old, new, name)
-        if problem:
-            return problem
-    for commit in new_commits(new):
-        problem = message_problem(message_of(commit), project)
+    else:
+        problem = None
+    if problem:
+        return problem
+    for message in new_messages(new):
+        problem = message_problem(message, project)
         if problem:
             return problem
     return None
@@ -289,29 +285,24 @@ def reference_transaction(phase, lines, project):
     return problems
 
 
-def has_commit(sha):
-    return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True).returncode == 0
-
-
 def push_problem(local_ref, local_sha, remote_ref, remote_sha):
     """The reason a pushed ref breaks the rules, or None: a push never rewrites a remote ref, never deletes main,
     develop or the tag of a version, and sends to the remote main or develop only the local branch of that name,
     which the reference-transaction hook keeps moving by merge."""
+    short = remote_ref.split("/", 2)[-1]
+    protected = remote_ref.startswith("refs/heads/") and short in PROTECTED
     if local_sha == ZERO:
-        short = remote_ref.split("/", 2)[-1]
-        if remote_ref in ("refs/heads/main", "refs/heads/develop") or (
-                remote_ref.startswith("refs/tags/") and VERSION_TAG.fullmatch(short)):
-            return history_rule(f"this push deletes `{short}` from the remote",
+        if protected or (remote_ref.startswith("refs/tags/") and VERSION_TAG.fullmatch(short)):
+            return rule("history", f"this push deletes `{short}` from the remote",
                                 "Leave it there: main, develop and the tags of the versions are never deleted")
         return None
-    if remote_ref in ("refs/heads/main", "refs/heads/develop") and local_ref != remote_ref:
-        short = remote_ref.split("/", 2)[-1]
-        return history_rule(f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
+    if protected and local_ref != remote_ref:
+        return rule("history", f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
                             f"Merge the work into the local `{short}` with `git merge --no-ff` and push `{short}`")
     if remote_sha == ZERO:
         return None
-    if not has_commit(remote_sha) or not is_ancestor(remote_sha, local_sha):
-        return history_rule(f"this push rewrites `{remote_ref.split('/', 2)[-1]}` on the remote",
+    if not is_ancestor(remote_sha, local_sha):
+        return rule("history", f"this push rewrites `{short}` on the remote",
                             "Push only commits added on top of what the remote has; never force a push")
     return None
 
@@ -329,7 +320,13 @@ def pre_push(lines):
 
 def main():
     name = os.path.basename(sys.argv[0])
+    phase = sys.argv[1] if len(sys.argv) > 1 else ""
     lines = sys.stdin.read().splitlines()
+    if name == "reference-transaction":
+        if phase != "prepared" or not any(" refs/heads/" in line for line in lines):
+            return 0
+    elif name != "pre-push" or not lines:
+        return 0
     section = gemba_section()
     if section is None:
         return 0
@@ -338,11 +335,9 @@ def main():
         return 0
     project = project_of(section)
     if name == "reference-transaction":
-        problems = reference_transaction(sys.argv[1] if len(sys.argv) > 1 else "", lines, project)
-    elif name == "pre-push":
-        problems = pre_push(lines)
+        problems = reference_transaction(phase, lines, project)
     else:
-        problems = []
+        problems = pre_push(lines)
     if agent is None:
         print(UNKNOWN_PROCESS, file=sys.stderr)
     for problem in dict.fromkeys(problems):
