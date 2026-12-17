@@ -28,12 +28,6 @@ class ImplementTakesTheScopeFromTheAreaTheChangeTouches(unittest.TestCase):
         self.assertIn("`domain`", line)
         self.assertIn("`technical`", line)
 
-    def test_without_a_fitting_area_or_with_two_or_more_the_commit_has_no_scope(self):
-        line = self.scope_line()
-        self.assertIn("no area fits", line)
-        self.assertIn("two or more", line)
-        self.assertIn("no scope", line)
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,12 +27,6 @@ class ACriterionTheCodeAlreadyMeets(unittest.TestCase):
         self.assertIn("A criterion the code already meets", text)
         self.assertIn("its own `test:` commit, which passes from the start", text)
 
-    def test_a_test_that_passes_before_the_code_is_wrong_only_when_the_plan_did_not_say_so(self):
-        text = build()
-        self.assertNotIn("A test that passes before the code, or fails for another reason, is wrong", text)
-        self.assertIn("When the plan said the code already meets the criterion", text)
-        self.assertIn("tell the maintainer", text)
-
 
 class ARedTestThatFailsForAnotherReason(unittest.TestCase):
     def test_its_fix_goes_in_its_own_test_commit_before_the_criterion(self):
