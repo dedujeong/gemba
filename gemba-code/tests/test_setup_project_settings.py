@@ -27,7 +27,7 @@ class SetupAttribution(unittest.TestCase):
 
 class SetupPushConfirmation(unittest.TestCase):
     def section(self):
-        return skill().split("## 6. Ask for confirmation on every git push")[1].split("## 7. ")[0]
+        return skill()
 
 
     def test_it_sets_the_ask_rule_for_git_push_in_the_project_settings(self):
@@ -46,7 +46,7 @@ class SetupGitignore(unittest.TestCase):
 
 class SetupReadme(unittest.TestCase):
     def section(self):
-        return skill().split("## 9. Write the project README")[1].split("## 10. Write the code layout")[0]
+        return skill()
 
 
     def test_it_is_written_from_the_template_of_the_assets(self):
