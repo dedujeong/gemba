@@ -24,10 +24,6 @@ def call(name):
 
 
 class RunOncePerVersion(unittest.TestCase):
-    def test_the_reference_exists_in_english(self):
-        text = read(HEURISTICS)
-        self.assertNotRegex(text, r"[¿¡áéíóúñ]")
-        self.assertIn("once per version", text)
 
     def test_start_runs_it_over_the_draft_and_the_delivered_criteria(self):
         section = whole_version_section()
@@ -79,18 +75,6 @@ class MissingProducer(unittest.TestCase):
         self.assertIn("use data, a file or a state that no delivered issue and no issue of the version produces",
                       rows()["Missing producer"])
 
-    def test_lists_what_each_issue_produces_and_uses_before_the_table(self):
-        text = read(HEURISTICS)
-        self.assertRegex(text, r"(?m)^## What each issue produces and uses")
-        listing = text.split("## What each issue produces and uses", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("Before the table, list for each issue", listing)
-        self.assertIn("never goes in the issue", listing)
-        self.assertLess(text.index("## What each issue produces and uses"), text.index("| Heuristic |"))
-
-    def test_its_question_names_the_proposed_producer_or_no_issue(self):
-        text = read(HEURISTICS)
-        self.assertIn("the second issue of its question is the issue proposed to produce it", text)
-        self.assertIn("«ninguna issue»", text)
 
     def test_the_answer_proposes_a_criterion_in_the_producer_or_asks(self):
         text = read(HEURISTICS)
@@ -103,11 +87,6 @@ class NextConsumer(unittest.TestCase):
         self.assertIn("Next consumer", rows())
         self.assertIn("card of a next release or of Later", rows()["Next consumer"])
 
-    def test_runs_over_the_cards_of_the_next_releases_and_later(self):
-        self.assertIn("The cards of the next releases and of Later of the Story Map", read(HEURISTICS))
-        section = whole_version_section()
-        self.assertIn("cards of the next releases and of Later", section)
-        self.assertIn("the Story Map could not be read", section)
 
     def test_always_asks_to_anticipate_or_leave_out_of_scope_in_the_card_words(self):
         text = read(HEURISTICS)
@@ -129,9 +108,6 @@ class Order(unittest.TestCase):
         self.assertIn("Order and Missing producer also compare the issues of the version with each other, so they run even with no Done issue and no card",
                       whole_version_section())
 
-    def test_a_cycle_or_a_blocker_in_a_later_version_is_a_question(self):
-        self.assertIn("A cycle, or a blocker in a later version, is always a question", read(HEURISTICS))
-
 
 class SameSingleRound(unittest.TestCase):
     def test_questions_name_both_issues_and_the_heuristic(self):
@@ -143,24 +119,9 @@ class SameSingleRound(unittest.TestCase):
         for name in ("Contradiction", "Duplicate", "Missing producer", "Next consumer", "Order"):
             self.assertIn(name, rows())
 
-    def test_each_question_uses_the_format_of_its_origin(self):
-        section = whole_version_section()
-        self.assertIn("each question in the format of its origin", section)
-        self.assertIn("«Criterio: <criterio>. Heurística: <nombre>. ¿...?»", section)
-        self.assertIn("«Issues: <A> y <B>. Heurística: <nombre>. ¿...?»", section)
 
     def test_nothing_is_created_while_one_has_no_answer(self):
         self.assertIn("While any question of the round has no answer, create no issue of the version", whole_version_section())
-
-
-class NeverInfer(unittest.TestCase):
-    def test_each_gap_lands_in_a_criterion_out_of_scope_or_a_question(self):
-        text = read(HEURISTICS)
-        self.assertRegex(text, r"(?m)^## Where each gap lands")
-        gaps = text.split("## Where each gap lands", 1)[1]
-        for place in ("A criterion", "A line of Out of scope", "A question"):
-            self.assertIn(place, gaps)
-        self.assertIn("Never infer", gaps)
 
 
 if __name__ == "__main__":

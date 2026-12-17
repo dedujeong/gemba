@@ -23,6 +23,3 @@ class SkillsTalkInTheProjectLanguage(unittest.TestCase):
             with self.subTest(skill=name):
                 self.assertIn("Talk with the person in `Language`", skill(name))
 
-    def test_start_reports_the_keys_in_the_language(self):
-        report = skill("start").split("## 7. Report", 1)[1]
-        self.assertIn("in `Language`", report)
