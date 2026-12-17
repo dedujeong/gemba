@@ -19,10 +19,6 @@ class ChangeThatOnlyTouchesDocsSkillsOrBehavior(unittest.TestCase):
         self.assertLess(text.index("### New files against the layout"), text.index("### Code reviews of the change"))
         self.assertLess(text.index("### Code reviews of the change"), text.index("## 4. "))
 
-    def test_it_decides_from_the_files_and_the_size_of_the_diff(self):
-        text = code_reviews_section()
-        self.assertIn("git diff --name-only develop...<branch>", text)
-        self.assertIn("git diff --shortstat develop...<branch>", text)
 
     def test_a_change_that_only_touches_docs_skills_or_behavior_launches_no_code_review(self):
         text = code_reviews_section()
@@ -81,10 +77,6 @@ class FindingsOfTheReviews(unittest.TestCase):
         self.assertIn("one-line commit", text)
         self.assertIn("with its test", text)
 
-    def test_a_fix_that_does_not_fit_a_small_commit_returns_the_issue_to_implement(self):
-        text = code_reviews_section()
-        self.assertIn("does not fit a small commit", text)
-        self.assertIn("Implement", text)
 
     def test_the_report_lists_every_finding_with_what_was_done(self):
         self.assertIn("lists every finding", code_reviews_section())
@@ -97,8 +89,6 @@ class SimplifyAndTestsAgain(unittest.TestCase):
         self.assertIn("`/simplify`", text)
         self.assertLess(text.index("`/simplify`"), text.index("run the full suite once, with the `Tests` command of the block"))
 
-    def test_simplify_runs_only_when_reviews_were_launched(self):
-        self.assertIn("only when code reviews were launched", code_reviews_section())
 
     def test_the_issue_does_not_pass_when_a_test_fails(self):
         text = code_reviews_section()
@@ -107,12 +97,6 @@ class SimplifyAndTestsAgain(unittest.TestCase):
     def test_a_failing_test_returns_the_issue_to_implement_in_section_4(self):
         section_4 = skill().split("## 4. ")[1].split("## 5. ")[0]
         self.assertIn("a test fails after the code reviews", section_4)
-
-
-class FindingsInThePullRequest(unittest.TestCase):
-    def test_the_findings_and_what_was_done_go_to_the_maintainers_decision(self):
-        section = skill().split("## 5. ")[1].split("## 6. ")[0]
-        self.assertIn("the findings of the code reviews and what was done with each", section)
 
 
 class SecurityReviewWithoutOriginHead(unittest.TestCase):

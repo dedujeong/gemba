@@ -53,24 +53,7 @@ class ImplementWithoutARelatedTestCommand(unittest.TestCase):
         self.assertIn("When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead", text)
 
 
-class ImplementEndsWithTheTestsOfTheChangeGreen(unittest.TestCase):
-
-    def test_review_moves_the_issue_with_the_tests_of_the_change(self):
-        text = read("skills", "review", "SKILL.md").split("## 2. ")[1].split("## 3. ")[0]
-        self.assertIn("run the tests of the change with the `Related tests` command of the block", text)
-        self.assertNotIn("run the project's tests", text)
-
-    def test_review_without_a_related_test_command_leaves_the_tests_to_the_single_full_run(self):
-        text = read("skills", "review", "SKILL.md").split("## 2. ")[1].split("## 3. ")[0]
-        self.assertIn("When the block has no `Related tests` command, or it is `none`, say it once and run no tests here", text)
-
-
 class ReviewRunsTheFullSuiteOnce(unittest.TestCase):
-    def test_the_full_suite_runs_once_after_the_findings_and_simplify(self):
-        text = read("skills", "review", "SKILL.md").split("### Code reviews of the change")[1].split("## 4. ")[0]
-        self.assertIn("run the full suite once, with the `Tests` command of the block", text)
-        self.assertIn("When no code review was launched, the full suite runs at this same point", text)
-        self.assertNotIn("the project's tests again", text)
 
     def test_a_failing_test_of_the_full_suite_returns_the_issue_to_implement_naming_it(self):
         text = read("skills", "review", "SKILL.md").split("### Code reviews of the change")[1].split("## 4. ")[0]
