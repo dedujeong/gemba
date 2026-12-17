@@ -22,6 +22,7 @@ FORMAT = "`<type>(<scope>): <description>`"
 EXAMPLE = "for example `feat(hooks): block commit messages that break the commit format`"
 ZERO = "0" * 40
 PROTECTED = ("main", "develop")
+VERSION_TAG = re.compile(r"v\d+\.\d+\.\d+|[a-z0-9][a-z0-9-]*--v\d+\.\d+\.\d+")
 NAME = re.compile(r"(story|task|bug|spike)/[A-Z][A-Z0-9]*-\d+-[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -288,6 +289,44 @@ def reference_transaction(phase, lines, project):
     return problems
 
 
+def has_commit(sha):
+    return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True).returncode == 0
+
+
+def push_problem(local_ref, local_sha, remote_ref, remote_sha):
+    """The reason a pushed ref breaks the rules, or None: a push never rewrites a remote ref, never deletes main,
+    develop or the tag of a version, and sends to the remote main or develop only the local branch of that name,
+    which the reference-transaction hook keeps moving by merge."""
+    if local_sha == ZERO:
+        short = remote_ref.split("/", 2)[-1]
+        if remote_ref in ("refs/heads/main", "refs/heads/develop") or (
+                remote_ref.startswith("refs/tags/") and VERSION_TAG.fullmatch(short)):
+            return history_rule(f"this push deletes `{short}` from the remote",
+                                "Leave it there: main, develop and the tags of the versions are never deleted")
+        return None
+    if remote_ref in ("refs/heads/main", "refs/heads/develop") and local_ref != remote_ref:
+        short = remote_ref.split("/", 2)[-1]
+        return history_rule(f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
+                            f"Merge the work into the local `{short}` with `git merge --no-ff` and push `{short}`")
+    if remote_sha == ZERO:
+        return None
+    if not has_commit(remote_sha) or not is_ancestor(remote_sha, local_sha):
+        return history_rule(f"this push rewrites `{remote_ref.split('/', 2)[-1]}` on the remote",
+                            "Push only commits added on top of what the remote has; never force a push")
+    return None
+
+
+def pre_push(lines):
+    problems = []
+    for line in lines:
+        parts = line.split()
+        if len(parts) == 4:
+            problem = push_problem(*parts)
+            if problem:
+                problems.append(problem)
+    return problems
+
+
 def main():
     name = os.path.basename(sys.argv[0])
     lines = sys.stdin.read().splitlines()
@@ -300,6 +339,8 @@ def main():
     project = project_of(section)
     if name == "reference-transaction":
         problems = reference_transaction(sys.argv[1] if len(sys.argv) > 1 else "", lines, project)
+    elif name == "pre-push":
+        problems = pre_push(lines)
     else:
         problems = []
     if agent is None:

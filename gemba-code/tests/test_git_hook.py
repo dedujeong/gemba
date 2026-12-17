@@ -305,6 +305,67 @@ class RewritesOfAWorkBranch(Repository):
         self.assertEqual(self.tip(), "feat: add it again")
 
 
+class AgentPushes(Repository):
+    def setUp(self):
+        super().setUp()
+        self.remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", self.remote)
+        plain(self.repo, "remote", "add", "origin", self.remote)
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "tag", "v1.2.3", "main")
+        plain(self.repo, "tag", "gemba-code--v1.2.3", "main")
+        plain(self.repo, "push", "-q", "origin", "main", "develop", "story/ABC-1-a-story", "v1.2.3", "gemba-code--v1.2.3")
+
+    def remote_tip(self, ref):
+        return git(self.remote, "rev-parse", "-q", "--verify", ref)
+
+    def assert_denied(self, command, ref):
+        before = self.remote_tip(ref)
+        result = self.agent(command)
+        self.assertIn("Gemba rule (history)", result.stderr, command)
+        self.assertEqual(self.remote_tip(ref), before, command)
+
+    def test_a_force_push_that_rewrites_a_remote_branch_is_denied(self):
+        plain(self.repo, "commit", "-q", "--allow-empty", "--amend", "-m", "feat: add it again")
+        for command in ("git push -q --force origin story/ABC-1-a-story",
+                        "git push -q --force-with-lease origin story/ABC-1-a-story"):
+            self.assert_denied(command, "refs/heads/story/ABC-1-a-story")
+
+    def test_a_plus_refspec_that_rewrites_develop_is_denied(self):
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing on develop")
+        plain(self.repo, "push", "-q", "origin", "develop")
+        plain(self.repo, "reset", "-q", "--hard", "main")
+        self.assert_denied("git push -q origin +develop", "refs/heads/develop")
+
+    def test_a_work_branch_pushed_onto_the_remote_develop_is_denied(self):
+        self.assert_denied("git push -q origin story/ABC-1-a-story:develop", "refs/heads/develop")
+
+    def test_the_remote_deletion_of_a_version_tag_is_denied(self):
+        self.assert_denied("git push -q origin :refs/tags/v1.2.3", "refs/tags/v1.2.3")
+        self.assert_denied("git push -q origin --delete gemba-code--v1.2.3", "refs/tags/gemba-code--v1.2.3")
+
+    def test_the_remote_deletion_of_develop_is_denied(self):
+        self.assert_denied("git push -q origin --delete develop", "refs/heads/develop")
+
+    def test_a_push_that_adds_commits_passes(self):
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add one more thing")
+        result = self.agent("git push -q origin story/ABC-1-a-story")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.remote_tip("refs/heads/story/ABC-1-a-story"), git(self.repo, "rev-parse", "HEAD"))
+
+    def test_the_remote_deletion_of_a_work_branch_passes(self):
+        result = self.agent("git push -q origin --delete story/ABC-1-a-story")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(self.remote_tip("refs/heads/story/ABC-1-a-story") or None)
+
+    def test_the_persons_force_push_is_not_checked(self):
+        plain(self.repo, "commit", "-q", "--allow-empty", "--amend", "-m", "feat: add it again")
+        code, output = self.person("git push -q --force origin story/ABC-1-a-story")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(self.remote_tip("refs/heads/story/ABC-1-a-story"), git(self.repo, "rev-parse", "HEAD"))
+
+
 class ANewRepository(unittest.TestCase):
     def test_main_and_develop_are_created_as_setup_creates_them(self):
         folder = tempfile.mkdtemp()
