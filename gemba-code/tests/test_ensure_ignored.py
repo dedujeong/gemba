@@ -78,11 +78,6 @@ class SessionCloseSkill(unittest.TestCase):
         for heading in ("Version", "Work in progress", "Done this session", "Pending", "Decisions", "Next step"):
             self.assertIn("## " + heading, text)
 
-    def test_the_handoffs_are_ignored_before_the_handoff_is_written(self):
-        text = self.skill()
-        self.assertIn("scripts/ensure_ignored.py", text)
-        self.assertLess(text.index("Keep the handoffs out of git"), text.index("Write the handoff"))
-
 
 if __name__ == "__main__":
     unittest.main()

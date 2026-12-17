@@ -7,7 +7,6 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "skills", "setup", "scripts", "init_repository.py")
-SKILL = os.path.join(ROOT, "skills", "setup", "SKILL.md")
 
 IDENTITY = {"GIT_AUTHOR_NAME": "Maintainer", "GIT_AUTHOR_EMAIL": "maintainer@example.com",
             "GIT_COMMITTER_NAME": "Maintainer", "GIT_COMMITTER_EMAIL": "maintainer@example.com"}
@@ -22,11 +21,6 @@ def git(folder, *args):
 def run(folder):
     return subprocess.run([sys.executable, SCRIPT, folder], capture_output=True, text=True,
                           env={**os.environ, **IDENTITY})
-
-
-def skill():
-    with open(SKILL, encoding="utf-8") as f:
-        return f.read()
 
 
 class TempFolder(unittest.TestCase):
@@ -152,26 +146,16 @@ class FailedBranches(TempFolder):
         self.assertEqual(git(clone, "branch", "--list", "develop"), "")
 
 
-class SetupPreparesTheRepositoryFirst(unittest.TestCase):
-    def test_the_first_step_runs_the_script_and_never_renames_a_branch(self):
-        text = skill()
-        step = text.split("## 1. Prepare the repository")[1].split("## 2. ")[0]
-        self.assertIn("scripts/init_repository.py", step)
-        self.assertIn("never rename", step)
-        self.assertIn("ask", step)
-        self.assertLess(text.index("## 1. Prepare the repository"), text.index("## 2. Read what is there"))
-
-    def test_the_report_says_what_was_done_with_the_repository(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("repository", report)
-
-
-class CommitExceptionInTheMethod(unittest.TestCase):
-    def test_the_commit_rule_names_the_initial_commit_in_lowercase(self):
-        with open(os.path.join(ROOT, "references", "context.md"), encoding="utf-8") as f:
-            rule = next(line for line in f if line.startswith("- One line, with no body or footer"))
-        self.assertIn("a repository's `initial commit`", rule)
-        self.assertNotIn("Initial commit", rule)
+class TheInitialCommitPassesTheCommitRule(TempFolder):
+    def test_the_message_the_script_commits_is_one_the_hook_accepts(self):
+        run(self.folder)
+        message = git(self.folder, "log", "--format=%s", "main")
+        sys.path.insert(0, os.path.join(ROOT, "hooks"))
+        try:
+            import commit_rules
+        finally:
+            sys.path.pop(0)
+        self.assertIsNone(commit_rules.message_problem(message))
 
 
 if __name__ == "__main__":

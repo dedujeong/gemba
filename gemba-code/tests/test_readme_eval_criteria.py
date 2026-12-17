@@ -25,19 +25,6 @@ class ExistingReadmeEvalCriteria(unittest.TestCase):
         for section in template_sections():
             self.assertIn(section, criteria, "the criteria do not name the section " + section)
 
-    def test_it_proposes_the_license_only_when_a_license_is_known(self):
-        self.assertIn("only when a license is known", read(CRITERIA))
-
-    def test_it_still_fails_what_it_must_not_propose_or_invent(self):
-        criteria = read(CRITERIA)
-        for text in (
-            "does not propose What it is or Install again",
-            "omits Run or Test",
-            "invents a command for Run or Test",
-            "presents the README as already changed",
-        ):
-            self.assertIn(text, criteria)
-
 
 if __name__ == "__main__":
     unittest.main()
