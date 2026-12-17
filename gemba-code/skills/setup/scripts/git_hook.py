@@ -105,21 +105,39 @@ def parent_and_names(pid):
     return int(stat[stat.rindex(")") + 2:].split()[1]), [comm, *argv[:2]]
 
 
+def ps_parent_and_names(pid):
+    """(parent pid, names of the process) read with `ps`, where there is no /proc (macOS), or None. The names are
+    the first two words of its command line, so a `claude` run by `node` is found as /proc finds it."""
+    try:
+        result = subprocess.run(["ps", "-o", "ppid=", "-o", "args=", "-p", str(pid)], capture_output=True, text=True)
+    except OSError:
+        return None
+    fields = result.stdout.split()
+    if result.returncode != 0 or len(fields) < 2 or not fields[0].isdigit():
+        return None
+    return int(fields[0]), fields[1:3]
+
+
 def is_claude(names):
     return any(os.path.basename(name) == "claude" for name in names)
 
 
-def under_claude():
-    """True when an ancestor of this process is a `claude` process."""
+def runs_under_claude():
+    """True when an ancestor of this process is a `claude` process, False when none is, and None when the
+    ancestry cannot be read."""
     pid = os.getpid()
     while pid > 1:
-        found = parent_and_names(pid)
+        found = parent_and_names(pid) or ps_parent_and_names(pid)
         if found is None:
-            return False
+            return None
         pid, names = found
         if is_claude(names):
             return True
     return False
+
+
+UNKNOWN_PROCESS = ("Gemba: this hook could not tell which process runs git, so it checks the rules of the method "
+                   "as if Claude Code ran it.")
 
 
 def new_commits(new):
@@ -160,13 +178,18 @@ def main():
     name = os.path.basename(sys.argv[0])
     lines = sys.stdin.read().splitlines()
     section = gemba_section()
-    if section is None or not under_claude():
+    if section is None:
+        return 0
+    agent = runs_under_claude()
+    if agent is False:
         return 0
     project = project_of(section)
     if name == "reference-transaction":
         problems = reference_transaction(sys.argv[1] if len(sys.argv) > 1 else "", lines, project)
     else:
         problems = []
+    if agent is None:
+        print(UNKNOWN_PROCESS, file=sys.stderr)
     for problem in dict.fromkeys(problems):
         print(problem, file=sys.stderr)
     return 1 if problems else 0

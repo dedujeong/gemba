@@ -1,4 +1,7 @@
 """The git hook that setup installs: it checks the rules of the method only when git runs under a `claude` process."""
+import contextlib
+import importlib.util
+import io
 import os
 import shutil
 import subprocess
@@ -130,6 +133,48 @@ class AProjectWithoutTheGembaBlock(Repository):
         os.remove(os.path.join(self.repo, "CLAUDE.md"))
         result = self.agent('git commit -q --allow-empty -m "bad message"')
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+def load_hook():
+    spec = importlib.util.spec_from_file_location("git_hook", HOOK)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ASystemWithoutProc(unittest.TestCase):
+    def test_claude_run_by_node_is_found_from_the_arguments_ps_gives(self):
+        hook = load_hook()
+        seen = []
+
+        def run(args, **kwargs):
+            seen.append(args)
+            return subprocess.CompletedProcess(args, 0, stdout="  41 /usr/local/bin/node /usr/local/bin/claude --resume\n")
+
+        hook.subprocess = type("FakeSubprocess", (), {"run": staticmethod(run)})
+        parent, names = hook.ps_parent_and_names(77)
+        self.assertEqual(parent, 41)
+        self.assertTrue(hook.is_claude(names))
+
+
+class ASystemWhereTheProcessCannotBeRead(Repository):
+    def test_the_rules_are_checked_and_it_says_so(self):
+        tree = git(self.repo, "rev-parse", "HEAD^{tree}")
+        bad = git(self.repo, "commit-tree", tree, "-p", "HEAD", "-m", "bad message")
+        hook = load_hook()
+        hook.parent_and_names = lambda pid: None
+        hook.ps_parent_and_names = lambda pid: None
+        stderr = io.StringIO()
+        old_cwd = os.getcwd()
+        os.chdir(self.repo)
+        self.addCleanup(os.chdir, old_cwd)
+        hook.sys.argv = ["reference-transaction", "prepared"]
+        hook.sys.stdin = io.StringIO(f"{git(self.repo, 'rev-parse', 'HEAD')} {bad} refs/heads/story/ABC-1-a-story\n")
+        with contextlib.redirect_stderr(stderr):
+            code = hook.main()
+        self.assertEqual(code, 1)
+        self.assertIn("could not tell which process runs git", stderr.getvalue())
+        self.assertIn("Gemba rule (commits)", stderr.getvalue())
 
 
 if __name__ == "__main__":
