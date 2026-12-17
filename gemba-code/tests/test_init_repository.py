@@ -146,12 +146,16 @@ class FailedBranches(TempFolder):
         self.assertEqual(git(clone, "branch", "--list", "develop"), "")
 
 
-class CommitExceptionInTheMethod(unittest.TestCase):
-    def test_the_commit_rule_names_the_initial_commit_in_lowercase(self):
-        with open(os.path.join(ROOT, "references", "context.md"), encoding="utf-8") as f:
-            rule = next(line for line in f if line.startswith("- One line, with no body or footer"))
-        self.assertIn("a repository's `initial commit`", rule)
-        self.assertNotIn("Initial commit", rule)
+class TheInitialCommitPassesTheCommitRule(TempFolder):
+    def test_the_message_the_script_commits_is_one_the_hook_accepts(self):
+        run(self.folder)
+        message = git(self.folder, "log", "--format=%s", "main")
+        sys.path.insert(0, os.path.join(ROOT, "hooks"))
+        try:
+            import commit_rules
+        finally:
+            sys.path.pop(0)
+        self.assertIsNone(commit_rules.message_problem(message))
 
 
 if __name__ == "__main__":
