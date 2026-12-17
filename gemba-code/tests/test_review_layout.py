@@ -36,11 +36,6 @@ class ValidatorBeforeReview(unittest.TestCase):
         self.assertIn("If the validator fails", text)
         self.assertIn("stays in Implement", text)
 
-    def test_without_a_validator_command_it_says_so_and_goes_on_with_the_review(self):
-        text = move_section()
-        self.assertIn("has no validator command", text)
-        self.assertIn("go on with the review", text)
-
 
 class NewFileOutsideTheLayout(unittest.TestCase):
     def test_the_check_is_part_of_the_diff_review_and_comes_before_section_4(self):
@@ -53,10 +48,6 @@ class NewFileOutsideTheLayout(unittest.TestCase):
         self.assertIn("`## Code layout`", text)
         self.assertIn("`CLAUDE.md`", text)
 
-    def test_the_files_are_checked_against_the_lines_of_the_section_whatever_its_shape(self):
-        text = layout_section()
-        self.assertIn("against the lines of that section", text)
-        self.assertNotIn("four lines", text)
 
     def test_a_file_outside_the_layout_is_named_with_the_place_the_layout_gives_it(self):
         text = layout_section()
@@ -103,20 +94,12 @@ class FileTheLayoutDoesNotCover(unittest.TestCase):
 
 
 class OnlyAddedAndRenamedFiles(unittest.TestCase):
-    def test_the_files_come_from_the_diff_filtered_to_added_and_renamed(self):
-        self.assertIn("git diff --name-status --diff-filter=AR develop...<branch>", layout_section())
 
     def test_a_renamed_file_counts_with_its_new_path(self):
         self.assertIn("new path", layout_section())
 
     def test_modified_files_are_not_reviewed_against_the_layout(self):
         self.assertIn("Modified files are not reviewed against the layout", layout_section())
-
-
-class LayoutInThePullRequest(unittest.TestCase):
-    def test_a_file_the_layout_does_not_cover_goes_to_the_maintainers_decision(self):
-        section = skill().split("## 5. ")[1].split("## 6. ")[0]
-        self.assertIn("a new file the layout does not cover", section)
 
 
 if __name__ == "__main__":

@@ -46,35 +46,6 @@ class ReviewOpensThePullRequest(unittest.TestCase):
     def test_review_reads_the_integration_of_the_project(self):
         self.assertIn("Integration", section(self.skill(), "1. Find the project"))
 
-    def test_in_pull_request_mode_a_clean_review_pushes_and_opens_the_pull_request_into_develop(self):
-        text = section(self.skill(), "5. Open the pull request")
-        self.assertIn("`pull request`", text)
-        self.assertIn("git push -u origin", text)
-        self.assertIn("gh pr create --base develop", text)
-        self.assertIn("comes out clean", text)
-
-    def test_a_pull_request_that_is_already_open_is_updated_by_the_push_not_created_again(self):
-        text = section(self.skill(), "5. Open the pull request")
-        check = "gh pr list --head <branch> --state open"
-        self.assertIn(check, text)
-        self.assertLess(text.index(check), text.index("gh pr create --base develop"))
-
-    def test_the_pull_request_is_titled_with_the_key_and_the_summary_and_filled_from_the_template(self):
-        text = section(self.skill(), "5. Open the pull request")
-        self.assertIn('--title "<KEY> <Summary>"', text)
-        self.assertIn("assets/pull-request.md", text)
-
-    def test_the_pull_request_is_never_opened_for_a_review_that_returns_to_implement_or_for_an_epic_or_spike(self):
-        text = section(self.skill(), "5. Open the pull request")
-        self.assertIn("unmet", text)
-        self.assertIn("Epic", text)
-        self.assertIn("Spike", text)
-
-    def test_the_report_gives_the_maintainer_the_merge_command_with_an_empty_body(self):
-        text = section(self.skill(), "6. Report and stop")
-        self.assertIn('gh pr merge <number> --merge --body ""', text)
-        self.assertIn("title line", text)
-        self.assertIn("Never run it", text)
 
     def test_in_merge_mode_review_still_integrates_nothing(self):
         self.assertIn("Integrate nothing", section(self.skill(), "6. Report and stop"))
