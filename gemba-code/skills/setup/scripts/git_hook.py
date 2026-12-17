@@ -22,6 +22,7 @@ FORMAT = "`<type>(<scope>): <description>`"
 EXAMPLE = "for example `feat(hooks): block commit messages that break the commit format`"
 ZERO = "0" * 40
 PROTECTED = ("main", "develop")
+NAME = re.compile(r"(story|task|bug|spike)/[A-Z][A-Z0-9]*-\d+-[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def git(*args):
@@ -194,12 +195,49 @@ def protected_problem(old, new, name):
                        "name), commit there, and merge it with `git merge --no-ff`")
 
 
-def update_problem(old, new, ref, project):
-    if new == ZERO:
+def is_ancestor(commit, of):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, of], capture_output=True).returncode == 0
+
+
+def deletion_problem(old, name):
+    """The reason the deletion of a branch breaks the rules, or None: only a branch already in develop, or a
+    Spike's, which is never merged, is deleted."""
+    if name in PROTECTED:
+        return branch_rule(f"`{name}` is never deleted", "Leave main and develop in place")
+    if name.startswith("spike/"):
         return None
+    develop = tip_of("develop")
+    if old == ZERO or (develop and is_ancestor(old, develop)):
+        return None
+    return branch_rule(f"`{name}` has commits that are not in develop, and deleting it would lose them",
+                       "Merge it into develop first, through review and close, and then delete it with `git branch -d`")
+
+
+def creation_problem(new, name):
+    """The reason a new work branch breaks the rules, or None: its name is `<type>/<KEY>-<slug>` and it starts at
+    the tip of develop, or at its own remote copy when it is taken back from the remote."""
+    if not NAME.fullmatch(name):
+        return branch_rule(f"`{name}` is not `<type>/<KEY>-<slug>`",
+                           "Name it story/, task/, bug/ or spike/, then the Jira key and the Summary as a slug of "
+                           "lowercase letters, digits and single hyphens, for example `story/ABC-12-export-invoices-as-csv`")
+    if new != tip_of("develop") and new not in remote_tips(name):
+        return branch_rule(f"`{name}` does not start at the tip of develop",
+                           f"Create it from develop: `git switch -c {name} develop`")
+    return None
+
+
+def update_problem(old, new, ref, project):
     name = ref[len("refs/heads/"):]
+    if old == ZERO:
+        old = tip_of(name) or ZERO  # git leaves the old value out when it does not verify it, as `branch -D` does
+    if new == ZERO:
+        return deletion_problem(old, name)
     if name in PROTECTED:
         problem = protected_problem(old, new, name)
+        if problem:
+            return problem
+    elif old == ZERO:
+        problem = creation_problem(new, name)
         if problem:
             return problem
     for commit in new_commits(new):
