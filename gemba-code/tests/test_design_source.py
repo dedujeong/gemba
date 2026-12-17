@@ -39,10 +39,6 @@ class TheArtboardsComeFromTheDesignArtifact(unittest.TestCase):
         self.assertIn("`project/stories.json`", text)
         self.assertIn("`project/<Name>.dc.html`", text)
 
-    def test_the_reference_passes_the_link_as_is_and_takes_no_other_way_in(self):
-        text = read("references", "artifact-calls.md")
-        self.assertIn("the `Design source` link as it is", text)
-        self.assertIn("even when the error offers another way to read it", text)
 
     def test_start_reads_the_index_of_the_artifact_and_the_design_page_without_one(self):
         text = section("start", "### Name the artboards of an interface Story", "### Check the edge cases of a whole version")

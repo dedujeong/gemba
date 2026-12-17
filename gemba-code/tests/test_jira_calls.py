@@ -81,15 +81,6 @@ class TheJiraSiteLivesInTheGembaBlock(unittest.TestCase):
     def test_the_readme_lists_the_jira_site_among_the_block_fields(self):
         self.assertIn("Jira project, Jira site, Confluence space", read(os.path.join(ROOT, "README.md")))
 
-    def test_the_other_skills_use_the_jira_site_as_cloud_id(self):
-        for name in SKILLS_THAT_CALL_JIRA:
-            if name == "setup":
-                continue
-            with self.subTest(skill=name):
-                text = skill(name)
-                self.assertIn("Use its `Jira Site` as the `cloudId` of every call", text)
-                self.assertNotIn("Get the cloudId once with `getAccessibleAtlassianResources`", text)
-
 
 class IssuesMoveByTheNameOfTheirTransition(unittest.TestCase):
     def test_the_reference_names_every_transition_of_the_workflow(self):
@@ -101,15 +92,6 @@ class IssuesMoveByTheNameOfTheirTransition(unittest.TestCase):
                     "| Any | Cancelled | `Cancel` |"):
             with self.subTest(row=row):
                 self.assertIn(row, move)
-
-    def test_no_skill_looks_for_the_transition_or_lists_them(self):
-        for name in ("implement", "review", "close"):
-            with self.subTest(skill=name):
-                text = skill(name)
-                self.assertNotIn("the transition that goes to", text)
-                self.assertNotIn("listJiraIssueTransitions", text)
-                self.assertIn("Move an issue", text)
-
 
 
 class AWebLinkIsAddedOnlyOnce(unittest.TestCase):

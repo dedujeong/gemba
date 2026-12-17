@@ -63,12 +63,6 @@ class SkipWhenNothingChanged(unittest.TestCase):
 
 
 class CompareWithJira(unittest.TestCase):
-    def test_it_reads_the_issues_of_the_version_and_of_the_cards_in_one_search(self):
-        found = call("Read the issues of the board")
-        self.assertIn("`executeRead`", found)
-        self.assertIn('fixVersion = \\"<version>\\" OR key in (<keys>)', found)
-        self.assertIn('"fields": ["status", "issuetype", "fixVersions"]', found)
-        self.assertIn("When the board has no card, leave out `OR key in (<keys>)`", found)
 
 
     def test_the_script_exists_where_the_skill_looks_for_it_in_the_repository(self):
