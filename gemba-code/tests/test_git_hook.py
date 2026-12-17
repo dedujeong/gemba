@@ -11,6 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOOK = os.path.join(ROOT, "skills", "setup", "scripts", "git_hook.py")
+INSTALLER = os.path.join(ROOT, "skills", "setup", "scripts", "install_git_hooks.py")
 
 IDENTITY = {"GIT_AUTHOR_NAME": "Maintainer", "GIT_AUTHOR_EMAIL": "maintainer@example.com",
             "GIT_COMMITTER_NAME": "Maintainer", "GIT_COMMITTER_EMAIL": "maintainer@example.com"}
@@ -26,6 +27,13 @@ def git(folder, *args):
 def plain(folder, *args):
     """git with the hooks turned off, for what a test prepares rather than checks."""
     return git(folder, "-c", "core.hooksPath=/dev/null", *args)
+
+
+def load(path):
+    spec = importlib.util.spec_from_file_location(os.path.basename(path)[:-3], path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class Repository(unittest.TestCase):
@@ -50,10 +58,7 @@ class Repository(unittest.TestCase):
         self.install()
 
     def install(self):
-        hooks = os.path.join(self.repo, ".git", "hooks")
-        for name in ("reference-transaction", "pre-push"):
-            shutil.copy(HOOK, os.path.join(hooks, name))
-            os.chmod(os.path.join(hooks, name), 0o755)
+        load(INSTALLER).install(self.repo)
 
     def agent(self, command):
         """Run a shell command under the fake `claude` process, as the agent would."""
@@ -377,24 +382,18 @@ class ANewRepository(unittest.TestCase):
         git(repo, "init", "-q", "-b", "main")
         with open(os.path.join(repo, "CLAUDE.md"), "w", encoding="utf-8") as f:
             f.write(GEMBA)
-        for name in ("reference-transaction", "pre-push"):
-            shutil.copy(HOOK, os.path.join(repo, ".git", "hooks", name))
+        load(INSTALLER).install(repo)
         result = subprocess.run([claude, "-c", 'git commit -q --allow-empty -m "initial commit" && git branch develop'],
                                 cwd=repo, capture_output=True, text=True, env={**os.environ, **IDENTITY})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(git(repo, "rev-parse", "develop"), git(repo, "rev-parse", "main"))
 
 
-def load_hook():
-    spec = importlib.util.spec_from_file_location("git_hook", HOOK)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 class ASystemWithoutProc(unittest.TestCase):
     def test_claude_run_by_node_is_found_from_the_arguments_ps_gives(self):
-        hook = load_hook()
+        hook = load(HOOK)
         seen = []
 
         def run(args, **kwargs):
@@ -411,7 +410,7 @@ class ASystemWhereTheProcessCannotBeRead(Repository):
     def test_the_rules_are_checked_and_it_says_so(self):
         tree = git(self.repo, "rev-parse", "HEAD^{tree}")
         bad = git(self.repo, "commit-tree", tree, "-p", "HEAD", "-m", "bad message")
-        hook = load_hook()
+        hook = load(HOOK)
         hook.parent_and_names = lambda pid: None
         hook.ps_parent_and_names = lambda pid: None
         stderr = io.StringIO()
