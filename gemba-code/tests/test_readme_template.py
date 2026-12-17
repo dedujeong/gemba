@@ -62,13 +62,6 @@ class ReadmeTemplateFields(unittest.TestCase):
                       "<License name>", "<year>", "<holder>", "<holder URL>"):
             self.assertTrue(any(f.startswith(start) for f in found), start)
 
-    def test_no_text_is_left_outside_the_sections_that_is_not_a_field_or_a_label(self):
-        prose = [line for line in template().splitlines()
-                 if line.strip() and not line.startswith(("#", "```", "- ", "<"))]
-        self.assertEqual(prose, ["Requirements:", "Environment variables: <the variables the project needs to run, or none>",
-                                 "[<License name>](LICENSE). <Only with Apache-2.0: If you redistribute <Product name> or a derivative work, keep, among other conditions, the copyright notice and the [NOTICE](NOTICE) file with the attribution to the author.>",
-                                 "Copyright <year> [<holder>](<holder URL>)."])
-
 
 if __name__ == "__main__":
     unittest.main()

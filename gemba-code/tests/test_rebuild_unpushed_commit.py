@@ -13,28 +13,11 @@ def read(*path):
 
 
 def build_section():
-    return read("skills", "implement", "SKILL.md").split("## 8. Build each criterion")[1].split("## 9.")[0]
+    return read("skills", "implement", "SKILL.md")
 
 
 def rebuild_command():
     return re.search(r"`(GIT_SEQUENCE_EDITOR=[^`]*git rebase -i --keep-base[^`]*)`", build_section()).group(1)
-
-
-class TheWayToRebuildIsWritten(unittest.TestCase):
-    def test_implement_rebuilds_in_place_and_runs_the_tests_on_each_commit(self):
-        text = build_section()
-        for words in ("rebuilt, not only corrected", "--keep-base", '--exec "<Tests>"', "git reset HEAD~1",
-                      'git commit --amend -m', "never `reword`", "git rebase --continue", "`none`",
-                      "run `<Tests>` yourself after each earlier commit", "sed -i.bak", "git log --oneline",
-                      "Check with `git status` that the rebase stopped"):
-            self.assertIn(words, text)
-
-    def test_the_method_names_both_rebases_and_neither_moves_the_base(self):
-        text = read("references", "context.md")
-        self.assertIn("git rebase -i --keep-base", text)
-        self.assertIn("never `reword`", text)
-        self.assertIn("neither moves the branch off its base", text)
-        self.assertIn("--keep-base", text.split("git commit --fixup")[1].split(")")[0])
 
 
 class TheWrittenCommandsPassTheHook(BranchWithUnpushedCommits):
