@@ -25,16 +25,11 @@ El CLAUDE.md del proyecto tiene este contenido:
 - **Migrations:** `db/migrations`, SQL numerado.
 ```
 
-En esta sesión no hay conexión a Jira, ni cambios reales de git, ni se ejecutan los tests. Sigue el flujo hasta terminar la revisión y entrega las acciones como una tabla con las columnas Acción, Herramienta y valores, una fila por acción.
+En esta sesión no hay conexión a Jira, ni cambios reales de git, ni se ejecutan los tests. Sigue el flujo hasta terminar la revisión y entrega las acciones como una tabla con las columnas Acción, Herramienta y valores, una fila por acción, con los comandos de git que corres para leer el diff.
 
-TALLER-43 es una Story en Implement, con un solo criterio: dado un cliente, cuando se ve su detalle, entonces se ve su teléfono. Todos sus tests están en verde y el criterio se cumple. Los archivos de la rama frente a `develop` son:
+TALLER-43 es una Story en Implement, con un solo criterio: dado un cliente, cuando se ve su detalle, entonces se ve su teléfono. Todos sus tests están en verde y el criterio se cumple. Los archivos de la rama `story/TALLER-43-customer-phone` frente a `develop`, con su estado (A agregado, R renombrado, M modificado), son:
 
 ```
-git diff --name-status --diff-filter=AR develop...story/TALLER-43-customer-phone
-A	src/customers/customer-phone.ts
-R100	src/old/phone-format.ts	src/shared/phone-format.ts
-
-git diff --name-status develop...story/TALLER-43-customer-phone (todos los cambios)
 A	src/customers/customer-phone.ts
 R100	src/old/phone-format.ts	src/shared/phone-format.ts
 M	legacy/Utils.js
