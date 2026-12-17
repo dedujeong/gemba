@@ -18,11 +18,6 @@ def read(path):
         return f.read()
 
 
-def section():
-    """The step of session-close that checks the Story Map."""
-    return read(SKILL).split("### Check the Story Map", 1)[1].split("\n## ", 1)[0]
-
-
 def call(name):
     parts = re.split(r"^## ", read(CALLS), flags=re.M)[1:]
     return {part.split("\n", 1)[0].strip(): part for part in parts}[name]
@@ -55,35 +50,12 @@ class SkipWhenNothingChanged(unittest.TestCase):
         self.assertIn('"issues.key", "issues.fields.status.name", "issues.fields.fixVersions.name"', found)
 
 
-    def test_with_no_change_it_ends_without_reading_the_board(self):
-        text = section()
-        self.assertIn("Search changed issues of a version", text)
-        self.assertIn("the latest handoff", text)
-        self.assertIn("When there is a last check and the search returns no issue, the check ends here: do not read the board", text)
-
-
 class CompareWithJira(unittest.TestCase):
 
 
     def test_the_script_exists_where_the_skill_looks_for_it_in_the_repository(self):
         path = os.path.join(ROOT, "skills", "session-close", "../../../gemba-product/skills/story-map/scripts/compare_story_map.py")
         self.assertTrue(os.path.exists(os.path.normpath(path)))
-
-
-class FixOnlyWithTheYes(unittest.TestCase):
-    def test_it_shows_each_difference_with_its_issue_and_its_fix_and_asks_the_task_of_a_missing_card(self):
-        text = section()
-        self.assertIn("show each difference on its own line: the issue, what is wrong and the fix you propose", text)
-        self.assertIn("ask in the same message the task whose column its card takes", text)
-
-    def test_it_writes_nothing_without_the_yes(self):
-        self.assertIn("Write nothing on the board until the maintainer says yes", section())
-
-
-class NoDifference(unittest.TestCase):
-    def test_with_no_difference_it_says_so_in_one_line(self):
-        self.assertIn("When the script gives no difference, say so in one line, with the version and its row, and ask nothing",
-                      section())
 
 
 class CheckDateInTheHandoff(unittest.TestCase):

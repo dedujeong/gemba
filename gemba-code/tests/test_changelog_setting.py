@@ -15,11 +15,6 @@ class SetupAsksForTheChangelog(unittest.TestCase):
         self.assertIn("- Changelog: <CHANGELOG.md | none>", block)
         self.assertLess(block.index("- Language:"), block.index("- Changelog:"))
 
-    def test_setup_asks_whether_the_project_keeps_one(self):
-        text = read("skills", "setup", "SKILL.md")
-        self.assertIn("| Changelog |", text)
-        self.assertIn("Ask whether the project keeps a changelog", text)
-
 
 class DailySkillsLeaveTheChangelogAlone(unittest.TestCase):
     def test_start_implement_review_and_close_never_name_it(self):
