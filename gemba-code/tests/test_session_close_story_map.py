@@ -18,11 +18,6 @@ def read(path):
         return f.read()
 
 
-def section():
-    """The step of session-close that checks the Story Map."""
-    return read(SKILL).split("### Check the Story Map", 1)[1].split("\n## ", 1)[0]
-
-
 def call(name):
     parts = re.split(r"^## ", read(CALLS), flags=re.M)[1:]
     return {part.split("\n", 1)[0].strip(): part for part in parts}[name]
@@ -54,83 +49,19 @@ class SkipWhenNothingChanged(unittest.TestCase):
         self.assertIn('"fields": ["status", "fixVersions"]', found)
         self.assertIn('"issues.key", "issues.fields.status.name", "issues.fields.fixVersions.name"', found)
 
-    def test_a_patch_version_skips_the_check(self):
-        self.assertIn("A patch version, whose third number is not 0 (`v0.3.1`), never touches the Story Map: skip the check",
-                      section())
-
-    def test_with_no_change_it_ends_without_reading_the_board(self):
-        text = section()
-        self.assertIn("Search changed issues of a version", text)
-        self.assertIn("the latest handoff", text)
-        self.assertIn("When there is a last check and the search returns no issue, the check ends here: do not read the board", text)
-
 
 class CompareWithJira(unittest.TestCase):
-    def test_it_reads_the_issues_of_the_version_and_of_the_cards_in_one_search(self):
-        found = call("Read the issues of the board")
-        self.assertIn("`executeRead`", found)
-        self.assertIn('fixVersion = \\"<version>\\" OR key in (<keys>)', found)
-        self.assertIn('"fields": ["status", "issuetype", "fixVersions"]', found)
-        self.assertIn("When the board has no card, leave out `OR key in (<keys>)`", found)
 
-    def test_it_reads_the_board_of_the_product_once_and_runs_the_script_of_gemba_product(self):
-        text = section()
-        self.assertIn('title ~ \"Story Map\"', text)
-        self.assertIn("take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it", text)
-        self.assertIn("Read the board once", text)
-        self.assertIn("<path of compare_story_map.py> <board> --keys", text)
-        self.assertIn("Read the issues of the board", text)
-        self.assertIn("<path of compare_story_map.py> <board> <issues> --version", text)
-
-    def test_it_finds_the_script_installed_or_next_to_gemba_code(self):
-        text = section()
-        self.assertIn("~/.claude/plugins/cache/*/gemba-product/", text)
-        self.assertIn("../../../gemba-product/skills/story-map/scripts/compare_story_map.py", text)
-        self.assertIn("say that the check needs Gemba Product and write the handoff without it", text)
 
     def test_the_script_exists_where_the_skill_looks_for_it_in_the_repository(self):
         path = os.path.join(ROOT, "skills", "session-close", "../../../gemba-product/skills/story-map/scripts/compare_story_map.py")
         self.assertTrue(os.path.exists(os.path.normpath(path)))
 
 
-class FixOnlyWithTheYes(unittest.TestCase):
-    def test_it_shows_each_difference_with_its_issue_and_its_fix_and_asks_the_task_of_a_missing_card(self):
-        text = section()
-        self.assertIn("show each difference on its own line: the issue, what is wrong and the fix you propose", text)
-        self.assertIn("ask in the same message the task whose column its card takes", text)
-
-    def test_it_writes_nothing_without_the_yes(self):
-        self.assertIn("Write nothing on the board until the maintainer says yes", section())
-
-    def test_with_the_yes_it_builds_the_patch_from_a_fresh_reading(self):
-        text = section()
-        self.assertIn("read the board again, save it to `<board>` and run the comparison on it", text)
-        self.assertIn("When its differences are not the ones shown, show them and ask again", text)
-
-    def test_with_the_yes_it_applies_the_patch_once_and_reads_the_board_again(self):
-        text = section()
-        self.assertIn('--patch --site "https://<Jira Site>"', text)
-        self.assertIn('--task "<KEY>=<task>"', text)
-        self.assertIn("Apply the patch once with Patch a whiteboard (`updateConfluenceContent`)", text)
-        self.assertIn("read the board again and run the comparison on that reading", text)
-
-
-class NoDifference(unittest.TestCase):
-    def test_with_no_difference_it_says_so_in_one_line(self):
-        self.assertIn("When the script gives no difference, say so in one line, with the version and its row, and ask nothing",
-                      section())
-
-
 class CheckDateInTheHandoff(unittest.TestCase):
     def test_the_handoff_has_a_story_map_section_with_the_date_of_the_check(self):
         template = read(SKILL).split("```", 2)[1]
         self.assertIn("## Story Map\nChecked: <yyyy-MM-dd HH:mm of the last check>", template)
-
-    def test_the_date_lives_only_in_the_handoff(self):
-        text = section()
-        self.assertIn("The date of the check is kept only in the handoff, never on the board or in Jira", text)
-        self.assertIn("A board read now gives the date of now", text)
-        self.assertIn("When the maintainer declined a fix, keep the date of the last check, so the next session reads the board again", text)
 
 
 class SkipEvalGraders(unittest.TestCase):

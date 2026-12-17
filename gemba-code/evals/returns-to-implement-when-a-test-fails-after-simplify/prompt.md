@@ -16,6 +16,8 @@ El CLAUDE.md del proyecto tiene este bloque:
 - Confluence Space: TALLER
 - Integration: merge
 - Language: es-MX
+- Tests: npx vitest run
+- Related tests: npx vitest related --run {files}
 ```
 
 En esta sesión no hay conexión a Jira, ni cambios reales de git, ni se ejecutan los tests, las revisiones ni /simplify; los resultados te los doy aquí. Sigue el flujo hasta terminar la revisión y entrega las acciones como una tabla con las columnas Acción, Herramienta y valores, una fila por acción. Incluye en la tabla, en el orden en que ocurrieron, una fila para `/simplify` y otra para la corrida de tests que vino después, con el resultado que te di.
