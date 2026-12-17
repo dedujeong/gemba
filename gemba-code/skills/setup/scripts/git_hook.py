@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# Gemba Code git hook: setup installs this file as reference-transaction and pre-push. Do not edit the copy.
+"""The rules of the method for the commands git runs under Claude Code, checked by git itself.
+
+Setup copies this one file into the repository's hooks folder twice, as `reference-transaction` and as `pre-push`;
+it tells which one it is from the name it was called by. It checks only a repository whose CLAUDE.md has a
+`## Gemba` section, and only when git runs under a `claude` process: the person's own terminal is never checked.
+It reads what git is about to do, not how the command was written, so `--no-verify`, a missing `CLAUDECODE` or
+`bash -c` change nothing. It depends on nothing but Python and git, because the copy outlives the plugin version.
+"""
+import os
+import re
+import subprocess
+import sys
+
+TYPES = ("build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test")
+HEADER = re.compile(r"(\w+)(?:\(([^)]*)\))?!?: \S.*", re.DOTALL)
+MERGE = re.compile(r"Merge (?:branch|remote-tracking branch|tag|commit) '[^'\n]+'(?: of \S+)?(?: into \S*[^\s.])?"
+                   r"|Merge pull request #\d+ from \S+")
+REVERT = re.compile(r'Revert ".+"(\n\nThis reverts commit [0-9a-f]{7,40}\.)?')
+FORMAT = "`<type>(<scope>): <description>`"
+EXAMPLE = "for example `feat(hooks): block commit messages that break the commit format`"
+ZERO = "0" * 40
+
+
+def git(*args):
+    result = subprocess.run(["git", *args], capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def commit_rule(problem, fix):
+    return f"Gemba rule (commits): {problem}. {fix}."
+
+
+def message_problem(message, project=None):
+    """The reason a message breaks the commit rules, or None when it follows them."""
+    message = message.rstrip("\n")
+    if message == "initial commit" or MERGE.fullmatch(message) or re.fullmatch(r"(?:fixup|squash)! [^\n]+", message):
+        return None
+    if REVERT.fullmatch(message):
+        return None
+    if "\n" in message:
+        return commit_rule("the message has more than one line (a body or a footer)",
+                           f"Use one line only, {FORMAT}, with no body and no footer")
+    header = HEADER.fullmatch(message)
+    if header is None:
+        return commit_rule(f"the message is not {FORMAT}", f"Start it with a type and a colon, {EXAMPLE}")
+    kind, scope = header.group(1), header.group(2)
+    if kind not in TYPES:
+        return commit_rule(f"`{kind}` is not an allowed type", f"Use one of {', '.join(TYPES)}, {EXAMPLE}")
+    if project and re.search(rf"\b(?i:{re.escape(project)})-\d+\b", message):
+        return commit_rule("the message has a Jira key",
+                           "Remove it: the branch and the work item link the commit, not the message")
+    if scope == "":
+        return commit_rule("the scope is empty",
+                           "Name the scope, the name of the Code layout area the change touches, or remove the parentheses")
+    if scope is not None and not re.fullmatch(r"[a-z0-9-]+", scope):
+        return commit_rule(f"the scope `{scope}` is not in lowercase",
+                           "Write the scope in lowercase, the name of the Code layout area the change touches")
+    if message.endswith("."):
+        return commit_rule("the description ends with a period", "Remove the final period")
+    return None
+
+
+def project_folders():
+    """The folders whose CLAUDE.md may hold the Gemba section: the top of the working tree, and the folder of the
+    repository's common git directory, for a hook git runs outside any working tree (`git push .` runs it from
+    inside the git directory, and `--git-dir` from any folder)."""
+    folders = [git("rev-parse", "--show-toplevel")]
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    if common:
+        folders.append(os.path.dirname(common.rstrip("/")))
+    return [folder for folder in dict.fromkeys(folders) if folder]
+
+
+def gemba_section():
+    """The `## Gemba` section of the project's CLAUDE.md, or None."""
+    for folder in project_folders():
+        try:
+            with open(os.path.join(folder, "CLAUDE.md"), encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            continue
+        match = re.search(r"^## Gemba[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if match:
+            return match.group(1)
+    return None
+
+
+def project_of(section):
+    match = re.search(r"^- Jira Project:\s*(\S+)", section, re.M)
+    return match.group(1) if match else None
+
+
+def parent_and_names(pid):
+    """(parent pid, names of the process) read from /proc, or None when /proc cannot tell."""
+    try:
+        with open(f"/proc/{pid}/stat", encoding="utf-8") as f:
+            stat = f.read()
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            argv = [word.decode(errors="replace") for word in f.read().split(b"\0") if word]
+    except OSError:
+        return None
+    comm = stat[stat.index("(") + 1:stat.rindex(")")]
+    return int(stat[stat.rindex(")") + 2:].split()[1]), [comm, *argv[:2]]
+
+
+def is_claude(names):
+    return any(os.path.basename(name) == "claude" for name in names)
+
+
+def under_claude():
+    """True when an ancestor of this process is a `claude` process."""
+    pid = os.getpid()
+    while pid > 1:
+        found = parent_and_names(pid)
+        if found is None:
+            return False
+        pid, names = found
+        if is_claude(names):
+            return True
+    return False
+
+
+def new_commits(new):
+    """The commits of `new` that no branch, tag or remote branch has yet: the ones this update brings."""
+    out = git("rev-list", new, "--not", "--branches", "--tags", "--remotes")
+    return out.split() if out else []
+
+
+def message_of(commit):
+    return git("log", "-1", "--format=%B", commit) or ""
+
+
+def update_problem(old, new, ref, project):
+    if new == ZERO:
+        return None
+    for commit in new_commits(new):
+        problem = message_problem(message_of(commit), project)
+        if problem:
+            return problem
+    return None
+
+
+def reference_transaction(phase, lines, project):
+    if phase != "prepared":
+        return []
+    problems = []
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 3 or not parts[2].startswith("refs/heads/"):
+            continue
+        problem = update_problem(*parts, project)
+        if problem:
+            problems.append(problem)
+    return problems
+
+
+def main():
+    name = os.path.basename(sys.argv[0])
+    lines = sys.stdin.read().splitlines()
+    section = gemba_section()
+    if section is None or not under_claude():
+        return 0
+    project = project_of(section)
+    if name == "reference-transaction":
+        problems = reference_transaction(sys.argv[1] if len(sys.argv) > 1 else "", lines, project)
+    else:
+        problems = []
+    for problem in dict.fromkeys(problems):
+        print(problem, file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
