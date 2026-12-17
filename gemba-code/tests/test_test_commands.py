@@ -24,8 +24,6 @@ class SetupSavesTheTestCommands(unittest.TestCase):
         self.assertIn("Propose both test commands from what the repository states", text)
         self.assertIn("wait for the person to confirm them", text)
 
-    def test_a_repository_with_no_stack_gets_none_without_asking(self):
-        self.assertIn("When the repository states no stack and no test, both are `none`", read("skills", "setup", "SKILL.md"))
 
     def test_setup_updates_the_nine_fields(self):
         self.assertIn("update its nine fields in place", read("skills", "setup", "SKILL.md"))

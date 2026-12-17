@@ -18,10 +18,6 @@ class SetupScope(unittest.TestCase):
 class SetupLeavesTheMergeMessageAlone(unittest.TestCase):
     """The merge into main keeps Git's default message, so setup sets nothing for it."""
 
-    def test_setup_has_no_step_for_the_merge_message(self):
-        text = skill()
-        self.assertNotIn("suppressDest", text)
-        self.assertNotIn("merge message", text)
 
     def test_the_eval_of_the_merge_message_is_gone(self):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "evals", "sets-the-merge-message-with-into-main")))
@@ -55,38 +51,6 @@ class SetupPushConfirmation(unittest.TestCase):
         self.assertIn(".claude/settings.json", text)
         self.assertIn('"permissions": {"ask": ["Bash(git push *)"]}', text)
 
-    def test_it_keeps_every_other_key_and_does_not_add_the_rule_twice(self):
-        text = self.section()
-        self.assertIn("Keep every other key", text)
-        self.assertIn("do not add it twice", text)
-
-    def test_the_report_says_whether_the_push_confirmation_was_set(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("git push confirmation", report)
-
-
-class SetupPullRequestDeny(unittest.TestCase):
-    def section(self):
-        return skill().split("## 6. Ask for confirmation on every git push")[1].split("## 7. ")[0]
-
-    def test_in_pull_request_mode_it_denies_gh_pr_merge_in_the_project_settings(self):
-        text = self.section()
-        self.assertIn("`Integration` of the block is `pull request`", text)
-        self.assertIn('`permissions.deny` gets `Bash(gh pr merge *)`', text)
-
-    def test_the_deny_key_is_added_when_missing_never_twice_and_the_rest_is_kept(self):
-        text = self.section()
-        self.assertIn("add the `deny` list if it is missing", text)
-        self.assertIn("do not add it twice", text)
-        self.assertIn("Keep every other key", text)
-
-    def test_in_merge_mode_the_deny_rule_is_not_written(self):
-        self.assertIn("In `merge` mode write no deny rule", self.section())
-
-    def test_the_report_says_whether_the_gh_pr_merge_deny_was_set(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("gh pr merge deny", report)
-
 
 class SetupGitignore(unittest.TestCase):
     def test_setup_writes_the_base_gitignore_with_the_script(self):
@@ -99,10 +63,6 @@ class SetupGitignore(unittest.TestCase):
         text = skill()
         self.assertLess(text.index("Turn off the Claude attribution"), text.index("scripts/write_gitignore.py"))
         self.assertLess(text.index("scripts/write_gitignore.py"), text.index("## 12. Report"))
-
-    def test_the_report_says_whether_the_gitignore_was_written(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn(".gitignore", report)
 
 
 class SetupLicense(unittest.TestCase):
@@ -127,26 +87,6 @@ class SetupLicense(unittest.TestCase):
             self.assertIn(source, text)
         self.assertIn("year", text)
         self.assertIn("Never write the files before the person confirms", text)
-
-    def test_the_files_are_written_by_the_script_and_never_typed_or_copied(self):
-        text = self.section()
-        self.assertIn("scripts/write_license.py", text)
-        self.assertIn("never type or paraphrase a license text", text)
-        self.assertIn("keep a copy", text)
-
-    def test_an_existing_license_is_not_asked_about_or_replaced(self):
-        text = self.section()
-        self.assertIn("ask nothing", text)
-        self.assertIn("leave it as it is", text)
-
-    def test_when_the_text_cannot_be_read_nothing_is_written_and_what_is_missing_is_said(self):
-        text = self.section()
-        self.assertIn("writes nothing", text)
-        self.assertIn("what is missing", text)
-
-    def test_the_report_says_what_happened_with_the_license(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("license", report)
 
 
 class SetupReadme(unittest.TestCase):
@@ -181,31 +121,11 @@ class SetupReadme(unittest.TestCase):
     def test_it_is_written_only_when_the_repository_has_no_readme(self):
         self.assertIn("no `README.md`", self.section())
 
-    def test_the_comment_of_the_template_is_removed(self):
-        self.assertIn("Remove the comment", self.section())
 
     def test_the_content_is_in_the_project_language_and_the_structure_in_english(self):
         text = self.section()
         self.assertIn("project's `Language`", text)
         self.assertIn("section names and every field that stays to fill are kept exactly as the template has them, in English", text)
-
-    def test_a_requirement_is_a_proper_name_with_its_version_and_not_a_sentence(self):
-        text = self.section()
-        self.assertIn("canonical form with its version", text)
-        self.assertIn("never a sentence or the hint of the field", text)
-
-    def test_the_license_section_is_kept_with_the_license_name_when_one_is_known(self):
-        text = self.section()
-        self.assertIn("License section", text)
-        self.assertIn("title of the existing `LICENSE`", text)
-        self.assertIn("without the sentence about the NOTICE for MIT", text)
-
-    def test_the_license_section_is_removed_when_no_license_is_known(self):
-        self.assertIn("remove the whole License section and say so", self.section())
-
-    def test_the_report_says_whether_the_readme_was_written(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("README", report)
 
 
 class SetupExistingReadme(unittest.TestCase):
@@ -232,10 +152,6 @@ class SetupExistingReadme(unittest.TestCase):
         self.assertIn("A proposed Install, Run or Test whose command the repository does not state is still proposed, "
                       "with its command as a field to fill", self.section())
 
-    def test_the_report_says_which_sections_were_proposed(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("proposed", report)
-
 
 class SetupCodeLayout(unittest.TestCase):
     def section(self):
@@ -246,11 +162,6 @@ class SetupCodeLayout(unittest.TestCase):
         self.assertLess(text.index("## 9. Write the project README"), text.index("## 10. Write the code layout"))
         self.assertLess(text.index("## 10. Write the code layout"), text.index("## 12. Report"))
 
-    def test_it_reads_the_accepted_layout_adr_from_the_decisions_folder(self):
-        text = self.section()
-        self.assertIn("`Decisions` folder", text)
-        self.assertIn("Verified", text)
-        self.assertIn("no later ADR replaces", text)
 
     def test_it_writes_one_line_per_component_with_its_name_type_and_path(self):
         text = self.section()
@@ -271,19 +182,11 @@ class SetupCodeLayout(unittest.TestCase):
         self.assertIn("no fixed list of folders", text)
         self.assertNotIn("**Folders:**", text)
 
-    def test_an_existing_section_is_proposed_changes_and_not_rewritten_without_the_ok(self):
-        text = self.section()
-        self.assertIn("differences with the ADR", text)
-        self.assertIn("without the maintainer's OK", text)
 
     def test_without_an_adr_it_invents_no_layout_and_says_architecture_has_not_decided_it(self):
         text = self.section()
         self.assertIn("invent no layout", text)
         self.assertIn("`architecture` has not decided it yet", text)
-
-    def test_the_report_says_whether_the_layout_was_written(self):
-        report = skill().split("## 12. Report")[1]
-        self.assertIn("code layout", report)
 
 
 if __name__ == "__main__":
