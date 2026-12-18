@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Rerun one eval case once and show its last response next to each grader.
 
-Usage: rerun_eval.py <plugin> <case> [--model M] [--judge-model M]
+Usage, from the root of the repository: python3 scripts/rerun_eval.py ./<plugin folder> <case> [--model M]
+       [--judge-model M], such as `python3 scripts/rerun_eval.py ./gemba-code knows-the-method-rules`. The folder
+       starts with `./`: a bare `gemba-code` is read as the name of the installed plugin.
 
 Runs `claude plugin eval` on that case alone, with no baseline arm and one run, running the case's
 scaffold (the cases of this repository are its own) and keeping its sandbox to read the response
