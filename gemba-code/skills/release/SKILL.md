@@ -40,7 +40,7 @@ Read the repository as a person would, not against a list: its version files, wh
 
 - Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 5; later releases have no branch and no commit.
 - Bump: the message of the bump commit, read once here and saved, so later releases never read it again. It is `chore(<scope>): bump the version to vX.Y.Z`:
-  - The scope is the area of `## Code layout` whose path holds the files of the Version line. Without a `## Code layout`, take the scope of the last bump commit in `git log`.
+  - The scope is the area of `## Code layout` whose path holds the files of the Version line. Without a `## Code layout`, take the scope of the last bump commit in `git log`. When no area holds those files and no past bump has a scope, the message has no scope: `chore: bump the version to vX.Y.Z`.
   - When `plugins` lists two or more, the message names the plugin: `chore(<scope>): bump <plugin> to vX.Y.Z`.
   - When the Version line is `none`, there is no Bump line.
 - Tag: the form the existing tags already follow.
