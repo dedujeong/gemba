@@ -144,7 +144,7 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 
 ## Comment on an issue
 
-To leave a comment from its template in `comment-templates.md`.
+To leave a comment from its template in `comment-templates.md`, never a comment that fits none of its types.
 
 - `executeWrite` → `addOrEditJiraIssueComment`
 - `inputs`: `{"issueIdOrKey": "<KEY>", "commentBody": "<HTML>", "contentFormat": "html"}`
