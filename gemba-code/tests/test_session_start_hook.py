@@ -65,6 +65,12 @@ class SessionStart(unittest.TestCase):
             f.write("\n- A rule changed in the plugin.\n")
         self.assertIn("A rule changed in the plugin.", run_session_start(plugin, self.project))
 
+    def test_shows_the_values_of_the_block(self):
+        output = run_session_start(ROOT, self.project)
+        self.assertIn("## Gemba: this project", output)
+        for line in BLOCK.splitlines()[2:]:
+            self.assertIn(line, output.split("## Gemba: this project", 1)[1])
+
     def test_writes_no_file_in_the_project(self):
         run_session_start(ROOT, self.project)
         self.assertEqual(os.listdir(self.project), ["CLAUDE.md"])
