@@ -100,8 +100,11 @@ With the plan saved and confirmed and the version closed, publish the version th
 
 When `Integration` is `pull request`, nothing is merged here: the maintainer merges each pull request on GitHub, always as a merge commit. Steps 3 and 4 become:
 
-3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>"`. Stop and say that the maintainer merges it.
-4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<Product> vX.Y.Z"`. Stop and say that the maintainer merges it.
+3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>" --body-file <file>`, with the notes of section 7 as its body, written in a temporary file outside the repository (`mktemp`) and deleted afterwards. Without a body, `gh` fails when it has no terminal. Stop and say that the maintainer merges it.
+4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<KEY> <Summary>" --body-file <file>`, titled with the key and the Summary of the release Task exactly as in Jira.
+   - Its body lists every issue of the fix version in Done, from the search of section 7, one per line: `- [<KEY>](https://<Jira Site>/browse/<KEY>) <Summary>`.
+   - Write it in a temporary file outside the repository (`mktemp`) and delete it afterwards.
+   - Stop and say that the maintainer merges it.
 
 Step 5 is that merge: `git switch main` and `git pull origin main` once it is merged. The tag and every step after it start only from a `main` that already has it. Never run `gh pr merge` or `git merge` in this mode.
 
