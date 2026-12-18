@@ -10,7 +10,13 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`.
+
+- If it is missing, propose running `setup` first and stop.
+- Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
+- Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`.
+- Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`.
+- Talk with the person in `Language`.
 
 When the block has no `Related tests` command, or it is `none`, say it once and run the `Tests` command instead wherever this skill runs the related tests; do not say it again at each step, and never make up a related-tests command.
 
@@ -54,7 +60,11 @@ Before changing anything, go and see where the work happens, without modifying a
 - Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - When you will touch a file that other files use, such as a shared component or a helper, run its own tests too, not only the tests of the code that uses it.
 - For a Bug, reproduce it by hand and note what you saw.
-- For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype: with a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`, and when the artifact cannot be opened, stop and say so, and never read the `Design` page in its place; with a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page. If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design. A Story with no screen reads no design.
+- For an interface Story, read its `### Artboards` section and then only those artboards, never the whole prototype:
+  - With a `Design source` in the block that is a claude.ai artifact link, each one's `project/<Name>.dc.html` with Read an artboard of `../../references/artifact-calls.md`. When the artifact cannot be opened, stop and say so, and never read the `Design` page in its place.
+  - With a `Design source` of `none`, or a block with no `Design source`, from the `Prototype` section of the `Design` page.
+  - If the Story has no `### Artboards`, stop and ask which artboards it uses before reading the design.
+  - A Story with no screen reads no design.
 
 What you find feeds the plan, in section 7; it is not a separate deliverable.
 
@@ -80,7 +90,10 @@ Once the plan is approved, build the criteria in the planned order, each one in 
 
 When the change touches a file that other files use, run its own tests in that same step, besides the tests of the change: the tests of the new behavior do not show what the change broke in the shared file.
 
-1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave. A test that fails for another reason than the criterion, such as the harness or a fixture, is not red yet: fix that reason in its own `test:` commit, before the commit of the criterion, with the rest of the suite still green, and run the test again until it fails for the expected reason. When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion. Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
+1. Red: write the test of the criterion and run it. It must fail for the expected reason, the one the plan gave.
+   - A test that fails for another reason than the criterion, such as the harness or a fixture, is not red yet: fix that reason in its own `test:` commit, before the commit of the criterion, with the rest of the suite still green, and run the test again until it fails for the expected reason.
+   - When the plan said the code already meets the criterion, its test passes from the start: commit it alone as `test:` and go on to the next criterion.
+   - Any other test that passes before the code is wrong: fix it, and when the code really meets the criterion and the plan did not say so, tell the maintainer before committing it.
 2. Green: write the least code that makes it pass.
 3. Refactor with the tests still green.
 4. Commit the test and the code together. Red is never committed. The message is one line, with no body or footer:
@@ -96,7 +109,14 @@ A commit is one change you would revert whole, and it leaves the branch working.
 
 When building a criterion would contradict the approved plan (a file the plan said does not change, a behavior it said stays, a different split of the commits), stop and tell the maintainer before making the change: what the plan said, what the build needs and why. Go on only with their answer. Never make the change first and report it afterwards.
 
-A commit not yet pushed that has to be rebuilt, not only corrected (split, reordered, its message changed), is rebuilt in place, without moving the branch off `develop`: `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing. With `Tests` `none`, say that the project has no suite and leave out `--exec`. A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
+A commit not yet pushed that has to be rebuilt, not only corrected (split, reordered, its message changed), is rebuilt in place, without moving the branch off `develop`:
+
+1. Run `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. With `Tests` `none`, say that the project has no suite and leave out `--exec`.
+2. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt.
+3. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there.
+4. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing.
+
+A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
 
 Never skip, weaken or delete a test to get green. If the test is wrong, say why and fix it in its own commit.
 
@@ -110,7 +130,10 @@ When a test or a rule of the repository that already existed fails while you bui
 
 When every criterion is built and the tests of the change are green, without running the full suite, log the real time worked in Implement on the issue with Log the time (`addOrEditJiraIssueWorklog`). The script computes the time, never you:
 
-1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py Implement <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. It takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
+1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and run the script:
+   - In one command, pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py Implement <<'EOF'` followed by the pages and `EOF`.
+   - Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue.
+   - The script takes the last stretch the issue spent in Implement, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`.
 2. Log those two values. Never copy the original estimate. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so.
 
 Tell the person the time you logged, so they can correct it. Moving the issue to Review is not part of this skill.
@@ -120,7 +143,11 @@ Tell the person the time you logged, so they can correct it. Moving the issue to
 A Spike has no criteria to build and does not follow TDD: its test answers the question. When the test ends, and not before, publish its answer in a findings page in the product's Confluence space, never in the issue or the repo:
 
 1. Search for the `Work` > `Spikes` folders of the space with Search content (`searchConfluence`); create a folder with Create a folder (`createConfluenceContent`) only if it does not exist.
-2. Create the page there with Create a page (`createConfluenceContent`), titled `<KEY> <Summary>` exactly as in Jira, with the issue as a block card at the top and then the sections Recommendation, Options, Impact on scope and Sources. Answer the Spike's question in it, with what the test showed. Sources lists, as block cards (`<a href="URL" data-card-appearance="block"></a>`, one per line), every ADR and every link consulted while running the test. Sources never cites the Spike's branch or its worktree, which are deleted when the Spike closes. Set it to Rough draft with Set the status of a page (`setConfluenceContentStatus`).
+2. Create the page there with Create a page (`createConfluenceContent`):
+   - Title it `<KEY> <Summary>` exactly as in Jira, with the issue as a block card at the top and then the sections Recommendation, Options, Impact on scope and Sources.
+   - Answer the Spike's question in it, with what the test showed.
+   - Sources lists, as block cards (`<a href="URL" data-card-appearance="block"></a>`, one per line), every ADR and every link consulted while running the test. Sources never cites the Spike's branch or its worktree, which are deleted when the Spike closes.
+   - Set it to Rough draft with Set the status of a page (`setConfluenceContentStatus`).
 3. Link the issue to the page once: read its web links with Read the web links of an issue (`listJiraIssueRemoteIssueLinks`); when one already carries the page's id, link nothing, since Confluence links the issue by itself from its block card; otherwise link it with Link an issue to a page (`createJiraIssueRemoteIssueLink`).
 
 Then log the real time worked, as in section 9. Moving the Spike to Review is not part of this skill.
