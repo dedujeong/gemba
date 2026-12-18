@@ -8,7 +8,7 @@
 
 ### Done when
 - <Expected behavior.>
-- Hay una prueba que reproduce el caso y pasa.
+- <There is a test that reproduces the case and it passes, written in the project's Language.>
 ```
 
-The last Done when item is always the test that reproduces the case, written in the product's language.
+The last Done when item is always the test that reproduces the case, written in the project's `Language`.
