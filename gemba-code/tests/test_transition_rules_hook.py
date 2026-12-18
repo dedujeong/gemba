@@ -144,6 +144,20 @@ class AnEpicHasNoBranch(HookCase):
         self.assertEqual(self.check(by_name("ABC-1", "to Implement"), missing)["permissionDecision"], "ask")
 
 
+class DoneWithTheBranchAlive(HookCase):
+    def test_denies_done_while_the_branch_of_the_issue_exists(self):
+        self.branch("bug/ABC-1-fix-the-total")
+        for shape in SHAPES:
+            with self.subTest(shape=shape.__name__):
+                found = self.check(shape("ABC-1", "to Done"))
+                self.assertEqual(found["permissionDecision"], "deny")
+                self.assertIn("bug/ABC-1-fix-the-total", found["permissionDecisionReason"])
+
+    def test_passes_done_once_the_branch_is_deleted(self):
+        self.branch("bug/ABC-12-another-issue")
+        self.assertIsNone(self.check(by_name("ABC-1", "to Done")))
+
+
 class RegisteredInThePlugin(unittest.TestCase):
     def test_the_script_is_registered_with_the_transition_matcher(self):
         with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
