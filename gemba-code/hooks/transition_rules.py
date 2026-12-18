@@ -5,7 +5,9 @@ Reads the hook event from stdin. It acts only on a `transitionJiraIssue` call of
 through `executeWrite`, in a project with a `## Gemba` section, and only when the issue belongs to that section's Jira
 Project. A move to Implement of an issue with no local branch `<type>/<KEY>-<slug>` asks first, unless the last read
 of the issue in the session's transcript says it is an Epic, which has no branch. A move to Done while a branch of the
-issue still exists is denied. In every other case it prints nothing. A crash while handling a transition asks, so the move never passes unchecked.
+issue still exists, or while the local develop has commits that origin/develop lacks, is denied. It never fetches: it
+compares the local refs, and a repository with no `origin` remote is not checked for the push. In every other case it
+prints nothing. A crash while handling a transition asks, so the move never passes unchecked.
 """
 import json
 import os
@@ -129,6 +131,23 @@ def deny_done(cwd, key):
                                  " issue is Done when its branch is merged into develop, pushed and deleted. Close it"
                                  " first; then move it to Done. This block comes from the Gemba Code plugin, not from"
                                  " Jira.")
+        return
+    why = unpushed_develop(cwd)
+    if why:
+        gemba_block.emit("deny", f"Gemba rule (transitions): {why}, and an issue is Done when its merge into develop"
+                                 f" is pushed. Push develop first; then move {key} to Done. This block comes from the"
+                                 " Gemba Code plugin, not from Jira.")
+
+
+def unpushed_develop(cwd):
+    """Why develop is not published, or '' when it is (or the repository has no origin to publish to)."""
+    if not gemba_block.git(cwd, "remote", "get-url", "origin") or not gemba_block.git(cwd, "rev-parse", "--verify",
+                                                                                         "--quiet", "develop"):
+        return ""
+    if not gemba_block.git(cwd, "rev-parse", "--verify", "--quiet", "origin/develop"):
+        return "develop was never pushed to origin"
+    ahead = gemba_block.git(cwd, "rev-list", "--count", "origin/develop..develop")
+    return f"develop has {ahead} commit(s) that origin/develop lacks" if ahead not in ("", "0") else ""
 
 
 def main():
