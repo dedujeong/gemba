@@ -297,13 +297,59 @@ def update_problem(old, new, ref, project, mode=None):
     return None
 
 
+FETCHERS = ("fetch", "pull", "clone", "remote")
+
+
+def git_arguments():
+    """The arguments of the git process that runs this hook, read from /proc or with `ps`; [] when they cannot be read."""
+    pid = os.getppid()
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return [word.decode(errors="replace") for word in f.read().split(b"\0") if word]
+    except OSError:
+        pass
+    try:
+        result = subprocess.run(["ps", "-o", "args=", "-p", str(pid)], capture_output=True, text=True)
+    except OSError:
+        return []
+    return result.stdout.split() if result.returncode == 0 else []
+
+
+def brought_from_a_remote():
+    """Whether the git that runs this hook brings refs from a remote (a fetch, a pull, a clone, `remote update`): the
+    tags it writes are the remote's, not created here. A word of git's own arguments, not of the shell command."""
+    return any(word in FETCHERS for word in git_arguments())
+
+
+def tag_problem(old, new, ref):
+    """The reason a tag breaks the rules, or None: the agent creates only the tags of a version, and never moves or
+    deletes one."""
+    name = ref[len("refs/tags/"):]
+    if VERSION_TAG.fullmatch(name):
+        current = git("rev-parse", "-q", "--verify", ref)
+        if new == ZERO or (current and current != new):
+            return rule("history", f"this {'deletes' if new == ZERO else 'moves'} `{name}`, the tag of a version",
+                        "Leave it where it is: the tag of a released version never moves")
+        return None
+    if old != ZERO or new == ZERO:
+        return None
+    return rule("history", f"`{name}` is not the tag of a version",
+                "Tag only a version: `vX.Y.Z`, or `<plugin>--vX.Y.Z` with `claude plugin tag` in a repository of plugins")
+
+
 def reference_transaction(phase, lines, project, mode=None):
     if phase != "prepared":
         return []
+    refs = [line.split() for line in lines if len(line.split()) == 3]
+    fetch = any(ref.startswith("refs/tags/") for _, _, ref in refs) and brought_from_a_remote()
     problems = []
-    for line in lines:
-        parts = line.split()
-        if len(parts) != 3 or not parts[2].startswith("refs/heads/"):
+    for parts in refs:
+        if parts[2].startswith("refs/tags/") and not fetch:
+            problem = tag_problem(*parts)
+            if problem:
+                problems.append(problem)
+            continue
+        if not parts[2].startswith("refs/heads/"):
             continue
         problem = update_problem(*parts, project, mode)
         if problem:
@@ -365,7 +411,7 @@ def main():
     phase = sys.argv[1] if len(sys.argv) > 1 else ""
     lines = sys.stdin.read().splitlines()
     if name == "reference-transaction":
-        if phase != "prepared" or not any(" refs/heads/" in line for line in lines):
+        if phase != "prepared" or not any(" refs/heads/" in line or " refs/tags/" in line for line in lines):
             return 0
     elif name != "pre-push" or not lines:
         return 0
