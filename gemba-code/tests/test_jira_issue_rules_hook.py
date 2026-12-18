@@ -429,7 +429,7 @@ class SourcePrecedence(HookCase):
 
 class FailsClosed(unittest.TestCase):
     def alone(self, tool_name, tool_input):
-        """Runs a copy of the script with no git_commands next to it, so its import fails."""
+        """Runs a copy of the script with no gemba_block next to it, so its import fails."""
         folder = tempfile.mkdtemp()
         self.addCleanup(subprocess.run, ["rm", "-rf", folder])
         script = os.path.join(folder, "jira_issue_rules.py")
