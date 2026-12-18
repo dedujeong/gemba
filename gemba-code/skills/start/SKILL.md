@@ -32,13 +32,21 @@ Declare one issue per request. The exceptions are the whole release that Gemba P
 | --- | --- |
 | Summary | English, understandable on its own, no parentheses. The branch comes from the key and the summary |
 | Priority | Highest, High, Medium or Low, by how much other work waits on it |
-| Component | The part of the repository the change touches, in lowercase. An issue has one component per issue, of type `domain`; only a cross-cutting Task carries one of type `technical`. Read the existing ones with List the components (`listJiraProjectComponents`) and reuse one when it fits. When none fits, propose a new one and say that it is new, and also propose its line of `## Code layout` (name, type and path) without writing it to the `CLAUDE.md`; naming it in the create call creates it. In a project with no components yet, take the part from the structure and stack that the Product Brief and the `CLAUDE.md` describe, or from what the issue itself names (`api`, `web`, `db`, `ci`). Prefer few broad components to one per issue. An Epic has no component |
+| Component | The part of the repository the change touches, in lowercase, chosen as in Component below. An Epic has no component |
 | Fix version | The one named by the person or by Gemba Product's `version-start`. Otherwise the earliest unreleased version, with List the versions (`getJiraProjectVersions`). If there is none, stop and say that Gemba Product's `version-start` has to create it. Never create a version here |
 | Original estimate | Story, Task and Bug: the expected hours of one person working with Claude. Spike: its timebox in hours. Epic: none. Follow `references/estimation.md` |
 | Due date | Epic only, set by the maintainer. Ask for it if they did not give it |
 | Blocks / is blocked by | Ask what must exist first. Search the version's open issues with Search issues (`fixVersion = "<version>" AND statusCategory != Done`) and propose the blockers you find, only the direct ones: if A blocks B and B blocks C, C is blocked by B and never by A, because Jira already shows the chain. When the person names both, create the link only to the direct one and say that the other is covered through it; never create the link of the second. The release Task has none: it waits for the other issues of the version to be Done or Cancelled |
 
 Ask for anything above you cannot read or infer from what the person said, in one message.
+
+### Component
+
+- An issue has one component per issue, of type `domain`; only a cross-cutting Task carries one of type `technical`.
+- Read the existing ones with List the components (`listJiraProjectComponents`) and reuse one when it fits.
+- When none fits, propose a new one and say that it is new, and also propose its line of `## Code layout` (name, type and path) without writing it to the `CLAUDE.md`; naming it in the create call creates it.
+- In a project with no components yet, take the part from the structure and stack that the Product Brief and the `CLAUDE.md` describe, or from what the issue itself names (`api`, `web`, `db`, `ci`).
+- Prefer few broad components to one per issue.
 
 ## 4. Write the description
 
@@ -67,7 +75,12 @@ Only for a Story. Once the happy-path criteria are written and before showing th
 - A line of Out of scope, only when the brief or the Story Map leave it out, in their words.
 - A question to the maintainer, for everything else. Never infer a criterion to close a gap.
 
-Ask all the questions of the Story in one single round, in the project's `Language`, each one starting with both labels: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»). The question of the artboards, as in the next section, is the only exception: it has its own label, «Artboards: ¿...?». Any other question that cannot name a criterion and a heuristic is not asked. Do not ask them one by one. While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
+Ask all the questions of the Story in one single round, in the project's `Language`. Do not ask them one by one.
+
+- Each one starts with both labels: «Criterio: <the criterion it comes from>. Heurística: <the heuristic that found it>. ¿...?» (for example: «Criterio: el dueño aplica un descuento. Heurística: límite. ¿...?»).
+- The question of the artboards, as in the next section, is the only exception: it has its own label, «Artboards: ¿...?».
+- Any other question that cannot name a criterion and a heuristic is not asked.
+- While a question has no answer, do not create the Story: say that nothing was created and which question is missing. The criteria already decided may be shown as a draft that waits for the answers.
 
 When a rule depends on two or more conditions, build its decision table inside, with the method of `references/criteria-heuristics.md`, with every combination, and write one criterion per distinct result: every combination with the same result is one single criterion, even when its combinations differ in more than one condition, and that criterion names them all. The table is a working tool and never goes in the issue.
 
@@ -94,7 +107,13 @@ Order and Missing producer also compare the issues of the version with each othe
 
 Each of its questions goes in the same single round of the version, after the questions of the Stories, and names the two issues and the heuristic, with no exception: «Issues: <A> y <B>. Heurística: <nombre>. ¿...?». An issue is named by its key when it has one, a Done issue, and by its Summary while it is a draft (for example: «Issues: TALLER-14 y Notify the customer by email. Heurística: contradicción. ¿...?»).
 
-Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format of its origin, named explicitly: a question of a Story «Criterio: <criterio>. Heurística: <nombre>. ¿...?» (its artboards question «Artboards: ¿...?»), and a question of the version heuristics «Issues: <A> y <B>. Heurística: <nombre>. ¿...?». A Story that raises no question does not appear in the round. While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing. When every question is answered, or the round had none, create the whole version without asking for another confirmation.
+Ask one single round for the entire version, in the project's `Language`, grouped by Story, each question in the format of its origin, named explicitly:
+
+- A question of a Story: «Criterio: <criterio>. Heurística: <nombre>. ¿...?» (its artboards question «Artboards: ¿...?»).
+- A question of the version heuristics: «Issues: <A> y <B>. Heurística: <nombre>. ¿...?».
+- A Story that raises no question does not appear in the round.
+- While any question of the round has no answer, create no issue of the version, not even those of the Stories already answered or the release Task: say that nothing was created and name the questions still missing.
+- When every question is answered, or the round had none, create the whole version without asking for another confirmation.
 
 ## 5. Show it, then create it
 
