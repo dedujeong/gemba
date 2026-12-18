@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/references/context.md\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/method_context.py\""
           },
           {
             "type": "command",
