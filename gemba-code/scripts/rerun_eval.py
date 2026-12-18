@@ -3,9 +3,9 @@
 
 Usage: rerun_eval.py <plugin> <case> [--model M] [--judge-model M]
 
-Runs `claude plugin eval` on that case alone, with no baseline arm and one run, keeping its
-sandbox to read the response from its trace. Prints `## Response` and `## Graders`, one line per
-grader, then removes the sandbox. Exits 0 when every grader passes, 1 when one fails and 2 when
+Runs `claude plugin eval` on that case alone, with no baseline arm and one run, running the case's
+scaffold (the cases of this repository are its own) and keeping its sandbox to read the response
+from its trace. Prints `## Response` and `## Graders`, one line per grader, then removes the sandbox. Exits 0 when every grader passes, 1 when one fails and 2 when
 the case does not run.
 """
 import argparse
@@ -75,7 +75,7 @@ def main(argv):
     try:
         command = ["claude", "plugin", "eval", args.plugin, "--case", args.case, "--ablation", "none",
                    "--runs", "1", "--model", args.model, "--judge-model", args.judge_model,
-                   "--keep-temp", "--json", out]
+                   "--keep-temp", "--scaffold", "--json", out]
         done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         if not os.path.exists(out):
             sys.stderr.write(done.stderr or done.stdout or "the eval did not run\n")
