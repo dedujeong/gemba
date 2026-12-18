@@ -17,22 +17,19 @@ class WorklogTimeFromTheScript(unittest.TestCase):
                 self.assertIn("listJiraIssueChangelogs", text)
                 self.assertNotIn("expand: changelog", text)
 
-    def test_the_skills_that_log_time_get_it_from_the_script(self):
+    def test_the_skills_that_log_time_use_the_one_script_of_the_plugin_folder(self):
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "scripts", "state_time.py")))
         for name in ("implement", "review", "close", "release"):
             with self.subTest(skill=name):
-                self.assertIn("python3 ${CLAUDE_SKILL_DIR}/", skill(name))
-
-    def test_the_script_is_found_by_its_absolute_path_from_any_project(self):
-        for name, path in (("implement", "${CLAUDE_SKILL_DIR}/scripts/state_time.py"),
-                           ("review", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
-                           ("close", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py"),
-                           ("release", "${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py")):
-            with self.subTest(skill=name):
                 text = skill(name)
-                self.assertIn(f"python3 {path}", text)
+                self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py", text)
                 self.assertNotIn("`python3 scripts/state_time.py", text)
-                self.assertNotIn("`python3 ../implement/scripts/state_time.py", text)
 
+    def test_no_skill_calls_a_script_of_the_folder_of_another_skill(self):
+        for name in sorted(os.listdir(os.path.join(ROOT, "skills"))):
+            if os.path.exists(os.path.join(ROOT, "skills", name, "SKILL.md")):
+                with self.subTest(skill=name):
+                    self.assertNotIn("${CLAUDE_SKILL_DIR}/../", skill(name))
 
 if __name__ == "__main__":
     unittest.main()
