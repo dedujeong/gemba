@@ -26,7 +26,7 @@ Read the issue with Read an issue (`getJiraIssue`), which includes its links. On
 
 Once the issue is in Review, review what was built against what was agreed. Read the diff of the branch against `develop` (`git diff develop...<branch>`) and its commits (`git log develop..<branch>`).
 
-- Per criterion: say whether it is met, with the evidence, the test or the code that shows it. Do it for every criterion of the issue, never only for the ones that fail.
+- Per criterion: say whether it is met, with the evidence, the test or the code that shows it. Do it for every criterion of the issue, never only for the ones that fail. A criterion that is itself wrong or incomplete is not edited: say so, and once the maintainer decides, leave the gap and the decision as a `Contract gap` comment, from `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`).
 - Commit by commit: compare the real commits, in order, against the list of commits planned in `implement`. Name each planned commit and say whether the real one matches it, is missing or is extra. If you do not have the planned list because the plan was made in another session, ask the maintainer for it: never invent one, and say that this comparison could not be done.
 
 ### New files against the layout
