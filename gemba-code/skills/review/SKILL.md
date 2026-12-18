@@ -23,7 +23,7 @@ Read the issue with Read an issue (`getJiraIssue`), which includes its links. On
 - When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
 - Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
 - A `CLAUDE.md` with no `## Code layout` section, or one that has no validator command: say that the project has no validator command, run nothing and go on with the review. It does not block the issue.
-- If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`).
+- If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`). Then move its Epic, as in `../../references/epic-moves.md`.
 - If a test fails, the issue stays in Implement: say which test fails and stop.
 
 ## 3. Review the diff
@@ -58,7 +58,7 @@ Choose which code reviews to run by the size and the risk of the change, so qual
 
 If a criterion is not met, a new file is outside the layout or a test fails after the code reviews, the review ends here. What is not met is corrected in Implement, never inside Review:
 
-1. Move the issue back to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
+1. Move the issue back to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`). Then move its Epic, as in `../../references/epic-moves.md`.
 2. Name the criterion that is missing and say what is missing from it, the file that is outside the layout and where the layout says it should go, or the test that fails.
 3. Log the real time worked in Review on the issue with Log the time (`addOrEditJiraIssueWorklog`):
    1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page.

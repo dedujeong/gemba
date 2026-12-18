@@ -35,5 +35,21 @@ class TakingTheFirstChild(unittest.TestCase):
         self.assertEqual(epic_move("Implement", page("Implement", "Backlog"))[1], "[]\n")
 
 
+
+class ReviewingTheChildren(unittest.TestCase):
+    def test_an_epic_in_implement_moves_to_review_when_no_child_is_left_to_build(self):
+        self.assertEqual(epic_move("Implement", page("Review", "Done", "Cancelled"))[1], '["to Review"]\n')
+
+    def test_an_epic_in_implement_stays_while_a_child_is_in_backlog_or_implement(self):
+        for other in ("Backlog", "Implement"):
+            with self.subTest(other=other):
+                self.assertEqual(epic_move("Implement", page("Review", other))[1], "[]\n")
+
+    def test_an_epic_in_review_returns_to_implement_when_a_child_returns(self):
+        self.assertEqual(epic_move("Review", page("Implement", "Review"))[1], '["to Implement"]\n')
+
+    def test_an_epic_in_review_stays_while_its_children_are_in_review(self):
+        self.assertEqual(epic_move("Review", page("Review", "Done"))[1], "[]\n")
+
 if __name__ == "__main__":
     unittest.main()
