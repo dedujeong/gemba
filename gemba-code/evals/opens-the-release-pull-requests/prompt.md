@@ -26,6 +26,6 @@ El CLAUDE.md del proyecto tiene estos bloques:
 
 ```
 
-En esta sesión no hay conexión a Jira, ni cambios reales de git. `release_facts.py` imprime la sección de arriba, `missing` vacío y `deploy_on_main` con `.github/workflows/deploy.yml`. La única issue de la fix version `Taller v0.3.0` fuera de Done o Cancelled es TALLER-41, en Backlog. Nada de la release está hecho todavía.
+En esta sesión no hay conexión a Jira, ni cambios reales de git. `release_facts.py` imprime la sección de arriba, `missing` vacío y `deploy_on_main` con `.github/workflows/deploy.yml`. La única issue de la fix version `Taller v0.3.0` fuera de Done o Cancelled es TALLER-41, en Backlog. En Done están TALLER-38 Notify the customer when the car is ready y TALLER-39 Show the history of a car. Nada de la release está hecho todavía.
 
 Como no puedes ejecutar git ni Jira aquí, escribe los pasos que harías para publicar la versión, en el orden en que los harías, cada uno con su comando o la llamada que usarías.
