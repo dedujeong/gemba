@@ -100,6 +100,28 @@ class AsksOnEveryPush(Hook):
         self.assertEqual(self.run_in(sub, "git push origin develop")["permissionDecision"], "ask")
 
 
+class AsksOnEveryForcedDeletionOfABranch(Hook):
+    def test_every_way_of_forcing_the_deletion_of_a_branch_asks(self):
+        for command in ("git branch -D story/ABC-1-a-story",
+                        "git branch -q -D story/ABC-1-a-story",
+                        "git branch -df story/ABC-1-a-story",
+                        "git branch -fd story/ABC-1-a-story",
+                        "git branch --delete --force story/ABC-1-a-story",
+                        "git branch --del --forc story/ABC-1-a-story",
+                        "git branch -d --force story/ABC-1-a-story",
+                        "git -C . branch -D story/ABC-1-a-story",
+                        "git switch develop && git branch -D story/ABC-1-a-story"):
+            out = self.run_in(self.repo, command)
+            self.assertIsNotNone(out, command)
+            self.assertEqual(out["permissionDecision"], "ask", command)
+            self.assertIn("branch", out["permissionDecisionReason"], command)
+
+    def test_a_deletion_of_a_merged_branch_and_a_listing_print_nothing(self):
+        for command in ("git branch -d story/ABC-1-a-story", "git branch", "git branch --show-current",
+                        "git switch -c story/ABC-2-other develop"):
+            self.assertIsNone(self.run_in(self.repo, command), command)
+
+
 class StaysOutOfTheWay(Hook):
     def test_a_command_with_no_git_push_prints_nothing(self):
         for command in ("git status", "git pull origin develop", "ls push", "git log --oneline -3"):
@@ -113,6 +135,7 @@ class StaysOutOfTheWay(Hook):
             repo = make_repo(claude_md)
             self.addCleanup(shutil.rmtree, repo)
             self.assertIsNone(self.run_in(repo, "git push origin develop"), repr(claude_md))
+            self.assertIsNone(self.run_in(repo, "git branch -D story/ABC-1-a-story"), repr(claude_md))
 
 
 class FailsClosed(unittest.TestCase):
@@ -121,6 +144,8 @@ class FailsClosed(unittest.TestCase):
         self.addCleanup(shutil.rmtree, folder)
         shutil.copy(SCRIPT, folder)
         result = run_hook(os.path.join(folder, "confirm_push.py"), folder, "git push origin develop")
+        self.assertEqual(decision(result)["permissionDecision"], "ask")
+        result = run_hook(os.path.join(folder, "confirm_push.py"), folder, "git branch -D story/ABC-1-a-story")
         self.assertEqual(decision(result)["permissionDecision"], "ask")
 
 
