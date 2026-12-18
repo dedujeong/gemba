@@ -55,6 +55,7 @@ Use the template of the work type in `assets/`: `epic.md`, `story.md`, `task.md`
 - Content in `Language`; section headings in English, as H3. The opening paragraph has no heading.
 - Every list is bulleted, with no checkboxes. Only Steps to reproduce is numbered.
 - Code (field names, routes, commands, error messages) goes in code style.
+- Every issue it mentions is a link, as in `../../references/issue-links.md`.
 - No bold. Never mention Gemba Code or where the issue came from.
 - Only the sections of the template; omit a section when there is nothing to put in it.
 - Business rules and out-of-scope items come only from the Product Brief and the Story Map, in their words. When something needed is missing, ask.
@@ -131,7 +132,7 @@ Without a connection to Jira, write in the reply the exact create call and links
 
 ## 6. Edit only in Backlog
 
-When someone asks to change an issue, read its status first. In Backlog, edit it with Edit an issue (`editJiraIssue`, `contentFormat: "html"`), following the same template. In Implement, Review or Done, do not edit it: say that an issue is edited only while it is in Backlog, and stop there. Do not move it back to Backlog and do not propose another path.
+When someone asks to change an issue, read its status first. In Backlog, edit it with Edit an issue (`editJiraIssue`, `contentFormat: "html"`), following the same template and `../../references/issue-links.md`. In Implement, Review or Done, do not edit it: say that an issue is edited only while it is in Backlog, and stop there. Do not move it back to Backlog and do not propose another path.
 
 ## 7. Report
 

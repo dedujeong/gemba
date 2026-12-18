@@ -36,7 +36,7 @@ A link of type `Blocks` with an `inwardIssue` is an issue that blocks this one.
 
 ## Read the state of an issue
 
-To check a handoff or save one: key, summary, state and fix version, nothing else.
+To check a handoff or save one, or that an issue a text mentions exists: key, summary, state and fix version, nothing else.
 
 - `executeRead` → `getJiraIssue`
 - `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "fixVersions"], "fieldsByKeys": true}`
