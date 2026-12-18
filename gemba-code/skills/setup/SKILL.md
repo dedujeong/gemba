@@ -90,7 +90,7 @@ Only when the repository has no `LICENSE` (nor `LICENSE.md` or `LICENSE.txt`). W
 
 1. Ask which license to use: Apache-2.0, MIT or none. Offer exactly those three and do not choose for the person. In the same message, for Apache-2.0 or MIT, propose the data and ask the person to confirm or correct it: the holder (`git config user.name`), the holder URL (the owner of `git remote get-url origin` as `https://github.com/<owner>`; none when there is no remote) and the year (the current one). Never write the files before the person confirms.
 2. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/write_license.py <repository root> <Apache-2.0|MIT|none> --holder "<holder>" --year <year> --product "<product name>"`, adding `--holder-url <url>` when there is one. The product name is the title of the Product Brief. The script fetches the official text when it runs, writes the `LICENSE` (inside it, for MIT, the holder and the year) and, for Apache-2.0, the `NOTICE`; with none it writes nothing. You never type or paraphrase a license text yourself, and you never keep a copy of one.
-3. If the script cannot read the official text it writes nothing: say what is missing, which license text and which address, and go on with the rest of setup.
+3. If the script cannot read the official text it writes nothing: say what is missing, which license text and the full address it printed, exactly as printed from `https://` to the file name, never shortened to its host, and go on with the rest of setup.
 
 The license is not saved in the Gemba block. If you cannot run commands, put the command in the reply and say that it was not run.
 
