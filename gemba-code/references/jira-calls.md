@@ -1,5 +1,25 @@
 # Jira calls
 
+- [Read an issue](#read-an-issue)
+- [Read the state of an issue](#read-the-state-of-an-issue)
+- [Search issues](#search-issues)
+- [Search delivered issues](#search-delivered-issues)
+- [Search changed issues of a version](#search-changed-issues-of-a-version)
+- [Read the issues of the board](#read-the-issues-of-the-board)
+- [Read the changelog](#read-the-changelog)
+- [Find a project](#find-a-project)
+- [List the components](#list-the-components)
+- [List the versions](#list-the-versions)
+- [Release a fix version](#release-a-fix-version)
+- [Move an issue](#move-an-issue)
+- [Log the time](#log-the-time)
+- [Create an issue](#create-an-issue)
+- [Comment on an issue](#comment-on-an-issue)
+- [Link two issues](#link-two-issues)
+- [Read the web links of an issue](#read-the-web-links-of-an-issue)
+- [Link an issue to a page](#link-an-issue-to-a-page)
+- [Edit an issue](#edit-an-issue)
+
 Every call Gemba Code makes to Jira, so each skill asks only for the fields it uses and the session does not fill with avatars, type descriptions and whole issues. Use the call as written: the operation, its `inputs` and its `responseFields`. Never ask for the `view` presets of the direct tools; `responseFields` only works through `executeRead` and `executeWrite`, so every call goes through them.
 
 `cloudId` is the `Jira Site` of the project's Gemba block, a top-level argument of every call, a sibling of `name` and `inputs`, never inside `inputs`.
