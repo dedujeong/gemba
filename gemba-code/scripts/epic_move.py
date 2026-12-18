@@ -34,7 +34,12 @@ def child_states(pages):
 
 
 def moves(epic, states):
+    building = {"Backlog", "Implement"}
     if epic == "Backlog" and any(state != "Backlog" for state in states):
+        return ["to Implement"]
+    if epic == "Implement" and "Review" in states and not building & set(states):
+        return ["to Review"]
+    if epic == "Review" and building & set(states):
         return ["to Implement"]
     return []
 
