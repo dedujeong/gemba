@@ -1,33 +1,18 @@
 import os
-import subprocess
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_commit_rules_hook import run_hook  # noqa: E402
-from test_confirm_push_hook import decision, git, make_repo  # noqa: E402
+from test_git_hook import HOOK, load  # noqa: E402
 
 
 class TheScopeIsTheCodeLayoutAreaTheChangeTouches(unittest.TestCase):
-    def assert_names_the_area(self, text):
-        self.assertNotIn("Jira component", text)
-        self.assertIn("`## Code layout`", text)
-
-
-    def reasons(self):
-        repo = make_repo()
-        self.addCleanup(subprocess.run, ["rm", "-rf", repo])
-        git(repo, "checkout", "-q", "-b", "story/ABC-1-export")
-        out = []
-        for message in ("feat(): add the export", "feat(Orders): add the export"):
-            result = run_hook(repo, f'git commit -m "{message}"')
-            out.append(decision(result)["permissionDecisionReason"])
-        return out
-
     def test_the_hook_reasons_name_the_area_and_not_the_jira_component(self):
-        for reason in self.reasons():
-            self.assertNotIn("Jira component", reason)
-            self.assertIn("Code layout", reason)
+        hook = load(HOOK)
+        for message in ("feat(): add the export", "feat(Orders): add the export"):
+            reason = hook.message_problem(message)
+            self.assertNotIn("Jira component", reason, message)
+            self.assertIn("Code layout", reason, message)
 
 
 if __name__ == "__main__":
