@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -150,12 +151,10 @@ class TheInitialCommitPassesTheCommitRule(TempFolder):
     def test_the_message_the_script_commits_is_one_the_hook_accepts(self):
         run(self.folder)
         message = git(self.folder, "log", "--format=%s", "main")
-        sys.path.insert(0, os.path.join(ROOT, "hooks"))
-        try:
-            import commit_rules
-        finally:
-            sys.path.pop(0)
-        self.assertIsNone(commit_rules.message_problem(message))
+        spec = importlib.util.spec_from_file_location("git_hook", os.path.join(ROOT, "skills", "setup", "scripts", "git_hook.py"))
+        git_hook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(git_hook)
+        self.assertIsNone(git_hook.message_problem(message))
 
 
 if __name__ == "__main__":
