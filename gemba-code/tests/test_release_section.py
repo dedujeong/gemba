@@ -63,5 +63,16 @@ class ReleaseNotesTemplate(unittest.TestCase):
         self.assertIn("**Full Changelog**", text)
 
 
+class BreakingInTheNotes(unittest.TestCase):
+    def test_the_template_opens_with_breaking(self):
+        text = read(NOTES)
+        self.assertIn("## Breaking", text)
+        self.assertLess(text.index("## Breaking"), text.index("## Added"))
+
+    def test_the_skill_reads_the_commits_marked_with_a_bang(self):
+        self.assertIn("Breaking", read(SKILL))
+        self.assertIn("`!`", read(SKILL))
+
+
 if __name__ == "__main__":
     unittest.main()
