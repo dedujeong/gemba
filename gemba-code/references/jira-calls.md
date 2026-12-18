@@ -142,6 +142,14 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 - `inputs`: `{"projectKey": "<Jira Project>", "issueType": "<work type>", "summary": "<Summary>", "contentFormat": "html", "description": "<HTML>", "priority": "<priority>", "additional_fields": {...}}`, and `parent` for the Story of an Epic. `additional_fields` holds `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` (an Epic only).
 - `responseFields`: `["key"]`
 
+## Comment on an issue
+
+To leave a comment from its template in `comment-templates.md`, never a comment that fits none of its types.
+
+- `executeWrite` → `addOrEditJiraIssueComment`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "commentBody": "<HTML>", "contentFormat": "html"}`
+- `responseFields`: `["id"]`
+
 ## Link two issues
 
 - `executeWrite` → `createJiraIssueLink`

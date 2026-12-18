@@ -67,6 +67,11 @@ class RerunOneCase(unittest.TestCase):
             self.assertEqual(args[args.index(flag) + 1], value)
         self.assertIn("--keep-temp", args)
 
+    def test_it_runs_the_scaffold_of_the_case(self):
+        self.run_script("passes")
+        with open(self.args_file) as f:
+            self.assertIn("--scaffold", json.load(f))
+
     def test_it_shows_the_last_response_next_to_each_grader(self):
         result = self.run_script("fails")
         out = result.stdout
