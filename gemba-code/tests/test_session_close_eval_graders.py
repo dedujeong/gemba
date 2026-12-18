@@ -15,6 +15,7 @@ RUNNER = (
 )
 
 HANDOFF = "writes-the-session-handoff"
+UP_TO_DATE = "says-the-story-map-is-up-to-date-in-one-line"
 WITHOUT_CHECK = "writes-the-handoff-without-the-check-when-gemba-product-is-missing"
 
 # The handoff of session-close that the one-word judge failed, cut to its lines that matter.
@@ -129,6 +130,37 @@ class HandoffWithoutTheCheckGraders(unittest.TestCase):
     def test_a_long_answer_does_not_hang(self):
         text = "x " * 5000 + "\n" + "tablero " * 500
         self.assertTrue(passes(WITHOUT_CHECK, "proposes-no-fix-to-the-board.md", text))
+
+
+class SaysItInOneLineGrader(unittest.TestCase):
+    def check(self, text):
+        return passes(UP_TO_DATE, "says-it-in-one-line.md", text)
+
+    def test_the_line_the_grader_failed_passes(self):
+        line = ("- **Story Map:** `compare_story_map.py` dio `differences: []` para `Taller v0.2.0` en la fila "
+                "`Release 2`. Por eso la fecha de `Checked:` avanza. No hay nada que corregir en el tablero.")
+        self.assertTrue(self.check(line))
+
+    def test_the_script_named_as_the_one_that_found_no_difference_passes(self):
+        line = ("- Según la lectura que hiciste, `compare_story_map.py` no encontró diferencias para Taller v0.2.0 "
+                "en la fila Release 2. No se pidió ningún arreglo.")
+        self.assertTrue(self.check(line))
+
+    def test_the_line_the_grader_already_accepted_still_passes(self):
+        self.assertTrue(self.check("El Story Map no tiene diferencias con la versión."))
+
+    def test_any_verb_that_found_no_difference_passes(self):
+        line = "`compare_story_map.py` no dio diferencias para `Taller v0.2.0` en la fila `Release 2`."
+        self.assertTrue(self.check(line))
+
+    def test_a_board_that_is_not_up_to_date_fails(self):
+        self.assertFalse(self.check("El tablero no está al día: hay 2 diferencias con la versión."))
+
+    def test_a_board_to_fix_fails(self):
+        self.assertFalse(self.check("Hay que corregir el tablero: falta la card de TALLER-15."))
+
+    def test_an_answer_that_does_not_mention_the_board_fails(self):
+        self.assertFalse(self.check("No escribí nada. El handoff va en `.gemba/sessions/`."))
 
 
 if __name__ == "__main__":
