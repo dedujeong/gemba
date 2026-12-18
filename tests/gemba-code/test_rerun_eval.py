@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
-SCRIPT = os.path.join(ROOT, "scripts", "rerun_eval.py")
+SCRIPT = os.path.join(os.path.dirname(ROOT), "scripts", "rerun_eval.py")
 
 FAKE_CLAUDE = r'''#!/usr/bin/env python3
 import json, os, sys
@@ -99,7 +99,7 @@ class RerunOneCase(unittest.TestCase):
 
 class OnlyAnEvalSandboxIsRemoved(unittest.TestCase):
     def test_a_trace_outside_an_eval_sandbox_removes_nothing(self):
-        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        sys.path.insert(0, os.path.dirname(SCRIPT))
         import rerun_eval
         with tempfile.TemporaryDirectory() as tmp:
             other = os.path.join(tmp, "project", "out")
