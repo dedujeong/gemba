@@ -105,6 +105,45 @@ class ImplementWithoutABranch(HookCase):
                                                                        "inputs": {"issueIdOrKey": "ABC-1"}})))
 
 
+def read_result(key, issue_type, as_blocks=False):
+    """A transcript line with the result of Read an issue, as Claude Code stores a tool result."""
+    text = json.dumps({"data": {"key": key, "fields": {"status": {"name": "Backlog"},
+                                                       "issuetype": {"name": issue_type}}}})
+    content = [{"type": "text", "text": text}] if as_blocks else text
+    return {"type": "user", "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "t1", "content": content}]}}
+
+
+class AnEpicHasNoBranch(HookCase):
+    def transcript(self, *lines):
+        path = os.path.join(tempfile.mkdtemp(), "session.jsonl")
+        self.addCleanup(shutil.rmtree, os.path.dirname(path))
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("not json\n")
+            for line in lines:
+                f.write(json.dumps(line) + "\n")
+        return path
+
+    def test_an_epic_read_in_the_session_moves_without_a_question(self):
+        for as_blocks in (False, True):
+            transcript = self.transcript(read_result("ABC-1", "Epic", as_blocks))
+            for shape in SHAPES:
+                with self.subTest(shape=shape.__name__, as_blocks=as_blocks):
+                    self.assertIsNone(self.check(shape("ABC-1", "to Implement"), transcript))
+
+    def test_the_last_read_of_the_issue_decides(self):
+        transcript = self.transcript(read_result("ABC-1", "Epic"), read_result("ABC-1", "Story"))
+        self.assertEqual(self.check(by_name("ABC-1", "to Implement"), transcript)["permissionDecision"], "ask")
+
+    def test_an_epic_of_another_key_does_not_count(self):
+        transcript = self.transcript(read_result("ABC-12", "Epic"))
+        self.assertEqual(self.check(by_name("ABC-1", "to Implement"), transcript)["permissionDecision"], "ask")
+
+    def test_with_no_transcript_it_still_asks(self):
+        missing = os.path.join(self.repo, "missing.jsonl")
+        self.assertEqual(self.check(by_name("ABC-1", "to Implement"), missing)["permissionDecision"], "ask")
+
+
 class RegisteredInThePlugin(unittest.TestCase):
     def test_the_script_is_registered_with_the_transition_matcher(self):
         with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:

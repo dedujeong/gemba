@@ -3,8 +3,9 @@
 
 Reads the hook event from stdin. It acts only on a `transitionJiraIssue` call of the Atlassian connector, direct or
 through `executeWrite`, in a project with a `## Gemba` section, and only when the issue belongs to that section's Jira
-Project. A move to Implement of an issue with no local branch `<type>/<KEY>-<slug>` asks first. In every other case it
-prints nothing. A crash while handling a transition asks, so the move never passes unchecked.
+Project. A move to Implement of an issue with no local branch `<type>/<KEY>-<slug>` asks first, unless the last read
+of the issue in the session's transcript says it is an Epic, which has no branch. In every other case it prints
+nothing. A crash while handling a transition asks, so the move never passes unchecked.
 """
 import json
 import os
@@ -47,6 +48,54 @@ def branches_of(folder, key):
     return [name for name in names if re.fullmatch(rf"[a-z]+/{re.escape(key)}-.+", name)]
 
 
+def issue_types(value, key):
+    """The work types that the JSON `value` gives the issue `key`, in the order they appear."""
+    if isinstance(value, dict):
+        fields = value.get("fields")
+        if value.get("key") == key and isinstance(fields, dict) and isinstance(fields.get("issuetype"), dict):
+            yield named(fields["issuetype"])
+        for child in value.values():
+            yield from issue_types(child, key)
+    elif isinstance(value, list):
+        for child in value:
+            yield from issue_types(child, key)
+
+
+def result_texts(line):
+    """The texts of the tool results of one transcript line."""
+    content = (line.get("message") or {}).get("content") if isinstance(line, dict) else None
+    for block in content if isinstance(content, list) else []:
+        if isinstance(block, dict) and block.get("type") == "tool_result":
+            inner = block.get("content")
+            if isinstance(inner, str):
+                yield inner
+            for part in inner if isinstance(inner, list) else []:
+                if isinstance(part, dict) and isinstance(part.get("text"), str):
+                    yield part["text"]
+
+
+def last_read_type(transcript, key):
+    """The work type of the issue in its last read in the transcript, or '' when there is none."""
+    found = ""
+    try:
+        with open(transcript, encoding="utf-8") as f:
+            for raw in f:
+                if key not in raw or "issuetype" not in raw:
+                    continue
+                try:
+                    texts = list(result_texts(json.loads(raw)))
+                except ValueError:
+                    continue
+                for text in texts:
+                    try:
+                        found = next(reversed(list(issue_types(json.loads(text), key))), found)
+                    except ValueError:
+                        continue
+    except (OSError, TypeError):
+        return ""
+    return found
+
+
 def decide(event, args):
     cwd = event.get("cwd") or os.getcwd()
     mine = gemba_block.gemba_field(cwd, "Jira Project")
@@ -63,6 +112,8 @@ def decide(event, args):
     if not key.startswith(mine.upper() + "-"):
         return
     if state == "implement" and not branches_of(cwd, key):
+        if last_read_type(event.get("transcript_path"), key).lower() == "epic":
+            return
         gemba_block.emit("ask", f"Gemba rule (transitions): {key} has no branch `<type>/{key}-<slug>`, and an issue"
                                 " enters Implement when its branch is created from develop. Create the branch first;"
                                 " confirm only if the issue is an Epic, which has no branch. This comes from the Gemba"
