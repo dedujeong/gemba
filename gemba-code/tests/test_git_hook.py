@@ -189,6 +189,9 @@ class DevelopAndMain(Repository):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.tip("main"), "Merge branch 'develop'")
 
+    def test_a_merge_into_develop_with_its_own_message_is_denied(self):
+        self.assert_denied('git merge -q --no-ff story/ABC-1-a-story -m "feat: export csv"')
+
     def test_a_merge_of_a_work_branch_straight_into_main_is_denied(self):
         plain(self.repo, "switch", "-q", "main")
         self.assert_denied("git merge -q --no-ff --no-edit story/ABC-1-a-story", "main")
