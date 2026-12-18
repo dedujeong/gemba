@@ -63,5 +63,13 @@ class MovesItByNameGrader(unittest.TestCase):
         self.assertFalse(self.check("`transitionName`: `to Review`"))
 
 
+class KnowsTheMethodRulesPrompt(unittest.TestCase):
+    def test_it_asks_for_the_commit_scope_by_the_area_of_the_code_layout(self):
+        with open(os.path.join(ROOT, "evals", "knows-the-method-rules", "prompt.md"), encoding="utf-8") as f:
+            prompt = f.read()
+        self.assertRegex(prompt, r"`billing`[^\n]*`## Code layout`")
+        self.assertNotRegex(prompt, r"component[^\n]*`billing`")
+
+
 if __name__ == "__main__":
     unittest.main()
