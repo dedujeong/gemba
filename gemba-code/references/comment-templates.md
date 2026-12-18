@@ -1,12 +1,20 @@
 # Jira comment templates
 
-Every comment Gemba leaves on a Jira issue is written from the template of its type. A skill or a session reads this file before it writes a comment, and posts it with Comment on an issue of `jira-calls.md`.
+Every comment Gemba leaves on a Jira issue is one of these six types, written from its template. A skill or a session reads this file before it writes a comment, and posts it with Comment on an issue of `jira-calls.md`.
 
 ## Format
 
 - The comment opens with the bold title of its type, alone on its line, then one line per field: `**Field:** value`.
 - Titles and labels stay in English, exactly as written here; the values are written in the project's `Language`.
 - Every issue, page, pull request or link is a smart link (`<a href="URL" data-card-appearance="inline"></a>`), and every person an Atlassian mention (`<span data-type="mention" data-user-id="<accountId>">@Name</span>`). The comment is posted as HTML (`contentFormat: "html"`), one `<p>` per line.
+
+## Rules
+
+- A comment that fits none of the six types is not left, not even as free text: say that it fits none of them and why. What it would say belongs in the issue's description while it is in Backlog, in a commit, or in the conversation.
+- A required field without a value is asked for, never invented. While it has no value, the comment is not left.
+- An optional field with nothing useful to say is left out whole, label included.
+- One field, one fact. A field repeats nothing from the title, from another field or from what Jira already shows, such as the state or the fix version; `Move` of `Rescheduled` is the one exception.
+- One or two sentences per field, with no criterion numbers and no verbatim quotes.
 
 ## Cancelled
 
