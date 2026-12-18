@@ -63,5 +63,26 @@ class ReleaseNotesTemplate(unittest.TestCase):
         self.assertIn("**Full Changelog**", text)
 
 
+class BreakingInTheNotes(unittest.TestCase):
+    def test_the_template_opens_with_breaking(self):
+        text = read(NOTES)
+        self.assertIn("## Breaking", text)
+        self.assertLess(text.index("## Breaking"), text.index("## Added"))
+
+    def test_the_skill_reads_the_commits_marked_with_a_bang(self):
+        self.assertIn("Breaking", read(SKILL))
+        self.assertIn("`!`", read(SKILL))
+
+
+class DeprecatedInTheNotes(unittest.TestCase):
+    def test_the_template_has_deprecated_after_changed(self):
+        text = read(NOTES)
+        self.assertIn("## Deprecated", text)
+        self.assertLess(text.index("## Changed"), text.index("## Deprecated"))
+
+    def test_the_skill_asks_what_is_deprecated(self):
+        self.assertRegex(read(SKILL), r"ask[^.]*deprecated")
+
+
 if __name__ == "__main__":
     unittest.main()
