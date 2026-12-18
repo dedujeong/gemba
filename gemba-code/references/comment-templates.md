@@ -6,7 +6,7 @@ Every comment Gemba leaves on a Jira issue is one of these six types, written fr
 
 - The comment opens with the bold title of its type, alone on its line, then one line per field: `**Field:** value`.
 - Titles and labels stay in English, exactly as written here; the values are written in the project's `Language`.
-- Every issue, page, pull request or link is a smart link (`<a href="URL" data-card-appearance="inline"></a>`), and every person an Atlassian mention (`<span data-type="mention" data-user-id="<accountId>">@Name</span>`). The comment is posted as HTML (`contentFormat: "html"`), one `<p>` per line.
+- Every issue is a link, as in `issue-links.md`. Every page, pull request or other link is a smart link (`<a href="URL" data-card-appearance="inline"></a>`), and every person an Atlassian mention (`<span data-type="mention" data-user-id="<accountId>">@Name</span>`). The comment is posted as HTML (`contentFormat: "html"`), one `<p>` per line.
 
 ## Rules
 
