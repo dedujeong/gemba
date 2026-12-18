@@ -93,9 +93,31 @@ def gemba_section():
     return None
 
 
+def field_of(section, name):
+    match = re.search(rf"^- {name}:[ \t]*(.*?)[ \t]*$", section, re.M)
+    return match.group(1) if match and match.group(1) else None
+
+
 def project_of(section):
-    match = re.search(r"^- Jira Project:\s*(\S+)", section, re.M)
-    return match.group(1) if match else None
+    value = field_of(section, "Jira Project")
+    return value.split()[0] if value else None
+
+
+MODES = ("merge", "pull request")
+
+
+def integration_problem(mode, short):
+    """The reason the push of the work branch `short` breaks the Integration mode, or None."""
+    if mode is None:
+        return rule("integration: missing", f"the Integration line is missing in the Gemba section of CLAUDE.md, so "
+                    f"`{short}` cannot be pushed", "Run setup to set it to merge or pull request")
+    if mode not in MODES:
+        return rule("integration: invalid", f"the Integration value `{mode}` is not merge or pull request, so "
+                    f"`{short}` cannot be pushed", "Run setup to set it")
+    if mode == "merge":
+        return rule("integration: merge", f"work branches are not pushed, only develop, main and the tags of the "
+                    f"versions (`{short}`)", "Merge the branch locally into develop and push develop")
+    return None
 
 
 def parent_and_names(pid):
@@ -285,17 +307,23 @@ def reference_transaction(phase, lines, project):
     return problems
 
 
-def push_problem(local_ref, local_sha, remote_ref, remote_sha):
+def push_problem(local_ref, local_sha, remote_ref, remote_sha, mode=None):
     """The reason a pushed ref breaks the rules, or None: a push never rewrites a remote ref, never deletes main,
-    develop or the tag of a version, and sends to the remote main or develop only the local branch of that name,
-    which the reference-transaction hook keeps moving by merge."""
+    develop or the tag of a version, sends to the remote main or develop only the local branch of that name,
+    which the reference-transaction hook keeps moving by merge, and pushes a work branch only in pull request
+    mode (`mode` is the Integration value, None when the line is missing)."""
     short = remote_ref.split("/", 2)[-1]
-    protected = remote_ref.startswith("refs/heads/") and short in PROTECTED
+    branch = remote_ref.startswith("refs/heads/")
+    protected = branch and short in PROTECTED
     if local_sha == ZERO:
         if protected or (remote_ref.startswith("refs/tags/") and VERSION_TAG.fullmatch(short)):
             return rule("history", f"this push deletes `{short}` from the remote",
                                 "Leave it there: main, develop and the tags of the versions are never deleted")
         return None
+    if branch and not protected and mode != "itself":
+        problem = integration_problem(mode, short)
+        if problem:
+            return problem
     if protected and local_ref != remote_ref:
         return rule("history", f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
                             f"Merge the work into the local `{short}` with `git merge --no-ff` and push `{short}`")
@@ -307,12 +335,21 @@ def push_problem(local_ref, local_sha, remote_ref, remote_sha):
     return None
 
 
-def pre_push(lines):
+def pushes_into_itself(url):
+    """Whether the push goes into this same repository (`git push .`), which reaches no remote: its refs are checked
+    by the reference-transaction hook."""
+    if url == ".":
+        return True
+    here = {git("rev-parse", "--path-format=absolute", "--git-common-dir"), git("rev-parse", "--show-toplevel")}
+    return os.path.isdir(url) and os.path.realpath(url) in {os.path.realpath(p) for p in here if p}
+
+
+def pre_push(lines, mode=None):
     problems = []
     for line in lines:
         parts = line.split()
         if len(parts) == 4:
-            problem = push_problem(*parts)
+            problem = push_problem(*parts, mode)
             if problem:
                 problems.append(problem)
     return problems
@@ -337,7 +374,9 @@ def main():
     if name == "reference-transaction":
         problems = reference_transaction(phase, lines, project)
     else:
-        problems = pre_push(lines)
+        mode = field_of(section, "Integration")
+        url = sys.argv[2] if len(sys.argv) > 2 else ""
+        problems = pre_push(lines, "itself" if pushes_into_itself(url) else mode and mode.lower())
     if agent is None:
         print(UNKNOWN_PROCESS, file=sys.stderr)
     for problem in dict.fromkeys(problems):
