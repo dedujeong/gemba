@@ -1,11 +1,11 @@
 ---
 name: close
-description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key. When the same request also says revisa, review goes first.
+description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Also cancel an issue from Backlog, Implement or Review: log its time, delete its branch without merging, leave its Cancelled comment and move it to Cancelled. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
 ---
 
 # Close an issue
 
-You close one issue that is in Review, once the maintainer has said to. Nothing reaches `develop` without having been in Review.
+You close one issue that is in Review, once the maintainer has said to. Nothing reaches `develop` without having been in Review. When the maintainer asks to cancel an issue instead, cancel it as in section 6: a cancelled issue never reaches `develop`.
 
 ## 1. Find the project
 
@@ -49,3 +49,15 @@ When `Integration` is `pull request`, the maintainer merges the pull request on 
   4. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 
 Without the GitHub CLI or the remote, say that the state of the pull request could not be checked, and do not move the issue to Done.
+
+## 6. Cancel an issue
+
+Only when the maintainer asks to cancel the issue (cancela, cancel, descarta); asked to close it, close it as in section 2, even when it could be cancelled. A cancelled issue is never merged and never pushed into `develop`. Read the issue with Read an issue (`getJiraIssue`), then, in this order:
+
+1. The reason. Take it from the request; when the request gives none, ask for it and cancel nothing until it is given, since it is the required field of the comment.
+2. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
+3. The branch. When the issue has a branch (`git branch --list '<type>/<KEY>-*'`), delete it without merging, forced because its commits are not in `develop`: `git switch develop` when it is the current branch, then `git branch -D <branch>`. For a Spike, first remove its worktree with `git worktree remove --force .claude/worktrees/<KEY>-<slug>`. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. An issue with no branch deletes nothing.
+4. The comment. Leave on the issue the comment of the `Cancelled` template of `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`): its `Reason`, and `Replaced by` or `Discarded` only when the request gives them.
+5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`).
+
+Tell the person what was done: the time logged, the branch deleted or that there was none, and the comment left.
