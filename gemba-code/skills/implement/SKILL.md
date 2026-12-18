@@ -57,6 +57,7 @@ Before changing anything, go and see where the work happens, without modifying a
 - Read the issue: its criteria (Story) or Done when (Task, Bug), and its links.
 - Read the code it touches and the tests that already cover that code.
 - Look at the recent history: `git log` of those files.
+- Read the `## Code layout` section of the project's `CLAUDE.md`. When the project has none, say so once: never invent a layout, so no new component gets a line and the commits have no scope. When it has one and the component of the issue has no line there, it is a new component, confirmed when the issue was declared: its line goes in the plan, in section 7.
 - Run only the tests that cover the code you will touch, with the `Related tests` command of the block and those files, and note which pass. Never the whole suite here.
 - When you will touch a file that other files use, such as a shared component or a helper, run its own tests too, not only the tests of the code that uses it.
 - For a Bug, reproduce it by hand and note what you saw.
@@ -75,6 +76,8 @@ The plan is skipped only when the maintainer says the change is mechanical, in t
 When the walk is done and before any code or test changes, enter plan mode (`EnterPlanMode`) and present the plan:
 
 - The commits you intend to make, in order: first the mechanical changes (renames, moves, formatting), each in its own commit, then at least one commit per criterion.
+- A new component of the issue in a project with a `## Code layout` section, as the walk found it: the first commit of the branch writes its line into `## Code layout` and nothing else, as `docs: add <component> to the code layout`. Propose the line as `start` does: its name, its type (`domain`, or `technical` only for a cross-cutting Task) and its path, following the pattern of the lines already there. Approving the plan confirms it, and the commits after it take the component as their scope when they touch its area.
+- A project with no `## Code layout` section: no commit writes a line or creates the section, and no commit has a scope, even for a new component.
 - For each criterion, the test that will show it and why it fails now.
 - A criterion the code already meets, as the walk found it: say so, and its test goes in its own `test:` commit, which passes from the start and carries no code.
 - A criterion too big for one commit is split here, by behavior, into commits you would revert separately, each one a red, green, refactor cycle. If it cannot be split, say so in the plan and let the person decide: the issue is not edited outside Backlog.
