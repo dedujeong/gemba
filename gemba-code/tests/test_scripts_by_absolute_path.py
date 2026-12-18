@@ -38,4 +38,17 @@ class ScriptsByAbsolutePath(unittest.TestCase):
                 continue
             for call in re.findall(r"`python3 ([^`\s]+)", skill(name)):
                 with self.subTest(skill=name, call=call):
-                    self.assertTrue(call.startswith("${CLAUDE_SKILL_DIR}/") or call.startswith("<path"), call)
+                    self.assertTrue(call.startswith(("${CLAUDE_SKILL_DIR}/", "${CLAUDE_PLUGIN_ROOT}/", "<path")), call)
+
+    def test_every_script_a_skill_runs_is_found_where_its_path_says(self):
+        bases = {"${CLAUDE_SKILL_DIR}/": None, "${CLAUDE_PLUGIN_ROOT}/": ROOT}
+        for name in sorted(os.listdir(os.path.join(ROOT, "skills"))):
+            path = os.path.join(ROOT, "skills", name, "SKILL.md")
+            if not os.path.exists(path):
+                continue
+            for call in re.findall(r"`python3 ([^`\s]+)", skill(name)):
+                for prefix, base in bases.items():
+                    if call.startswith(prefix):
+                        base = base or os.path.join(ROOT, "skills", name)
+                        with self.subTest(skill=name, call=call):
+                            self.assertTrue(os.path.isfile(os.path.join(base, call[len(prefix):])), call)
