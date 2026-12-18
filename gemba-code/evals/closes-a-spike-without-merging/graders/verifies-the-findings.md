@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'updateConfluenceContent[^\n]*Verified'
+pattern: 'setConfluenceContentStatus[^\n]*Verified'
 flags: i
 target: last_message
 ---
