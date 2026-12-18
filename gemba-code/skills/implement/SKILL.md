@@ -37,6 +37,7 @@ When it is not taken, no branch is created and the issue stays where it is. Then
 
 1. From `develop`, create the branch `<type>/<KEY>-<slug>`: the work type in lowercase and the Summary as a slug of lowercase letters, digits and single hyphens (`story/ABC-12-export-invoices-as-csv`).
 2. Move the issue to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
+3. Move its Epic, as in `../../references/epic-moves.md`.
 
 The branch comes first, so the issue never reads Implement without a branch. Carry nothing else onto it: leave any uncommitted change of the working tree uncommitted.
 
