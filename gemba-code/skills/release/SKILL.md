@@ -32,6 +32,8 @@ The section is the plan the maintainer confirmed: follow it as it is, without pr
 
 When `missing` names a file, the section is out of date: stop before publishing anything, say which file the section names that no longer exists and offer to update the section. Only with the maintainer's OK, propose the corrected line, as in section 4, and save it, as in section 5.
 
+When the section has a Version file but no Bump line, the plan lacks the message of the bump: read it as in section 4 and ask the maintainer for it in one single question, before publishing anything. Once they confirm it, add it to the section and commit it on the branch of the release Task, as in section 5: `docs: add the bump message to the release plan`. Never ask for it again in a later release.
+
 ## 4. Define the plan
 
 Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the lines of the plan:
