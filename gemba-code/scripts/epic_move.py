@@ -5,7 +5,8 @@ Usage: python3 epic_move.py --epic <State of the Epic>
 
 Reads on stdin the children as Search issues (`parent = <KEY>`) returned them, one or more pages one after another,
 as they came. Prints a JSON list of the transitions to make on the Epic, in order (`["to Implement"]`), or `[]` when
-it stays where it is.
+it stays where it is. An Epic whose children are all Cancelled does not move: cancelling it is the maintainer's
+decision.
 """
 import argparse
 import json
@@ -35,6 +36,8 @@ def child_states(pages):
 
 def moves(epic, states):
     building = {"Backlog", "Implement"}
+    if epic in ("Implement", "Review") and "Done" in states and set(states) <= {"Done", "Cancelled"}:
+        return (["to Review"] if epic == "Implement" else []) + ["to Done"]
     if epic == "Backlog" and any(state != "Backlog" for state in states):
         return ["to Implement"]
     if epic == "Implement" and "Review" in states and not building & set(states):

@@ -51,5 +51,21 @@ class ReviewingTheChildren(unittest.TestCase):
     def test_an_epic_in_review_stays_while_its_children_are_in_review(self):
         self.assertEqual(epic_move("Review", page("Review", "Done"))[1], "[]\n")
 
+
+class ClosingTheLastChild(unittest.TestCase):
+    def test_an_epic_in_review_moves_to_done_when_every_child_is_done_or_cancelled(self):
+        self.assertEqual(epic_move("Review", page("Done", "Cancelled"))[1], '["to Done"]\n')
+
+    def test_an_epic_in_implement_goes_through_review_to_done(self):
+        self.assertEqual(epic_move("Implement", page("Done", "Cancelled"))[1], '["to Review", "to Done"]\n')
+
+    def test_an_epic_with_a_child_still_open_does_not_move_to_done(self):
+        for open_state in ("Backlog", "Implement", "Review"):
+            with self.subTest(open_state=open_state):
+                self.assertNotIn("to Done", epic_move("Review", page("Done", open_state))[1])
+
+    def test_an_epic_with_every_child_cancelled_does_not_move(self):
+        self.assertEqual(epic_move("Review", page("Cancelled", "Cancelled"))[1], "[]\n")
+
 if __name__ == "__main__":
     unittest.main()
