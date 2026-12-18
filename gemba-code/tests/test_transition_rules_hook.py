@@ -155,6 +155,35 @@ class DoneWithTheBranchAlive(HookCase):
 
     def test_passes_done_once_the_branch_is_deleted(self):
         self.branch("bug/ABC-12-another-issue")
+        git(self.repo, "update-ref", "refs/remotes/origin/develop", "develop")
+        self.assertIsNone(self.check(by_name("ABC-1", "to Done")))
+
+
+class DoneWithDevelopUnpushed(HookCase):
+    def commit(self):
+        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "more")
+
+    def publish(self):
+        git(self.repo, "update-ref", "refs/remotes/origin/develop", "develop")
+
+    def test_denies_done_while_develop_has_commits_not_pushed(self):
+        self.publish()
+        self.commit()
+        for shape in SHAPES:
+            with self.subTest(shape=shape.__name__):
+                found = self.check(shape("ABC-1", "to Done"))
+                self.assertEqual(found["permissionDecision"], "deny")
+                self.assertIn("develop", found["permissionDecisionReason"])
+
+    def test_denies_done_when_develop_was_never_pushed(self):
+        self.assertEqual(self.check(by_name("ABC-1", "to Done"))["permissionDecision"], "deny")
+
+    def test_passes_done_with_develop_pushed(self):
+        self.publish()
+        self.assertIsNone(self.check(by_name("ABC-1", "to Done")))
+
+    def test_a_repository_with_no_origin_is_not_checked(self):
+        git(self.repo, "remote", "remove", "origin")
         self.assertIsNone(self.check(by_name("ABC-1", "to Done")))
 
 
