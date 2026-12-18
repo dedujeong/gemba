@@ -74,5 +74,15 @@ class BreakingInTheNotes(unittest.TestCase):
         self.assertIn("`!`", read(SKILL))
 
 
+class DeprecatedInTheNotes(unittest.TestCase):
+    def test_the_template_has_deprecated_after_changed(self):
+        text = read(NOTES)
+        self.assertIn("## Deprecated", text)
+        self.assertLess(text.index("## Changed"), text.index("## Deprecated"))
+
+    def test_the_skill_asks_what_is_deprecated(self):
+        self.assertRegex(read(SKILL), r"ask[^.]*deprecated")
+
+
 if __name__ == "__main__":
     unittest.main()
