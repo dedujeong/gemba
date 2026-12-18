@@ -482,6 +482,45 @@ class ProtectedBranchesInPullRequestMode(Repository):
         self.assertEqual(git(self.repo, "rev-parse", "develop"), before)
 
 
+class AgentTags(Repository):
+    """The agent creates only the tags of a version: `vX.Y.Z`, or `<plugin>--vX.Y.Z` in a repository of plugins."""
+
+    def test_a_tag_that_is_not_a_version_is_denied(self):
+        for name in ("demo", "v0.9"):
+            result = self.agent(f"git tag {name}")
+            self.assertIn("Gemba rule (history)", result.stderr, name)
+            self.assertEqual(git(self.repo, "tag", "--list", name), "", name)
+
+    def test_the_tag_of_a_version_passes(self):
+        for name in ("v1.2.3", "gemba-code--v1.2.3"):
+            result = self.agent(f"git tag {name} main")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(git(self.repo, "tag", "--list", name), name)
+
+    def test_a_version_tag_is_never_moved_or_deleted(self):
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "tag", "v1.2.3", "main")
+        before = git(self.repo, "rev-parse", "v1.2.3")
+        for command in ("git tag -f v1.2.3 HEAD", "git tag -d v1.2.3"):
+            result = self.agent(command)
+            self.assertIn("Gemba rule (history)", result.stderr, command)
+            self.assertEqual(git(self.repo, "rev-parse", "v1.2.3"), before, command)
+
+    def test_a_tag_that_comes_with_a_fetch_passes(self):
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", remote, other)
+        plain(other, "commit", "-q", "--allow-empty", "-m", "feat: add a thing elsewhere")
+        plain(other, "tag", "old-demo")
+        plain(other, "push", "-q", "origin", "develop", "old-demo")
+        result = self.agent("git fetch -q --tags origin")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "tag", "--list", "old-demo"), "old-demo")
+
+
 class ANewRepository(unittest.TestCase):
     def test_main_and_develop_are_created_as_setup_creates_them(self):
         folder = tempfile.mkdtemp()
