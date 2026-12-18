@@ -16,6 +16,7 @@ El CLAUDE.md del proyecto tiene este bloque:
 - Confluence Space: TALLER
 - Integration: merge
 - Language: es-MX
+- Tests: npx vitest run
 ```
 
 En esta sesión no hay conexión a Jira, ni cambios reales de git, ni se ejecutan los tests ni las revisiones de código: no las lances de verdad, di cuáles lanzarías. Sigue el flujo hasta terminar la revisión y entrega las acciones como una tabla con las columnas Acción, Herramienta y valores, una fila por acción.
