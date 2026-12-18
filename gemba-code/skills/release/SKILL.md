@@ -32,11 +32,17 @@ The section is the plan the maintainer confirmed: follow it as it is, without pr
 
 When `missing` names a file, the section is out of date: stop before publishing anything, say which file the section names that no longer exists and offer to update the section. Only with the maintainer's OK, propose the corrected line, as in section 4, and save it, as in section 5.
 
+When the section has a Version file but no Bump line, the plan lacks the message of the bump: read it as in section 4 and ask the maintainer for it in one single question, before publishing anything. Once they confirm it, add it to the section and commit it on the branch of the release Task, as in section 5: `docs: add the bump message to the release plan`. Never ask for it again in a later release.
+
 ## 4. Define the plan
 
-Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
+Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the lines of the plan:
 
 - Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 5; later releases have no branch and no commit.
+- Bump: the message of the bump commit, read once here and saved, so later releases never read it again. It is `chore(<scope>): bump the version to vX.Y.Z`:
+  - The scope is the area of `## Code layout` whose path holds the files of the Version line. Without a `## Code layout`, take the scope of the last bump commit in `git log`. When no area holds those files and no past bump has a scope, the message has no scope: `chore: bump the version to vX.Y.Z`.
+  - When `plugins` lists two or more, the message names the plugin: `chore(<scope>): bump <plugin> to vX.Y.Z`.
+  - When the Version line is `none`, there is no Bump line.
 - Tag: the form the existing tags already follow.
 - Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose, not even as your own reading to confirm: name them all, with what each one runs, and ask the maintainer which one is the deploy. When it is empty, the project has no deploy: the line is `none`, say so, and propose to the maintainer a Task to build the deploy, declared with `start`, even when an ADR already decides the hosting. Never write, create or draft a deploy workflow: it needs the hosting, its accounts and its secrets, which are decided outside `release`.
 - Check: how you know the deploy worked.
@@ -73,7 +79,7 @@ Show the notes to the maintainer and wait for their confirmation before step 2 o
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
 1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
-2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
+2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit with the message of the Bump line, with `vX.Y.Z` and `<plugin>` filled in. That message is how a later run knows the bump is done.
    - With `Changelog: CHANGELOG.md`, add the confirmed notes of section 7 to the changelog first: write them in a temporary file outside the repository (`mktemp`) and run `python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>`, which creates the file from `assets/changelog.md` when it does not exist. `CHANGELOG.md` goes in the same bump commit.
    - With `Changelog: none`, the notes go only to the GitHub release of step 7: no changelog file is written or created.
 3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
@@ -103,7 +109,7 @@ A release can stop halfway: a push refused, a test red, a call to Jira that fail
 
 Every run, before step 1, find where the release is, so it goes on from the first pending step and never repeats one that is done:
 
-- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag>`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
+- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag> --bump-message "<the Bump line, filled in>"`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
 - GitHub: the release exists when `gh release view <tag>` finds it.
 - Jira: the fix version is released when List the versions gives `released: true`; the Task's state says which moves are left.
 

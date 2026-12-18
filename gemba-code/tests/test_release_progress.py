@@ -37,8 +37,8 @@ class Repo:
     def branch(self):
         git(self.path, "switch", "-q", "-c", BRANCH, "develop")
 
-    def bump(self):
-        self.commit(BUMP)
+    def bump(self, message=BUMP):
+        self.commit(message)
 
     def integrate(self):
         git(self.path, "switch", "-q", "develop")
@@ -141,6 +141,19 @@ class ReleaseProgress(unittest.TestCase):
         git(self.repo.path, "switch", "-q", "develop")
         git(self.repo.path, "merge", "-q", "--no-ff", "-m", f"Merge pull request #7 from acme/{BRANCH}", BRANCH)
         self.assertEqual(self.repo.progress()["next"], "main")
+
+    def test_the_bump_is_found_by_the_message_of_the_plan(self):
+        self.repo.branch()
+        self.repo.bump("chore(package): bump the version to v0.3.0")
+        result = self.repo.progress("--bump-message", "chore(package): bump the version to v0.3.0")
+        self.assertEqual(states(result)["bump"], "done")
+        self.assertEqual(result["next"], "develop")
+
+    def test_a_bump_with_another_message_is_not_the_bump_of_the_plan(self):
+        self.repo.branch()
+        self.repo.bump()
+        result = self.repo.progress("--bump-message", "chore(manifest): bump shop-code to v0.3.0")
+        self.assertEqual(result["next"], "bump")
 
     def test_without_a_bump_the_step_is_left_out(self):
         self.repo.branch()
