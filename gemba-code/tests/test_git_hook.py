@@ -365,6 +365,15 @@ class AgentPushes(PushRepository):
         self.assert_denied("git push -q origin :refs/tags/v1.2.3", "refs/tags/v1.2.3")
         self.assert_denied("git push -q origin --delete gemba-code--v1.2.3", "refs/tags/gemba-code--v1.2.3")
 
+    def test_develop_and_main_are_not_pushed_in_pull_request_mode(self):
+        for name in ("develop", "main"):
+            plain(self.repo, "switch", "-q", name)
+            plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story" if name == "develop" else "develop")
+            before = self.remote_tip(f"refs/heads/{name}")
+            result = self.agent(f"git push -q origin {name}")
+            self.assertIn("Gemba rule (integration: pull request)", result.stderr, name)
+            self.assertEqual(self.remote_tip(f"refs/heads/{name}"), before, name)
+
     def test_the_remote_deletion_of_develop_is_denied(self):
         self.assert_denied("git push -q origin --delete develop", "refs/heads/develop")
 
@@ -428,6 +437,49 @@ class AgentPushesInMergeMode(PushRepository):
         result = self.assert_integration_denied("git push -q origin story/ABC-1-a-story",
                                                 "refs/heads/story/ABC-1-a-story")
         self.assertIn("setup", result.stderr)
+
+
+class ProtectedBranchesInPullRequestMode(Repository):
+    """In pull request mode develop and main take only what their remote has: the maintainer merges on GitHub."""
+
+    def setUp(self):
+        super().setUp()
+        write_gemba(self.repo, "pull request")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+
+    def add_remote(self):
+        self.remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", self.remote)
+        plain(self.repo, "remote", "add", "origin", self.remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+
+    def test_a_local_merge_into_develop_is_denied(self):
+        self.add_remote()
+        plain(self.repo, "switch", "-q", "develop")
+        before = git(self.repo, "rev-parse", "develop")
+        result = self.agent("git merge -q --no-ff --no-edit story/ABC-1-a-story")
+        self.assertIn("Gemba rule (integration: pull request)", result.stderr)
+        self.assertIn("git pull --ff-only origin develop", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), before)
+
+    def test_a_pull_that_brings_the_remote_develop_passes(self):
+        self.add_remote()
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", self.remote, other)
+        plain(other, "merge", "-q", "--no-ff", "--no-edit", "origin/main")
+        plain(other, "commit", "-q", "--allow-empty", "-m", "Merge pull request #1 from someone/story/ABC-2-other")
+        plain(other, "push", "-q", "origin", "develop")
+        plain(self.repo, "switch", "-q", "develop")
+        result = self.agent("git pull -q --no-rebase origin develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), git(self.remote, "rev-parse", "develop"))
+
+    def test_without_a_remote_develop_does_not_move(self):
+        plain(self.repo, "switch", "-q", "develop")
+        before = git(self.repo, "rev-parse", "develop")
+        result = self.agent("git merge -q --no-ff --no-edit story/ABC-1-a-story")
+        self.assertIn("Gemba rule (integration: pull request)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), before)
 
 
 class ANewRepository(unittest.TestCase):

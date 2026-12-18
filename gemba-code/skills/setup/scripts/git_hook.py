@@ -268,7 +268,7 @@ def rewrite_problem(old, new, name):
     return None
 
 
-def update_problem(old, new, ref, project):
+def update_problem(old, new, ref, project, mode=None):
     name = ref[len("refs/heads/"):]
     if old == ZERO:
         old = tip_of(name) or ZERO  # git leaves the old value out when it does not verify it, as `branch -D` does
@@ -276,6 +276,10 @@ def update_problem(old, new, ref, project):
         return deletion_problem(old, name)
     if new in remote_tips(name):
         problem = None  # the branch takes its own remote copy: a pull, or a branch taken back from the remote
+    elif name in PROTECTED and mode == "pull request" and old != ZERO:
+        problem = rule("integration: pull request", f"in pull request mode `{name}` moves only to the tip of its "
+                       "remote copy", "Let the maintainer merge the pull "
+                       f"request on GitHub, then bring it in with `git pull --ff-only origin {name}`")
     elif name in PROTECTED:
         problem = protected_problem(old, new, name)
     elif old == ZERO:
@@ -293,7 +297,7 @@ def update_problem(old, new, ref, project):
     return None
 
 
-def reference_transaction(phase, lines, project):
+def reference_transaction(phase, lines, project, mode=None):
     if phase != "prepared":
         return []
     problems = []
@@ -301,7 +305,7 @@ def reference_transaction(phase, lines, project):
         parts = line.split()
         if len(parts) != 3 or not parts[2].startswith("refs/heads/"):
             continue
-        problem = update_problem(*parts, project)
+        problem = update_problem(*parts, project, mode)
         if problem:
             problems.append(problem)
     return problems
@@ -327,11 +331,12 @@ def push_problem(local_ref, local_sha, remote_ref, remote_sha, mode=None):
     if protected and local_ref != remote_ref:
         return rule("history", f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
                             f"Merge the work into the local `{short}` with `git merge --no-ff` and push `{short}`")
-    if remote_sha == ZERO:
-        return None
-    if not is_ancestor(remote_sha, local_sha):
+    if remote_sha != ZERO and not is_ancestor(remote_sha, local_sha):
         return rule("history", f"this push rewrites `{short}` on the remote",
                             "Push only commits added on top of what the remote has; never force a push")
+    if protected and mode == "pull request" and remote_sha != ZERO:  # creating it on a new remote is setup's
+        return rule("integration: pull request", f"in pull request mode `{short}` is not pushed",
+                    "Push the work branch and open its pull request; the maintainer merges it on GitHub")
     return None
 
 
@@ -371,12 +376,13 @@ def main():
     if agent is False:
         return 0
     project = project_of(section)
+    mode = field_of(section, "Integration")
+    mode = mode and mode.lower()
     if name == "reference-transaction":
-        problems = reference_transaction(phase, lines, project)
+        problems = reference_transaction(phase, lines, project, mode)
     else:
-        mode = field_of(section, "Integration")
         url = sys.argv[2] if len(sys.argv) > 2 else ""
-        problems = pre_push(lines, "itself" if pushes_into_itself(url) else mode and mode.lower())
+        problems = pre_push(lines, "itself" if pushes_into_itself(url) else mode)
     if agent is None:
         print(UNKNOWN_PROCESS, file=sys.stderr)
     for problem in dict.fromkeys(problems):
