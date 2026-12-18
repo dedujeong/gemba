@@ -1,6 +1,7 @@
 ---
 name: close
 description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Also cancel an issue from Backlog, Implement or Review: log its time, delete its branch without merging, leave its Cancelled comment and move it to Cancelled. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
+argument-hint: "[issue-key]"
 ---
 
 # Close an issue

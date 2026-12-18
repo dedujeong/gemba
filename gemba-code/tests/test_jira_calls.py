@@ -99,5 +99,21 @@ class AWebLinkIsAddedOnlyOnce(unittest.TestCase):
         self.assertIn("`pageId=<id>`", read)
 
 
+def anchor(heading):
+    return re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
+
+
+class TheReferenceOpensWithAnIndex(unittest.TestCase):
+    def test_the_first_lines_after_the_title_link_every_call_in_order(self):
+        text = read(REFERENCE)
+        body = text.split("\n", 1)[1].lstrip("\n")
+        index = []
+        for line in body.split("\n"):
+            if not line.startswith("- ["):
+                break
+            index.append(line)
+        headings = list(calls())
+        self.assertEqual(index, [f"- [{h}](#{anchor(h)})" for h in headings])
+
 if __name__ == "__main__":
     unittest.main()
