@@ -62,7 +62,13 @@ Claude Code adds its own attribution lines to commits and pull requests, and the
 
 ## 6. Ask for confirmation on every git push
 
-Nothing may reach the remote without the maintainer seeing it. The plugin's `PreToolUse` hook already asks too in a project with this block, for any command whose text has a `git push`, however it is written (`git -C <folder> push`, a `bash -c` string, `sudo`); the question shows the command. The rule of this step is the floor under it: a permission rule is enforced by Claude Code itself, wins over any allow rule and does not depend on a script. In `.claude/settings.json`, set `"permissions": {"ask": ["Bash(git push *)"]}`. The file already exists after step 5. Add the `permissions` key if it is missing; if it exists, add the rule to its `ask` list and do not add it twice. Keep every other key and every other rule unchanged. If the rule is already there, change nothing.
+Nothing may reach the remote without the maintainer seeing it. The plugin's `PreToolUse` hook already asks too in a project with this block, for any command whose text has a `git push`, however it is written (`git -C <folder> push`, a `bash -c` string, `sudo`); the question shows the command. The rule of this step is the floor under it: a permission rule is enforced by Claude Code itself, wins over any allow rule and does not depend on a script.
+
+In `.claude/settings.json`, set `"permissions": {"ask": ["Bash(git push *)"]}`. The file already exists after step 5.
+
+- Add the `permissions` key if it is missing; if it exists, add the rule to its `ask` list and do not add it twice.
+- Keep every other key and every other rule unchanged.
+- If the rule is already there, change nothing.
 
 When the `Integration` of the block is `pull request`, the maintainer merges, never Claude: `permissions.deny` gets `Bash(gh pr merge *)` in the same file, the same way (add the `deny` list if it is missing, do not add it twice, keep every other key and every other rule). This rule is the only check of `gh pr merge`: no hook of the plugin reads it. In `merge` mode write no deny rule, and leave one that is already there as it is.
 
@@ -101,7 +107,12 @@ Every project starts from the same README. Only when the repository has no `READ
 
 If you cannot write files, put the whole README in the reply and say that nothing was written.
 
-When the repository already has a `README.md`, never replace or rewrite it, and leave every line of it as it is. Compare its headings with the sections of the template (What it is, Install, Run, Test and, when a license is known, License): a heading that covers the same content counts as present, for example "Installation" for Install or "Usage" for Run. Propose only the sections it lacks, written from the template with the data above, and do not write them: the person decides whether to add them. The rule that leaves out a section with no command applies only to a README that setup writes: A proposed Install, Run or Test whose command the repository does not state is still proposed, with its command as a field to fill, never an invented one. If it has all four, say so and propose nothing.
+When the repository already has a `README.md`, never replace or rewrite it, and leave every line of it as it is.
+
+- Compare its headings with the sections of the template (What it is, Install, Run, Test and, when a license is known, License): a heading that covers the same content counts as present, for example "Installation" for Install or "Usage" for Run.
+- Propose only the sections it lacks, written from the template with the data above, and do not write them: the person decides whether to add them.
+- The rule that leaves out a section with no command applies only to a README that setup writes: A proposed Install, Run or Test whose command the repository does not state is still proposed, with its command as a field to fill, never an invented one.
+- If it has all four, say so and propose nothing.
 
 ## 10. Write the code layout
 
@@ -141,7 +152,14 @@ If you cannot run commands, put the command in the reply and say that it was not
 
 ## 13. Report
 
-Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add, for the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written, for each git hook whether it was installed or not installed and why, for a README written the sections left out because the repository states no command for them, for an existing README the sections that were proposed, and for the code layout, when it was not written, that `architecture` has not decided it yet. Nothing else.
+Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add:
+
+- For the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written.
+- For each git hook, whether it was installed or not installed and why.
+- For a README written, the sections left out because the repository states no command for them; for an existing README, the sections that were proposed.
+- For the code layout, when it was not written, that `architecture` has not decided it yet.
+
+Nothing else.
 
 ## Style
 

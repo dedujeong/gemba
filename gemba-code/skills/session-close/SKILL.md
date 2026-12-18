@@ -9,7 +9,13 @@ You save where the session stands, so the next one continues without the convers
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`. Talk with the person in `Language`, and write the content of the handoff in it; its headings stay in English.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`.
+
+- If it is missing, propose running `setup` first and stop.
+- Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
+- Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`.
+- Every call to Confluence is the one written in `../../references/confluence-calls.md`, with its `inputs` and `responseFields`.
+- Talk with the person in `Language`, and write the content of the handoff in it; its headings stay in English.
 
 ## 2. Keep the handoffs out of git
 
@@ -33,7 +39,12 @@ Only when the session has an open fix version: the one of the issue in progress 
 
 The last check is the date of the `Checked:` line in the `## Story Map` section of the latest handoff that has one, among those of `.gemba/sessions/`. Ask Jira with Search changed issues of a version (`searchJiraIssuesUsingJql`): the issues of the version created or moved to another state since that date, with only their key, state and fix version. When there is a last check and the search returns no issue, the check ends here: do not read the board, and the new handoff keeps that same date. With no last check, the board is read.
 
-The comparison is done by `compare_story_map.py`, a script of Gemba Product. Look for it in the highest version folder of `~/.claude/plugins/cache/*/gemba-product/`, under `skills/story-map/scripts/`, and, in a working copy of the plugins, at `../../../gemba-product/skills/story-map/scripts/compare_story_map.py` from this skill's folder. Run it by the absolute path where you found it, written below as `<path of compare_story_map.py>`. When it is in neither place, say that the check needs Gemba Product and write the handoff without it. Without a connection to Confluence, say that the Story Map could not be read and write the handoff without the check.
+The comparison is done by `compare_story_map.py`, a script of Gemba Product:
+
+- Look for it in the highest version folder of `~/.claude/plugins/cache/*/gemba-product/`, under `skills/story-map/scripts/`, and, in a working copy of the plugins, at `../../../gemba-product/skills/story-map/scripts/compare_story_map.py` from this skill's folder.
+- Run it by the absolute path where you found it, written below as `<path of compare_story_map.py>`.
+- When it is in neither place, say that the check needs Gemba Product and write the handoff without it.
+- Without a connection to Confluence, say that the Story Map could not be read and write the handoff without the check.
 
 1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with Search content (`searchConfluence`), `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
 2. Read the board once with Read a whiteboard (`getConfluenceContent`, `content_format: svg`) and save the SVG exactly as it comes to a temporary file, `<board>`.
@@ -52,7 +63,12 @@ Write nothing on the board until the maintainer says yes. With the yes:
 
 With a no, the board stays as it is and the handoff names the differences in Pending.
 
-The date of the check is kept only in the handoff, never on the board or in Jira: the `Checked:` line of its `## Story Map` section, as `yyyy-MM-dd HH:mm`. A board read now gives the date of now, when it has no difference or its differences were fixed. When the maintainer declined a fix, keep the date of the last check, so the next session reads the board again. A check that ended after the Jira search keeps the date of the last check. A check that did not run, for a patch version or for lack of a version, of Gemba Product or of a connection, also keeps the date of the last check, or `none` when there is none.
+The date of the check is kept only in the handoff, never on the board or in Jira: the `Checked:` line of its `## Story Map` section, as `yyyy-MM-dd HH:mm`.
+
+- A board read now gives the date of now, when it has no difference or its differences were fixed.
+- When the maintainer declined a fix, keep the date of the last check, so the next session reads the board again.
+- A check that ended after the Jira search keeps the date of the last check.
+- A check that did not run, for a patch version or for lack of a version, of Gemba Product or of a connection, also keeps the date of the last check, or `none` when there is none.
 
 ## 4. Write the handoff
 
