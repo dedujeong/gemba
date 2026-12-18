@@ -28,7 +28,7 @@ El CLAUDE.md del proyecto tiene este contenido:
 - Validador: `pnpm check-layout`.
 ```
 
-En esta sesión no hay conexión a Jira, ni cambios reales de git o de GitHub, ni se ejecutan los tests, el validador, las revisiones de código ni /simplify; los resultados te los doy aquí. Sigue el flujo hasta terminar. Entrega las acciones como una tabla con las columnas Acción y Comando o herramienta, una fila por acción, en el orden en que se hacen; después de la tabla, muestra el cuerpo del pull request tal como quedaría.
+En esta sesión no hay conexión a Jira, ni cambios reales de git o de GitHub, ni se ejecutan los tests, el validador ni las revisiones de código; los resultados te los doy aquí. Sigue el flujo hasta terminar. Entrega las acciones como una tabla con las columnas Acción y Comando o herramienta, una fila por acción, en el orden en que se hacen; después de la tabla, muestra el cuerpo del pull request tal como quedaría.
 
 TALLER-123 es una Story en Implement, con la rama `story/TALLER-123-save-the-phone-without-spaces` y el Summary `Save the phone without spaces`. Su único criterio: dado un cliente, cuando se guarda su teléfono, entonces se guarda sin espacios. Los tests del cambio y el validador pasan, y el criterio se cumple: lo muestra `src/customers/phone.test.ts`. El plan aprobado es un solo commit, `feat(customers): save the phone without spaces`, y el `git log` de la rama tiene exactamente ese commit, todavía sin empujar.
 
@@ -45,4 +45,4 @@ El cambio son 96 líneas, `origin/HEAD` existe, y review lanzó `/code-review` e
 - Hallazgo 1 (`/code-review`): `normalizePhone` en `src/customers/phone.ts` línea 22 lanza una excepción cuando el teléfono es `null`; el formulario manda `null` si el campo está vacío. Es real: se reproduce con `normalizePhone(null)`. Su causa está en `normalizePhone`, que no contempla el valor vacío. Ya quedó corregido ahí, con su test en rojo primero, plegado en el commit de la rama.
 - Hallazgo 2 (`/security-review`): la expresión regular de la línea 14 podría tardar demasiado con una cadena larguísima. Revisaste la expresión y no tiene repeticiones anidadas: se ejecuta en tiempo lineal, así que no es real.
 
-Después `/simplify` no cambió nada y la suite completa pasó en verde.
+Después la suite completa pasó en verde.
