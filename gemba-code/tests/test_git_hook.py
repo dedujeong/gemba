@@ -310,9 +310,19 @@ class RewritesOfAWorkBranch(Repository):
         self.assertEqual(self.tip(), "feat: add it again")
 
 
-class AgentPushes(Repository):
+def write_gemba(repo, integration):
+    """The Gemba block with another Integration line; None leaves the line out."""
+    block = GEMBA.replace("- Integration: merge\n", "" if integration is None else f"- Integration: {integration}\n")
+    with open(os.path.join(repo, "CLAUDE.md"), "w", encoding="utf-8") as f:
+        f.write(block)
+
+
+class PushRepository(Repository):
+    """A repository in pull request mode with a remote that has main, develop, the work branch and two version tags."""
+
     def setUp(self):
         super().setUp()
+        write_gemba(self.repo, "pull request")
         self.remote = os.path.join(self.folder, "remote.git")
         plain(self.folder, "init", "-q", "--bare", self.remote)
         plain(self.repo, "remote", "add", "origin", self.remote)
@@ -323,6 +333,11 @@ class AgentPushes(Repository):
 
     def remote_tip(self, ref):
         return git(self.remote, "rev-parse", "-q", "--verify", ref)
+
+
+
+class AgentPushes(PushRepository):
+    """Pushes in pull request mode, where a work branch is pushed for its pull request."""
 
     def assert_denied(self, command, ref):
         before = self.remote_tip(ref)
@@ -369,6 +384,50 @@ class AgentPushes(Repository):
         code, output = self.person("git push -q --force origin story/ABC-1-a-story")
         self.assertEqual(code, 0, output)
         self.assertEqual(self.remote_tip("refs/heads/story/ABC-1-a-story"), git(self.repo, "rev-parse", "HEAD"))
+
+
+class AgentPushesInMergeMode(PushRepository):
+    """In merge mode work branches are never pushed: only develop, main and the tags of the versions."""
+
+    def setUp(self):
+        super().setUp()
+        write_gemba(self.repo, "merge")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add one more thing")
+
+    def assert_integration_denied(self, command, ref):
+        before = self.remote_tip(ref)
+        result = self.agent(command)
+        self.assertIn("Gemba rule (integration", result.stderr, command)
+        self.assertEqual(self.remote_tip(ref), before, command)
+        return result
+
+    def test_the_push_of_a_work_branch_is_denied(self):
+        self.assert_integration_denied("git push -q origin story/ABC-1-a-story", "refs/heads/story/ABC-1-a-story")
+
+    def test_the_push_of_a_work_branch_with_develop_is_denied(self):
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        self.assert_integration_denied("git push -q origin develop story/ABC-1-a-story", "refs/heads/develop")
+
+    def test_develop_main_and_a_version_tag_pass(self):
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        plain(self.repo, "tag", "v1.3.0", "develop")
+        result = self.agent("git push -q origin develop main v1.3.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.remote_tip("refs/heads/develop"), git(self.repo, "rev-parse", "develop"))
+
+    def test_without_the_integration_line_the_push_of_a_work_branch_is_denied_and_names_setup(self):
+        write_gemba(self.repo, None)
+        result = self.assert_integration_denied("git push -q origin story/ABC-1-a-story",
+                                                "refs/heads/story/ABC-1-a-story")
+        self.assertIn("setup", result.stderr)
+
+    def test_with_an_invalid_integration_the_push_of_a_work_branch_is_denied_and_names_setup(self):
+        write_gemba(self.repo, "squash")
+        result = self.assert_integration_denied("git push -q origin story/ABC-1-a-story",
+                                                "refs/heads/story/ABC-1-a-story")
+        self.assertIn("setup", result.stderr)
 
 
 class ANewRepository(unittest.TestCase):
