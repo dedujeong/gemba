@@ -21,7 +21,7 @@ Read the issue with Read an issue (`getJiraIssue`), which includes its links. On
 - If it is an Epic, review it as in section 7; if it is a Spike, as in section 8.
 - Otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3.
 - When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
-- Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
+- Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it, unless it is the same command as `Tests`: then it is the full suite, which runs once, in section 3, and a failure there returns the issue to Implement, as in section 4. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
 - A `CLAUDE.md` with no `## Code layout` section, or one that has no validator command: say that the project has no validator command, run nothing and go on with the review. It does not block the issue.
 - If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`). Then move its Epic, as in `../../references/epic-moves.md`.
 - If a test fails, the issue stays in Implement: say which test fails and stop.
