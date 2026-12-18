@@ -67,7 +67,7 @@ When the walk is done and before any code or test changes, enter plan mode (`Ent
 - For each criterion, the test that will show it and why it fails now.
 - A criterion the code already meets, as the walk found it: say so, and its test goes in its own `test:` commit, which passes from the start and carries no code.
 - A criterion too big for one commit is split here, by behavior, into commits you would revert separately, each one a red, green, refactor cycle. If it cannot be split, say so in the plan and let the person decide: the issue is not edited outside Backlog.
-- Anything the walk found that the criteria do not cover. If a criterion looks wrong or incomplete, say so: the issue is not edited outside Backlog, so the person decides.
+- Anything the walk found that the criteria do not cover. If a criterion looks wrong or incomplete, say so: the issue is not edited outside Backlog, so the person decides, and their decision is left on the issue as a `Contract gap` comment, from `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`).
 
 Write the plan in the project's `Language`, the plan file included: its sentences, the purpose of each commit and what each test checks. Only headings, labels, commit messages, paths and code stay in English, even when the issue and the code are in English.
 
