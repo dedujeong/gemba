@@ -5,8 +5,8 @@
 Setup copies this one file into the repository's hooks folder twice, as `reference-transaction` and as `pre-push`;
 it tells which one it is from the name it was called by. It checks only a repository whose CLAUDE.md has a
 `## Gemba` section, and only when git runs under a `claude` process: the person's own terminal is never checked.
-It reads what git is about to do, not how the command was written, so `--no-verify`, a missing `CLAUDECODE` or
-`bash -c` change nothing. It depends on nothing but Python and git, because the copy outlives the plugin version.
+It reads what git is about to do, not how the command was written, so a missing `CLAUDECODE` or `bash -c` change
+nothing; `git push --no-verify` skips the pre-push hook, and the plugin's push hook denies it. It depends on nothing but Python and git, because the copy outlives the plugin version.
 """
 import functools
 import os
@@ -207,6 +207,9 @@ def protected_problem(old, new, name):
                            "Let setup prepare the repository, or create it with `git branch develop main`")
     parents = parents_of(new)
     if len(parents) >= 2 and parents[0] == old:
+        if not MERGE.fullmatch(git("log", "-1", "--format=%B", new) or ""):
+            return rule("branches", f"the merge into `{name}` has its own message",
+                        "Merge with Git's default message: `git merge --no-ff --no-edit <branch>`")
         if name == "develop" or parents[1] in {tip_of("develop"), *remote_tips("develop")}:
             return None
         return rule("branches", "`main` takes only merges of develop",
