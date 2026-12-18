@@ -336,6 +336,39 @@ class PushRepository(Repository):
 
 
 
+class APullWithRebase(Repository):
+    """`git pull --rebase` replays the work branch onto what the remote develop has: it moves it off its base."""
+
+    def setUp(self):
+        super().setUp()
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", remote, other)
+        plain(other, "switch", "-q", "-c", "story/ABC-2-other")
+        plain(other, "commit", "-q", "--allow-empty", "-m", "feat: add another thing")
+        plain(other, "switch", "-q", "develop")
+        plain(other, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-2-other")
+        plain(other, "push", "-q", "origin", "develop")
+
+    def test_is_denied_when_the_remote_develop_moved_ahead(self):
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent("git pull -q --rebase origin develop")
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+    def test_is_denied_when_develop_was_brought_up_to_date_first(self):
+        plain(self.repo, "fetch", "-q", "origin")
+        plain(self.repo, "branch", "-f", "develop", "origin/develop")
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent("git pull -q --rebase origin develop")
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+
 class AgentPushes(PushRepository):
     """Pushes in pull request mode, where a work branch is pushed for its pull request."""
 
