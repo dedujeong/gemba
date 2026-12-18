@@ -26,6 +26,17 @@ class ReleaseSectionTemplate(unittest.TestCase):
             for field in ("- Version:", "- Tag:", "- Deploy:"):
                 self.assertIn(field, example)
 
+    def test_an_example_with_a_version_file_says_the_bump_message(self):
+        with_file = [e for e in sections(read(TEMPLATE)) if "- Version: none" not in e]
+        self.assertTrue(with_file)
+        for example in with_file:
+            self.assertRegex(example, r"- Bump: `chore(\([a-z]+\))?: bump [^`]*vX\.Y\.Z`")
+
+    def test_an_example_without_a_version_file_has_no_bump(self):
+        for example in sections(read(TEMPLATE)):
+            if "- Version: none" in example:
+                self.assertNotIn("- Bump:", example)
+
     def test_an_example_with_a_deploy_says_how_it_is_checked(self):
         with_deploy = [e for e in sections(read(TEMPLATE)) if "- Deploy: none" not in e]
         self.assertTrue(with_deploy)
