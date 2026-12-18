@@ -4,8 +4,8 @@
 Reads the hook event from stdin. It acts only on a `transitionJiraIssue` call of the Atlassian connector, direct or
 through `executeWrite`, in a project with a `## Gemba` section, and only when the issue belongs to that section's Jira
 Project. A move to Implement of an issue with no local branch `<type>/<KEY>-<slug>` asks first, unless the last read
-of the issue in the session's transcript says it is an Epic, which has no branch. In every other case it prints
-nothing. A crash while handling a transition asks, so the move never passes unchecked.
+of the issue in the session's transcript says it is an Epic, which has no branch. A move to Done while a branch of the
+issue still exists is denied. In every other case it prints nothing. A crash while handling a transition asks, so the move never passes unchecked.
 """
 import json
 import os
@@ -118,6 +118,17 @@ def decide(event, args):
                                 " enters Implement when its branch is created from develop. Create the branch first;"
                                 " confirm only if the issue is an Epic, which has no branch. This comes from the Gemba"
                                 " Code plugin, not from Jira.")
+    elif state == "done":
+        deny_done(cwd, key)
+
+
+def deny_done(cwd, key):
+    alive = branches_of(cwd, key)
+    if alive:
+        gemba_block.emit("deny", f"Gemba rule (transitions): the branch {', '.join(alive)} of {key} still exists, and an"
+                                 " issue is Done when its branch is merged into develop, pushed and deleted. Close it"
+                                 " first; then move it to Done. This block comes from the Gemba Code plugin, not from"
+                                 " Jira.")
 
 
 def main():
