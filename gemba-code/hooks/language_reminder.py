@@ -20,8 +20,8 @@ def main():
     try:
         event = json.load(sys.stdin)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import git_commands
-        language = git_commands.gemba_field(event.get("cwd") or os.getcwd(), "Language")
+        import gemba_block
+        language = gemba_block.gemba_field(event.get("cwd") or os.getcwd(), "Language")
     except Exception:
         return
     if language:

@@ -1,95 +1,60 @@
 #!/usr/bin/env python3
 """PreToolUse hook: every `git push` of a project with setup asks the maintainer first.
 
-Reads the hook event from stdin (alone, or through `bash_rules.py`, which calls `decide(event)`
-for the answer `(decision, reason)` or None). When a Bash command contains a `git push` and the
-project's CLAUDE.md has a `## Gemba` section, it prints an `ask` decision whose reason
-names the branch and the remote. In every other case it prints nothing, so the normal
-permission flow is untouched. It never allows, never denies and never pushes.
+Reads the hook event from stdin. When the text of a Bash command has `git` and, after it, `push`, and the session's
+project has a `## Gemba` section in its CLAUDE.md, it prints an `ask` decision; the question shows the command. It
+reads only the text, with no parser, after dropping quotes and backslashes, so a push behind a `cd`, `-C`, `bash -c`,
+`sudo` or a quoted alias (`git -c alias.x='pu''sh' x`) asks too, and so does a command that only mentions one
+(`echo "git push"`). A push with `--no-verify` is denied: it skips the pre-push hook that checks the push rules. In
+every other case it prints nothing, so the normal permission flow is untouched. It never allows and never pushes.
 """
 import json
 import os
 import re
 import sys
 
-import fallback_words  # before git_commands: it still loads when the parser does not
-
-git_commands = None  # imported by main() once the command is known to mention a push
-MENTIONS_A_PUSH = fallback_words.MENTIONS_A_PUSH
-BROKEN = fallback_words.RULES["confirm_push"].broken
-
-WHOLE_PUSHES = (("--mirror", "every ref (mirror)"), ("--all", "all branches"), ("--tags", "all tags"))
+PUSH = re.compile(r"\bgit\b.*\bpush\b", re.DOTALL)
+REASON = "git push: every push is confirmed by the maintainer before anything reaches the remote."
+SKIPS_HOOKS = re.compile(r"\bpush\b[^\n;&|]*\s--no-verify\b")
+NO_VERIFY = ("Gemba rule (history): `--no-verify` skips the git hook that checks the push rules. "
+             "Push without it; if the hook denies the push, fix what it names.")
 
 
-def default_remote(folder, branch):
-    for key in (f"branch.{branch}.pushRemote", "remote.pushDefault", f"branch.{branch}.remote"):
-        value = git_commands.git(folder, "config", "--get", key)
-        if value:
-            return value
-    return "origin"
+def text_of(command):
+    """The command without quotes and backslashes, so `pu''sh` reads as `push`."""
+    return re.sub(r"[\\'\"]", "", command)
+
+def decide(command, cwd):
+    """`("deny", reason)` for a push that skips the git hooks, `("ask", reason)` for any other, or None outside a
+    project with setup. `command` is already known to have a push."""
+    import gemba_block
+    if not gemba_block.has_gemba(cwd):
+        return None
+    if SKIPS_HOOKS.search(command):
+        return "deny", NO_VERIFY
+    return "ask", REASON
 
 
-def reason(push):
-    folder = push.folder
-    remote, refspecs = (push.args[0] if push.args else None), push.args[1:]
-    flags = [name for name, value in push.options if value is None]
-    branch = push.branch
-    remote = remote or default_remote(folder, branch)
-    whole = next((label for flag, label in WHOLE_PUSHES if flag in flags), None)
-    target = ", ".join(refspecs) if refspecs else (whole or branch or "the current branch")
-    url = "" if remote.startswith("-") else git_commands.git(folder, "remote", "get-url", "--push", remote)
-    where = f"{remote} ({url})" if url else remote
-    return f"git push: {target} to remote {where}. Confirm before anything reaches the remote."
-
-
-WRAPPED = ("git push: this command contains a git push the hook could not read (a wrapper, a shell keyword"
-           " or a quoted script). Confirm before anything reaches the remote.")
-
-
-def decide(event):
-    cwd = event.get("cwd") or os.getcwd()
-    command = event.get("tool_input", {}).get("command", "")
-    hidden = False
-    for push in git_commands.git_commands(command, cwd) if git_commands.needs_walk(command, ("push",)) else ():
-        hidden = hidden or git_commands.hides_subcommand(push, cwd)
-        if push.subcommand != "push":
-            continue
-        project = git_commands.project_of(push, cwd)
-        if project == "unknown":  # a cd the parser could not follow
-            return "ask", ("git push: the hook could not tell which folder this push runs in."
-                          " Confirm before anything reaches the remote.")
-        if project == "yes":
-            return "ask", reason(push)
-    if hidden:
-        return "ask", "git push: " + git_commands.HIDDEN_SUBCOMMAND
-    # The parser reads only a `git` at the start of a command. A wrapper (bash -c, sudo, a shell
-    # keyword) hides the push from it, so any such segment that mentions one asks with a generic reason.
-    if (git_commands.unparsed_mentions(command, "push") or git_commands.unparsed_hides_subcommand(command)) \
-            and git_commands.has_gemba(cwd):
-        return "ask", WRAPPED
+def emit(decision, reason):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse", "permissionDecision": decision, "permissionDecisionReason": reason}}))
 
 
 def main():
-    global git_commands
     try:
         event = json.load(sys.stdin)
     except ValueError:
         return
-    if event.get("tool_name") != "Bash":
+    command = text_of(event.get("tool_input", {}).get("command", ""))
+    if event.get("tool_name") != "Bash" or not PUSH.search(command):
         return
-    command = event.get("tool_input", {}).get("command", "")
-    if not fallback_words.mentions_git(command):
-        return  # no git at all: skip the import and the parsing
     try:
-        import git_commands
-    except ImportError:  # a crash here would not block: ask for any command that mentions a push
-        if not fallback_words.relevant(command, MENTIONS_A_PUSH):
-            return
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PreToolUse", "permissionDecision": "ask",
-            "permissionDecisionReason": fallback_words.RULES["confirm_push"].unloaded}}))
-        return
-    git_commands.run_hook(decide, lambda text: fallback_words.relevant(text, MENTIONS_A_PUSH), BROKEN, event)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        found = decide(command, event.get("cwd") or os.getcwd())
+    except Exception:  # a crash exits non-zero, which does not block: ask for the push instead
+        found = ("ask", REASON)
+    if found:
+        emit(*found)
 
 
 if __name__ == "__main__":

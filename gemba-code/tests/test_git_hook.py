@@ -189,6 +189,9 @@ class DevelopAndMain(Repository):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.tip("main"), "Merge branch 'develop'")
 
+    def test_a_merge_into_develop_with_its_own_message_is_denied(self):
+        self.assert_denied('git merge -q --no-ff story/ABC-1-a-story -m "feat: export csv"')
+
     def test_a_merge_of_a_work_branch_straight_into_main_is_denied(self):
         plain(self.repo, "switch", "-q", "main")
         self.assert_denied("git merge -q --no-ff --no-edit story/ABC-1-a-story", "main")
@@ -310,9 +313,19 @@ class RewritesOfAWorkBranch(Repository):
         self.assertEqual(self.tip(), "feat: add it again")
 
 
-class AgentPushes(Repository):
+def write_gemba(repo, integration):
+    """The Gemba block with another Integration line; None leaves the line out."""
+    block = GEMBA.replace("- Integration: merge\n", "" if integration is None else f"- Integration: {integration}\n")
+    with open(os.path.join(repo, "CLAUDE.md"), "w", encoding="utf-8") as f:
+        f.write(block)
+
+
+class PushRepository(Repository):
+    """A repository in pull request mode with a remote that has main, develop, the work branch and two version tags."""
+
     def setUp(self):
         super().setUp()
+        write_gemba(self.repo, "pull request")
         self.remote = os.path.join(self.folder, "remote.git")
         plain(self.folder, "init", "-q", "--bare", self.remote)
         plain(self.repo, "remote", "add", "origin", self.remote)
@@ -323,6 +336,44 @@ class AgentPushes(Repository):
 
     def remote_tip(self, ref):
         return git(self.remote, "rev-parse", "-q", "--verify", ref)
+
+
+
+class APullWithRebase(Repository):
+    """`git pull --rebase` replays the work branch onto what the remote develop has: it moves it off its base."""
+
+    def setUp(self):
+        super().setUp()
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", remote, other)
+        plain(other, "switch", "-q", "-c", "story/ABC-2-other")
+        plain(other, "commit", "-q", "--allow-empty", "-m", "feat: add another thing")
+        plain(other, "switch", "-q", "develop")
+        plain(other, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-2-other")
+        plain(other, "push", "-q", "origin", "develop")
+
+    def test_is_denied_when_the_remote_develop_moved_ahead(self):
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent("git pull -q --rebase origin develop")
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+    def test_is_denied_when_develop_was_brought_up_to_date_first(self):
+        plain(self.repo, "fetch", "-q", "origin")
+        plain(self.repo, "branch", "-f", "develop", "origin/develop")
+        before = git(self.repo, "rev-parse", "story/ABC-1-a-story")
+        result = self.agent("git pull -q --rebase origin develop")
+        self.assertIn("Gemba rule (history)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "story/ABC-1-a-story"), before)
+
+
+class AgentPushes(PushRepository):
+    """Pushes in pull request mode, where a work branch is pushed for its pull request."""
 
     def assert_denied(self, command, ref):
         before = self.remote_tip(ref)
@@ -350,6 +401,15 @@ class AgentPushes(Repository):
         self.assert_denied("git push -q origin :refs/tags/v1.2.3", "refs/tags/v1.2.3")
         self.assert_denied("git push -q origin --delete gemba-code--v1.2.3", "refs/tags/gemba-code--v1.2.3")
 
+    def test_develop_and_main_are_not_pushed_in_pull_request_mode(self):
+        for name in ("develop", "main"):
+            plain(self.repo, "switch", "-q", name)
+            plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story" if name == "develop" else "develop")
+            before = self.remote_tip(f"refs/heads/{name}")
+            result = self.agent(f"git push -q origin {name}")
+            self.assertIn("Gemba rule (integration: pull request)", result.stderr, name)
+            self.assertEqual(self.remote_tip(f"refs/heads/{name}"), before, name)
+
     def test_the_remote_deletion_of_develop_is_denied(self):
         self.assert_denied("git push -q origin --delete develop", "refs/heads/develop")
 
@@ -369,6 +429,132 @@ class AgentPushes(Repository):
         code, output = self.person("git push -q --force origin story/ABC-1-a-story")
         self.assertEqual(code, 0, output)
         self.assertEqual(self.remote_tip("refs/heads/story/ABC-1-a-story"), git(self.repo, "rev-parse", "HEAD"))
+
+
+class AgentPushesInMergeMode(PushRepository):
+    """In merge mode work branches are never pushed: only develop, main and the tags of the versions."""
+
+    def setUp(self):
+        super().setUp()
+        write_gemba(self.repo, "merge")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add one more thing")
+
+    def assert_integration_denied(self, command, ref):
+        before = self.remote_tip(ref)
+        result = self.agent(command)
+        self.assertIn("Gemba rule (integration", result.stderr, command)
+        self.assertEqual(self.remote_tip(ref), before, command)
+        return result
+
+    def test_the_push_of_a_work_branch_is_denied(self):
+        self.assert_integration_denied("git push -q origin story/ABC-1-a-story", "refs/heads/story/ABC-1-a-story")
+
+    def test_the_push_of_a_work_branch_with_develop_is_denied(self):
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        self.assert_integration_denied("git push -q origin develop story/ABC-1-a-story", "refs/heads/develop")
+
+    def test_develop_main_and_a_version_tag_pass(self):
+        plain(self.repo, "switch", "-q", "develop")
+        plain(self.repo, "merge", "-q", "--no-ff", "--no-edit", "story/ABC-1-a-story")
+        plain(self.repo, "tag", "v1.3.0", "develop")
+        result = self.agent("git push -q origin develop main v1.3.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.remote_tip("refs/heads/develop"), git(self.repo, "rev-parse", "develop"))
+
+    def test_without_the_integration_line_the_push_of_a_work_branch_is_denied_and_names_setup(self):
+        write_gemba(self.repo, None)
+        result = self.assert_integration_denied("git push -q origin story/ABC-1-a-story",
+                                                "refs/heads/story/ABC-1-a-story")
+        self.assertIn("setup", result.stderr)
+
+    def test_with_an_invalid_integration_the_push_of_a_work_branch_is_denied_and_names_setup(self):
+        write_gemba(self.repo, "squash")
+        result = self.assert_integration_denied("git push -q origin story/ABC-1-a-story",
+                                                "refs/heads/story/ABC-1-a-story")
+        self.assertIn("setup", result.stderr)
+
+
+class ProtectedBranchesInPullRequestMode(Repository):
+    """In pull request mode develop and main take only what their remote has: the maintainer merges on GitHub."""
+
+    def setUp(self):
+        super().setUp()
+        write_gemba(self.repo, "pull request")
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+
+    def add_remote(self):
+        self.remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", self.remote)
+        plain(self.repo, "remote", "add", "origin", self.remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+
+    def test_a_local_merge_into_develop_is_denied(self):
+        self.add_remote()
+        plain(self.repo, "switch", "-q", "develop")
+        before = git(self.repo, "rev-parse", "develop")
+        result = self.agent("git merge -q --no-ff --no-edit story/ABC-1-a-story")
+        self.assertIn("Gemba rule (integration: pull request)", result.stderr)
+        self.assertIn("git pull --ff-only origin develop", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), before)
+
+    def test_a_pull_that_brings_the_remote_develop_passes(self):
+        self.add_remote()
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", self.remote, other)
+        plain(other, "merge", "-q", "--no-ff", "--no-edit", "origin/main")
+        plain(other, "commit", "-q", "--allow-empty", "-m", "Merge pull request #1 from someone/story/ABC-2-other")
+        plain(other, "push", "-q", "origin", "develop")
+        plain(self.repo, "switch", "-q", "develop")
+        result = self.agent("git pull -q --no-rebase origin develop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), git(self.remote, "rev-parse", "develop"))
+
+    def test_without_a_remote_develop_does_not_move(self):
+        plain(self.repo, "switch", "-q", "develop")
+        before = git(self.repo, "rev-parse", "develop")
+        result = self.agent("git merge -q --no-ff --no-edit story/ABC-1-a-story")
+        self.assertIn("Gemba rule (integration: pull request)", result.stderr)
+        self.assertEqual(git(self.repo, "rev-parse", "develop"), before)
+
+
+class AgentTags(Repository):
+    """The agent creates only the tags of a version: `vX.Y.Z`, or `<plugin>--vX.Y.Z` in a repository of plugins."""
+
+    def test_a_tag_that_is_not_a_version_is_denied(self):
+        for name in ("demo", "v0.9"):
+            result = self.agent(f"git tag {name}")
+            self.assertIn("Gemba rule (history)", result.stderr, name)
+            self.assertEqual(git(self.repo, "tag", "--list", name), "", name)
+
+    def test_the_tag_of_a_version_passes(self):
+        for name in ("v1.2.3", "gemba-code--v1.2.3"):
+            result = self.agent(f"git tag {name} main")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(git(self.repo, "tag", "--list", name), name)
+
+    def test_a_version_tag_is_never_moved_or_deleted(self):
+        plain(self.repo, "commit", "-q", "--allow-empty", "-m", "feat: add a thing")
+        plain(self.repo, "tag", "v1.2.3", "main")
+        before = git(self.repo, "rev-parse", "v1.2.3")
+        for command in ("git tag -f v1.2.3 HEAD", "git tag -d v1.2.3"):
+            result = self.agent(command)
+            self.assertIn("Gemba rule (history)", result.stderr, command)
+            self.assertEqual(git(self.repo, "rev-parse", "v1.2.3"), before, command)
+
+    def test_a_tag_that_comes_with_a_fetch_passes(self):
+        remote = os.path.join(self.folder, "remote.git")
+        plain(self.folder, "init", "-q", "--bare", remote)
+        plain(self.repo, "remote", "add", "origin", remote)
+        plain(self.repo, "push", "-q", "origin", "main", "develop")
+        other = os.path.join(self.folder, "other")
+        plain(self.folder, "clone", "-q", "-b", "develop", remote, other)
+        plain(other, "commit", "-q", "--allow-empty", "-m", "feat: add a thing elsewhere")
+        plain(other, "tag", "old-demo")
+        plain(other, "push", "-q", "origin", "develop", "old-demo")
+        result = self.agent("git fetch -q --tags origin")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(git(self.repo, "tag", "--list", "old-demo"), "old-demo")
 
 
 class ANewRepository(unittest.TestCase):

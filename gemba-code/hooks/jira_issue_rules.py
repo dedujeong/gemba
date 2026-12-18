@@ -13,11 +13,11 @@ import os
 import re
 import sys
 
-git_commands = None  # imported by main() once the call is known to be a createJiraIssue
+gemba_block = None  # imported by main() once the call is known to be a createJiraIssue
 
 
 def ask(why):
-    git_commands.emit("ask", f"Gemba rule (issue fields): {why} Confirm the issue has its fix version, component"
+    gemba_block.emit("ask", f"Gemba rule (issue fields): {why} Confirm the issue has its fix version, component"
                              " and estimate (an Epic: due date). This comes from the Gemba Code plugin, not from Jira.")
 
 
@@ -195,7 +195,7 @@ def sentence(kind, found):
 
 def decide(event, args):
     cwd = event.get("cwd") or os.getcwd()
-    mine = git_commands.gemba_field(cwd, "Jira Project")
+    mine = gemba_block.gemba_field(cwd, "Jira Project")
     if not mine:  # no Gemba section, or none with a Jira Project: not a Gemba project
         return
     flat = lenient(args)
@@ -211,11 +211,11 @@ def decide(event, args):
     kind = issue.kind()
     found = problems(issue, kind)
     if found:
-        git_commands.emit("deny", sentence(kind, found))
+        gemba_block.emit("deny", sentence(kind, found))
 
 
 def main():
-    global git_commands
+    global gemba_block
     try:
         event = json.load(sys.stdin)
         args = create_arguments(event)
@@ -224,7 +224,7 @@ def main():
     if args is None:
         return
     try:
-        import git_commands
+        import gemba_block
     except ImportError:  # a crash here would not block: ask for any createJiraIssue call
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse", "permissionDecision": "ask",
