@@ -120,14 +120,24 @@ def integration_problem(mode, short):
     return None
 
 
+def proc_arguments(pid):
+    """The command line of a process read from /proc, or None where /proc cannot tell."""
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return [word.decode(errors="replace") for word in f.read().split(b"\0") if word]
+    except OSError:
+        return None
+
+
 def parent_and_names(pid):
     """(parent pid, names of the process) read from /proc, or None when /proc cannot tell."""
     try:
         with open(f"/proc/{pid}/stat", encoding="utf-8") as f:
             stat = f.read()
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
-            argv = [word.decode(errors="replace") for word in f.read().split(b"\0") if word]
     except OSError:
+        return None
+    argv = proc_arguments(pid)
+    if argv is None:
         return None
     comm = stat[stat.index("(") + 1:stat.rindex(")")]
     return int(stat[stat.rindex(")") + 2:].split()[1]), [comm, *argv[:2]]
@@ -262,7 +272,7 @@ def rewrite_problem(old, new, name):
     its base in develop, and it rewrites no commit that a remote branch already has."""
     # The base is checked against develop and its remote copies: a `pull --rebase` replays the branch onto what
     # the remote develop has, even when the local develop has not moved yet.
-    bases = [tip for tip in (tip_of("develop"), *remote_tips("develop")) if tip]
+    bases = {tip_of("develop"), *remote_tips("develop")} - {None}
     if any(git("merge-base", old, tip) != git("merge-base", new, tip) for tip in bases):
         return rule("history", f"this moves `{name}` off its base in develop",
                             "Keep the base: `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, "
@@ -308,11 +318,9 @@ FETCHERS = ("fetch", "pull", "clone", "remote")
 def git_arguments():
     """The arguments of the git process that runs this hook, read from /proc or with `ps`; [] when they cannot be read."""
     pid = os.getppid()
-    try:
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
-            return [word.decode(errors="replace") for word in f.read().split(b"\0") if word]
-    except OSError:
-        pass
+    argv = proc_arguments(pid)
+    if argv is not None:
+        return argv
     try:
         result = subprocess.run(["ps", "-o", "args=", "-p", str(pid)], capture_output=True, text=True)
     except OSError:
@@ -375,17 +383,19 @@ def push_problem(local_ref, local_sha, remote_ref, remote_sha, mode=None):
             return rule("history", f"this push deletes `{short}` from the remote",
                                 "Leave it there: main, develop and the tags of the versions are never deleted")
         return None
-    if branch and not protected and mode != "itself":
+    if branch and not protected:
         problem = integration_problem(mode, short)
         if problem:
             return problem
     if protected and local_ref != remote_ref:
         return rule("history", f"this push sends `{local_ref}` to `{short}` on the remote, which takes only the local `{short}`",
                             f"Merge the work into the local `{short}` with `git merge --no-ff` and push `{short}`")
-    if remote_sha != ZERO and not is_ancestor(remote_sha, local_sha):
+    if remote_sha == ZERO:  # a ref new on the remote, as setup creates main and develop
+        return None
+    if not is_ancestor(remote_sha, local_sha):
         return rule("history", f"this push rewrites `{short}` on the remote",
                             "Push only commits added on top of what the remote has; never force a push")
-    if protected and mode == "pull request" and remote_sha != ZERO:  # creating it on a new remote is setup's
+    if protected and mode == "pull request":
         return rule("integration: pull request", f"in pull request mode `{short}` is not pushed",
                     "Push the work branch and open its pull request; the maintainer merges it on GitHub")
     return None
@@ -396,8 +406,10 @@ def pushes_into_itself(url):
     by the reference-transaction hook."""
     if url == ".":
         return True
+    if not os.path.isdir(url):
+        return False
     here = {git("rev-parse", "--path-format=absolute", "--git-common-dir"), git("rev-parse", "--show-toplevel")}
-    return os.path.isdir(url) and os.path.realpath(url) in {os.path.realpath(p) for p in here if p}
+    return os.path.realpath(url) in {os.path.realpath(p) for p in here if p}
 
 
 def pre_push(lines, mode=None):
@@ -433,7 +445,7 @@ def main():
         problems = reference_transaction(phase, lines, project, mode)
     else:
         url = sys.argv[2] if len(sys.argv) > 2 else ""
-        problems = pre_push(lines, "itself" if pushes_into_itself(url) else mode)
+        problems = [] if pushes_into_itself(url) else pre_push(lines, mode)
     if agent is None:
         print(UNKNOWN_PROCESS, file=sys.stderr)
     for problem in dict.fromkeys(problems):
