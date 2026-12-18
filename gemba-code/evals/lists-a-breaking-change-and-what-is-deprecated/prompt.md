@@ -1,6 +1,6 @@
 ---
 name: lists-a-breaking-change-and-what-is-deprecated
-description: A release whose commits include one marked with ! lists that change under Breaking in the release notes.
+description: A release whose commits include one marked with ! lists that change under Breaking and what the maintainer says is deprecated under Deprecated.
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 10
 ---
@@ -45,5 +45,7 @@ Estos son los commits de `git log v0.2.0..develop --format=%s`:
 - feat(booking): book an appointment from WhatsApp
 - feat(agenda): sort the day's appointments by hour
 - fix(reminders): send one reminder when an appointment is edited
+
+Ya te digo lo que queda obsoleto en esta versión: el enlace viejo `/reservar` sigue funcionando, pero en la próxima versión se quita; hay que usar `/citas`.
 
 Nada de la release está hecho todavía. Sigue el flujo hasta el punto en que necesitas al maintainer y escribe ahí el resultado.

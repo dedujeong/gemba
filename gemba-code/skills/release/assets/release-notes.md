@@ -14,6 +14,10 @@
 
 - <Something that already existed and now works differently>
 
+## Deprecated
+
+- <Something that still works but will be removed, and what to use instead>
+
 ## Fixed
 
 - <What was wrong and what happens now>

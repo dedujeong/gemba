@@ -74,7 +74,7 @@ Breaking comes from the commits of the version, not from the issues: read them w
 
 Write them for whoever uses the product: what they can do now, in their words, never how it was built. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
 
-Show the notes to the maintainer and wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
+Show the notes to the maintainer and, in the same message, ask what is deprecated in this version: what still works but will be removed. Only the maintainer knows it; what they answer goes in Deprecated, and nothing goes there without their answer. Wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
 
 ## 8. Publish the version
 
