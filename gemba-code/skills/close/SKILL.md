@@ -34,7 +34,7 @@ Read the issue with Read an issue (`getJiraIssue`). Only an issue in Review is c
    4. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`.
    5. When the script says the issue never entered the state, log nothing and say so.
    6. Tell the person the time you logged, so they can correct it.
-5. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
+5. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`). Then move its Epic, as in `../../references/epic-moves.md`.
 
 ## 3. Close an Epic
 
@@ -48,7 +48,7 @@ A Spike is never merged: its work is not code for `develop`, its answer is the f
 2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. When the maintainer declines it, stop there: do not retry it with another command, and leave the findings page, the time and the Spike as they are.
 3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
-5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
+5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`). Then move its Epic, as in `../../references/epic-moves.md`.
 
 ## 5. Close in pull request mode
 
@@ -59,7 +59,7 @@ When `Integration` is `pull request`, the maintainer merges the pull request on 
   1. `git switch develop` and `git pull origin develop`, which bring in the merge commit the maintainer made.
   2. Delete the local branch: `git branch -d <branch>`. Delete the remote one with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`).
   3. Log the real time worked in Review, as in section 2 (`addOrEditJiraIssueWorklog`).
-  4. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
+  4. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`). Then move its Epic, as in `../../references/epic-moves.md`.
 
 Without the GitHub CLI or the remote, say that the state of the pull request could not be checked, and do not move the issue to Done.
 
@@ -88,6 +88,6 @@ Otherwise, in this order:
    When `Integration` is `pull request`, after the local branch is deleted, or when the branch is only on the remote: when `gh pr view` said its pull request is `OPEN`, close it without merging it, with the reason as its comment, `gh pr close <branch> --comment "<reason>"` (never `gh pr merge`); with no pull request, or one already closed, close nothing and go on. Then delete the remote branch with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`); the hook asks before that push.
 3. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
 4. The comment. Leave on the issue the comment of the `Cancelled` template of `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`): its `Reason`, and `Replaced by` or `Discarded` only when the request gives them.
-5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`).
+5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`). Then, when it is not an Epic, move its Epic, as in `../../references/epic-moves.md`.
 
 Tell the person what was done: the time logged, the branch deleted or that there was none, and the comment left.
