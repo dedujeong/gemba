@@ -32,7 +32,7 @@ An Epic has no branch: there is nothing to merge, push or delete. Only move it t
 A Spike is never merged: its work is not code for `develop`, its answer is the findings page. Do not run `git merge` and do not push. In this order:
 
 1. Remove its worktree: `git worktree remove .claude/worktrees/<KEY>-<slug>`.
-2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`.
+2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. When the maintainer declines it, stop there: do not retry it with another command, and leave the findings page, the time and the Spike as they are.
 3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
 5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
@@ -55,8 +55,8 @@ Without the GitHub CLI or the remote, say that the state of the pull request cou
 Only when the maintainer asks to cancel the issue (cancela, cancel, descarta); asked to close it, close it as in section 2, even when it could be cancelled. A cancelled issue is never merged and never pushed into `develop`. Read the issue with Read an issue (`getJiraIssue`), then, in this order:
 
 1. The reason. Take it from the request; when the request gives none, ask for it and cancel nothing until it is given, since it is the required field of the comment.
-2. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
-3. The branch. When the issue has a branch (`git branch --list '<type>/<KEY>-*'`), delete it without merging, forced because its commits are not in `develop`: `git switch develop` when it is the current branch, then `git branch -D <branch>`. For a Spike, first remove its worktree with `git worktree remove --force .claude/worktrees/<KEY>-<slug>`. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. An issue with no branch deletes nothing.
+2. The branch. When the issue has a branch (`git branch --list '<type>/<KEY>-*'`), delete it without merging, forced because its commits are not in `develop`: `git switch develop` when it is the current branch, then `git branch -D <branch>`. For a Spike, first remove its worktree with `git worktree remove .claude/worktrees/<KEY>-<slug>`, never with `--force`: when git refuses because the worktree has changes, say so and stop, without deleting or moving anything. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. When the maintainer declines it, the issue is not cancelled: do not retry the deletion with another command (`git update-ref -d`, an alias, a script), log no time, leave no comment, do not move it, and say that it stays in its state with its branch. An issue with no branch deletes nothing.
+3. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
 4. The comment. Leave on the issue the comment of the `Cancelled` template of `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`): its `Reason`, and `Replaced by` or `Discarded` only when the request gives them.
 5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`).
 
