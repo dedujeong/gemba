@@ -1,6 +1,7 @@
 """At session start, a project with setup whose git hooks are not installed is told that the rules are not checked."""
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,10 @@ class GitHooksAtSessionStart(unittest.TestCase):
             f.write(GEMBA)
 
     def warning(self):
-        return run_session_start(ROOT, self.project).replace(read_context(ROOT), "")
+        """The git hooks section of what the session start says, or "" without one."""
+        text = run_session_start(ROOT, self.project).replace(read_context(ROOT), "")
+        match = re.search(r"^## Gemba: git hooks\n.*?(?=^## |\Z)", text, re.M | re.S)
+        return match.group(0) if match else ""
 
     def test_a_project_without_the_git_hooks_is_told_and_setup_is_proposed(self):
         self.gemba()
