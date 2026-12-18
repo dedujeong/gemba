@@ -30,5 +30,20 @@ class KeepsTheRulesThatHoldWithoutASkill(unittest.TestCase):
             self.assertIn(mark, context, rule)
 
 
+# Rules that apply only inside a skill, each by a mark of its text and the skill that already holds it.
+RULES_OF_ONE_SKILL = {
+    "the findings page of a Spike": ("Rough draft", "implement"),
+    "the steps to publish a version": ("claude plugin tag", "release"),
+}
+
+
+class LeavesToEachSkillItsOwnRules(unittest.TestCase):
+    def test_each_rule_lives_in_its_skill_and_not_in_the_method_context(self):
+        context = read("references", "context.md")
+        for rule, (mark, skill) in RULES_OF_ONE_SKILL.items():
+            self.assertIn(mark, read("skills", skill, "SKILL.md"), rule)
+            self.assertNotIn(mark, context, rule)
+
+
 if __name__ == "__main__":
     unittest.main()
