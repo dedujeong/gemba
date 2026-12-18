@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_confirm_push_hook import git, make_repo  # noqa: E402
+from test_confirm_push_hook import decision, git, make_repo  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "hooks", "transition_rules.py")
@@ -46,17 +46,17 @@ def run_hook(repo, call, transcript=None):
     return subprocess.run([sys.executable, SCRIPT], input=json.dumps(event), cwd=repo, capture_output=True, text=True)
 
 
-def decision(result):
-    if not result.stdout.strip():
-        return None
-    return json.loads(result.stdout)["hookSpecificOutput"]
-
-
 class HookCase(unittest.TestCase):
     def setUp(self):
         self.repo = make_repo()
         self.addCleanup(shutil.rmtree, self.repo)
-        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init")
+        self.commit()
+
+    def commit(self):
+        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "c")
+
+    def publish(self):
+        git(self.repo, "update-ref", "refs/remotes/origin/develop", "develop")
 
     def branch(self, name):
         git(self.repo, "branch", name)
@@ -155,17 +155,11 @@ class DoneWithTheBranchAlive(HookCase):
 
     def test_passes_done_once_the_branch_is_deleted(self):
         self.branch("bug/ABC-12-another-issue")
-        git(self.repo, "update-ref", "refs/remotes/origin/develop", "develop")
+        self.publish()
         self.assertIsNone(self.check(by_name("ABC-1", "to Done")))
 
 
 class DoneWithDevelopUnpushed(HookCase):
-    def commit(self):
-        git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "more")
-
-    def publish(self):
-        git(self.repo, "update-ref", "refs/remotes/origin/develop", "develop")
-
     def test_denies_done_while_develop_has_commits_not_pushed(self):
         self.publish()
         self.commit()

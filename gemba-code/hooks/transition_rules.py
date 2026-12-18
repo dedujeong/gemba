@@ -85,17 +85,23 @@ def last_read_type(transcript, key):
                 if key not in raw or "issuetype" not in raw:
                     continue
                 try:
-                    texts = list(result_texts(json.loads(raw)))
+                    texts = result_texts(json.loads(raw))
                 except ValueError:
                     continue
                 for text in texts:
                     try:
-                        found = next(reversed(list(issue_types(json.loads(text), key))), found)
+                        for kind in issue_types(json.loads(text), key):
+                            found = kind
                     except ValueError:
                         continue
     except (OSError, TypeError):
         return ""
     return found
+
+
+def rule(decision, body):
+    """Prints the decision with the wording every transition rule shares."""
+    gemba_block.emit(decision, f"Gemba rule (transitions): {body} This comes from the Gemba Code plugin, not from Jira.")
 
 
 def decide(event, args):
@@ -104,22 +110,20 @@ def decide(event, args):
     if not mine:
         return
     key = str(args.get("issueIdOrKey") or "").strip().upper()
+    ours = key.startswith(mine.upper() + "-")
     state = target(args)
-    if key.isdigit() or (not state and key.startswith(mine.upper() + "-")):
-        gemba_block.emit("ask", f"Gemba rule (transitions): the move of {key} gives the issue by its id or the"
-                                " transition by its id, so the hook cannot compare it with git. Use the key and"
-                                " `transitionName`, as jira-calls.md writes the call. This comes from the Gemba Code"
-                                " plugin, not from Jira.")
+    if key.isdigit() or (ours and not state):
+        rule("ask", f"the move of {key} gives the issue or the transition by its id, so the hook cannot compare it"
+                    " with git. Use the key and `transitionName`, as jira-calls.md writes the call.")
         return
-    if not key.startswith(mine.upper() + "-"):
+    if not ours:
         return
     if state == "implement" and not branches_of(cwd, key):
         if last_read_type(event.get("transcript_path"), key).lower() == "epic":
             return
-        gemba_block.emit("ask", f"Gemba rule (transitions): {key} has no branch `<type>/{key}-<slug>`, and an issue"
-                                " enters Implement when its branch is created from develop. Create the branch first;"
-                                " confirm only if the issue is an Epic, which has no branch. This comes from the Gemba"
-                                " Code plugin, not from Jira.")
+        rule("ask", f"{key} has no branch `<type>/{key}-<slug>`, and an issue enters Implement when its branch is"
+                    " created from develop. Create the branch first; confirm only if the issue is an Epic, which has"
+                    " no branch.")
     elif state == "done":
         deny_done(cwd, key)
 
@@ -127,16 +131,13 @@ def decide(event, args):
 def deny_done(cwd, key):
     alive = branches_of(cwd, key)
     if alive:
-        gemba_block.emit("deny", f"Gemba rule (transitions): the branch {', '.join(alive)} of {key} still exists, and an"
-                                 " issue is Done when its branch is merged into develop, pushed and deleted. Close it"
-                                 " first; then move it to Done. This block comes from the Gemba Code plugin, not from"
-                                 " Jira.")
+        rule("deny", f"the branch {', '.join(alive)} of {key} still exists, and an issue is Done when its branch is"
+                     " merged into develop, pushed and deleted. Close it first; then move it to Done.")
         return
     why = unpushed_develop(cwd)
     if why:
-        gemba_block.emit("deny", f"Gemba rule (transitions): {why}, and an issue is Done when its merge into develop"
-                                 f" is pushed. Push develop first; then move {key} to Done. This block comes from the"
-                                 " Gemba Code plugin, not from Jira.")
+        rule("deny", f"{why}, and an issue is Done when its merge into develop is pushed. Push develop first; then"
+                     f" move {key} to Done.")
 
 
 def unpushed_develop(cwd):
