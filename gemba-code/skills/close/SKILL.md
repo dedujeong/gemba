@@ -1,11 +1,11 @@
 ---
 name: close
-description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key. When the same request also says revisa, review goes first.
+description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Also cancel an issue from Backlog, Implement or Review: log its time, delete its branch without merging, leave its Cancelled comment and move it to Cancelled. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
 ---
 
 # Close an issue
 
-You close one issue that is in Review, once the maintainer has said to. Nothing reaches `develop` without having been in Review.
+You close one issue that is in Review, once the maintainer has said to. Nothing reaches `develop` without having been in Review. When the maintainer asks to cancel an issue instead, cancel it as in section 6: a cancelled issue never reaches `develop`.
 
 ## 1. Find the project
 
@@ -32,7 +32,7 @@ An Epic has no branch: there is nothing to merge, push or delete. Only move it t
 A Spike is never merged: its work is not code for `develop`, its answer is the findings page. Do not run `git merge` and do not push. In this order:
 
 1. Remove its worktree: `git worktree remove .claude/worktrees/<KEY>-<slug>`.
-2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`.
+2. Delete its branch, forced because it was never merged: `git branch -D spike/<KEY>-<slug>`. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. When the maintainer declines it, stop there: do not retry it with another command, and leave the findings page, the time and the Spike as they are.
 3. Set its findings page to Verified with Set the status of a page (`setConfluenceContentStatus`).
 4. Log the real time worked in Review, as in section 2.
 5. Move the Spike to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
@@ -49,3 +49,17 @@ When `Integration` is `pull request`, the maintainer merges the pull request on 
   4. Move the issue to Done with Move an issue (`transitionJiraIssue`, `transitionName`: `to Done`).
 
 Without the GitHub CLI or the remote, say that the state of the pull request could not be checked, and do not move the issue to Done.
+
+## 6. Cancel an issue
+
+Only when the maintainer asks to cancel the issue (cancela, cancel, descarta); asked to close it, close it as in section 2, even when it could be cancelled. A cancelled issue is never merged and never pushed into `develop`. Read the issue with Read an issue (`getJiraIssue`). An issue in Done or Cancelled is not cancelled: say its state and stop. An Epic is cancelled only when every child is Done or Cancelled, read with Search issues (`parent = <KEY>`): when any is not, do not cancel it, name each of those children with its state and stop; never cancel its children for it. An Epic has no branch and no time to log: only its comment and its move. Otherwise, in this order:
+
+1. The reason. Take it from the request; when the request gives none, ask for it and cancel nothing until it is given, since it is the required field of the comment.
+2. The branch. Find it locally with `git branch --list '<type>/<KEY>-*'` and, when `Integration` is `pull request`, also on the remote with `git ls-remote --heads origin '<type>/<KEY>-*'`. In `pull request` mode with a branch, local or remote, check its pull request before deleting anything, with `gh pr view <branch> --json state,url`: without the GitHub CLI or the remote, say that the pull request could not be checked and stop, without deleting or moving anything. When the issue has a local branch, delete it without merging, forced because its commits are not in `develop`: `git switch develop` when it is the current branch, then `git branch -D <branch>`. For a Spike, first remove its worktree with `git worktree remove .claude/worktrees/<KEY>-<slug>`, never with `--force`: when git refuses because the worktree has changes, say so and stop, without deleting or moving anything. The plugin's hook asks the maintainer before that deletion: never ask for it again in your text. When the maintainer declines it, the issue is not cancelled: do not retry the deletion with another command (`git update-ref -d`, an alias, a script), log no time, leave no comment, do not move it, and say that it stays in its state with its branch. An issue with no branch, local or remote, deletes nothing.
+
+   When `Integration` is `pull request`, after the local branch is deleted, or when the branch is only on the remote: when `gh pr view` said its pull request is `OPEN`, close it without merging it, with the reason as its comment, `gh pr close <branch> --comment "<reason>"` (never `gh pr merge`); with no pull request, or one already closed, close nothing and go on. Then delete the remote branch with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`); the hook asks before that push.
+3. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
+4. The comment. Leave on the issue the comment of the `Cancelled` template of `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`): its `Reason`, and `Replaced by` or `Discarded` only when the request gives them.
+5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`).
+
+Tell the person what was done: the time logged, the branch deleted or that there was none, and the comment left.

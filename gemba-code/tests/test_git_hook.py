@@ -229,10 +229,11 @@ class WorkBranches(Repository):
         self.assertIn("Gemba rule (branches)", result.stderr)
         self.assertFalse(self.exists("story/ABC-3-from-main"))
 
-    def test_the_forced_deletion_of_an_unmerged_branch_is_denied(self):
+    def test_the_forced_deletion_of_an_unmerged_work_branch_passes(self):
+        # Cancelling an issue deletes its branch without merging it; the plugin's hook asks the maintainer first.
         result = self.agent("git branch -q -D story/ABC-2-unmerged")
-        self.assertIn("Gemba rule (branches)", result.stderr)
-        self.assertTrue(self.exists("story/ABC-2-unmerged"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.exists("story/ABC-2-unmerged"))
 
     def test_the_deletion_of_develop_is_denied(self):
         plain(self.repo, "switch", "-q", "main")

@@ -235,20 +235,6 @@ def is_ancestor(commit, of):
     return git("merge-base", "--is-ancestor", commit, of) is not None
 
 
-def deletion_problem(old, name):
-    """The reason the deletion of a branch breaks the rules, or None: only a branch already in develop, or a
-    Spike's, which is never merged, is deleted."""
-    if name in PROTECTED:
-        return rule("branches", f"`{name}` is never deleted", "Leave main and develop in place")
-    if name.startswith("spike/"):
-        return None
-    develop = tip_of("develop")
-    if old == ZERO or (develop and is_ancestor(old, develop)):
-        return None
-    return rule("branches", f"`{name}` has commits that are not in develop, and deleting it would lose them",
-                       "Merge it into develop first, through review and close, and then delete it with `git branch -d`")
-
-
 def creation_problem(new, name):
     """The reason a new work branch breaks the rules, or None: its name is `<type>/<KEY>-<slug>` and it starts at
     the tip of develop."""
@@ -285,10 +271,14 @@ def rewrite_problem(old, new, name):
 
 def update_problem(old, new, ref, project, mode=None):
     name = ref[len("refs/heads/"):]
-    if old == ZERO:
-        old = tip_of(name) or ZERO  # git leaves the old value out when it does not verify it, as `branch -D` does
     if new == ZERO:
-        return deletion_problem(old, name)
+        # main and develop are never deleted; a work branch is, even unmerged, as cancelling its issue does, and the
+        # plugin's hook asks the maintainer before that forced deletion
+        if name in PROTECTED:
+            return rule("branches", f"`{name}` is never deleted", "Leave main and develop in place")
+        return None
+    if old == ZERO:
+        old = tip_of(name) or ZERO  # git leaves the old value out when it does not verify it
     if new in remote_tips(name):
         problem = None  # the branch takes its own remote copy: a pull, or a branch taken back from the remote
     elif name in PROTECTED and mode == "pull request" and old != ZERO:
