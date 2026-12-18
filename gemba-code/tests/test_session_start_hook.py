@@ -76,6 +76,28 @@ class SessionStart(unittest.TestCase):
         self.assertEqual(os.listdir(self.project), ["CLAUDE.md"])
 
 
+class WithAnIncompleteGembaBlock(unittest.TestCase):
+    def setUp(self):
+        self.project = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.project)
+
+    def test_loads_the_context_and_names_the_missing_field(self):
+        write_claude_md(self.project, BLOCK.replace("- Jira Site: taller.atlassian.net\n", ""))
+        output = run_session_start(ROOT, self.project)
+        self.assertIn("# Gemba method", output)
+        self.assertRegex(output, r"Missing[^\n]*`Jira Site`[^\n]*`setup`")
+
+    def test_names_every_missing_field(self):
+        write_claude_md(self.project, "## Gemba\n\n- Jira Project: TALLER\n")
+        output = run_session_start(ROOT, self.project)
+        for field in ("Jira Site", "Confluence Space", "Integration", "Language"):
+            self.assertIn("`%s`" % field, output.split("Missing", 1)[1])
+
+    def test_a_complete_block_names_nothing_missing(self):
+        write_claude_md(self.project, BLOCK)
+        self.assertNotIn("Missing", run_session_start(ROOT, self.project))
+
+
 class WithoutAGembaBlock(unittest.TestCase):
     def setUp(self):
         self.project = tempfile.mkdtemp()
