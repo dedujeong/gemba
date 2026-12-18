@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, "skills", "implement", "scripts", "state_time.py")
+SCRIPT = os.path.join(ROOT, "scripts", "state_time.py")
 
 
 def move(created, source, target):

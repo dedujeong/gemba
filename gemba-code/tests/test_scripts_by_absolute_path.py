@@ -38,4 +38,4 @@ class ScriptsByAbsolutePath(unittest.TestCase):
                 continue
             for call in re.findall(r"`python3 ([^`\s]+)", skill(name)):
                 with self.subTest(skill=name, call=call):
-                    self.assertTrue(call.startswith("${CLAUDE_SKILL_DIR}/") or call.startswith("<path"), call)
+                    self.assertTrue(call.startswith(("${CLAUDE_SKILL_DIR}/", "${CLAUDE_PLUGIN_ROOT}/", "<path")), call)
