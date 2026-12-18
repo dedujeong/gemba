@@ -73,7 +73,7 @@ Show the notes to the maintainer and wait for their confirmation before step 2 o
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
 1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
-2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done.
+2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit with the message of the Bump line, with `vX.Y.Z` and `<plugin>` filled in. That message is how a later run knows the bump is done.
    - With `Changelog: CHANGELOG.md`, add the confirmed notes of section 7 to the changelog first: write them in a temporary file outside the repository (`mktemp`) and run `python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>`, which creates the file from `assets/changelog.md` when it does not exist. `CHANGELOG.md` goes in the same bump commit.
    - With `Changelog: none`, the notes go only to the GitHub release of step 7: no changelog file is written or created.
 3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
@@ -103,7 +103,7 @@ A release can stop halfway: a push refused, a test red, a call to Jira that fail
 
 Every run, before step 1, find where the release is, so it goes on from the first pending step and never repeats one that is done:
 
-- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag>`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
+- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag> --bump-message "<the Bump line, filled in>"`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
 - GitHub: the release exists when `gh release view <tag>` finds it.
 - Jira: the fix version is released when List the versions gives `released: true`; the Task's state says which moves are left.
 
