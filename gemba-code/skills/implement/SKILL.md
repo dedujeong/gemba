@@ -113,7 +113,10 @@ A commit not yet pushed that has to be rebuilt, not only corrected (split, reord
 
 1. Run `GIT_SEQUENCE_EDITOR="sed -i.bak 's/^pick <sha>/edit <sha>/'" git rebase -i --keep-base --exec "<Tests>" develop`, with `<sha>` the hash of the commit exactly as `git log --oneline` shows it and `<Tests>` the `Tests` command of the block, with any double quote in it escaped, which runs after each commit so every commit of the branch stays green. With `Tests` `none`, say that the project has no suite and leave out `--exec`.
 2. Check with `git status` that the rebase stopped at that commit: when it ran to the end, the hash did not match and nothing was rebuilt.
-3. When the rebase stops at the commit, rebuild it: `git reset HEAD~1` and new commits to split it, or `git commit --amend -m "<message>"` to change its message; never `reword`, which opens an editor. `--exec` tests only the last commit of the stop: run `<Tests>` yourself after each earlier commit you make there.
+3. When the rebase stops at the commit, rebuild it. To change its message, `git commit --amend -m "<message>"`; never `reword`, which opens an editor. To split it, in this order:
+   1. `git reset HEAD~1`.
+   2. For each new commit but the last: `git add` its files and `git commit`, and only then test that commit alone, since `--exec` tests only the last commit of the stop: `git stash push --include-untracked`, `<Tests>`, `git stash pop`.
+   3. `git add` and `git commit` the last one; `--exec` tests it when the rebase continues.
 4. Then run `git rebase --continue`. When a commit fails its tests, the rebase stops there: fix it before continuing.
 
 A correction is still folded with `git commit --fixup` and `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, which keeps the base even when `develop` moved.
