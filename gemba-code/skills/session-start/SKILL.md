@@ -15,7 +15,7 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `La
 
 Run `python3 ${CLAUDE_SKILL_DIR}/scripts/latest_handoff.py` in the project. It prints the path of the most recent handoff of `.gemba/sessions`, found from the main working tree, and prints nothing when there is none. Read that file with Read, and tell the person which handoff it is, by the date and time in its name, so they notice if it is an old one.
 
-If there is no handoff, say so, propose nothing and stop: the person decides where to start.
+If there is no handoff, say so in one line and stop: the person decides where to start. Propose nothing: no example, option or command (such as taking an issue or declaring work), and no question about what the last session did.
 
 ## 3. Check it against now
 
