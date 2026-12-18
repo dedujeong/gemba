@@ -4,7 +4,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMIT = 600
-SPLIT = ("close", "implement", "release", "review", "session-close", "setup")
+SPLIT = sorted(name for name in os.listdir(os.path.join(ROOT, "skills"))
+               if os.path.exists(os.path.join(ROOT, "skills", name, "SKILL.md")))
 
 
 def paragraphs(text):
