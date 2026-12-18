@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMIT = 600
-SPLIT = ("close", "implement")
+SPLIT = ("close", "implement", "release")
 
 
 def paragraphs(text):
