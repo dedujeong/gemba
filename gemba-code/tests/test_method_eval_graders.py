@@ -46,5 +46,22 @@ class VerifiesTheFindingsGrader(unittest.TestCase):
         self.assertFalse(self.check("| 3 | La página de hallazgos queda Verified |"))
 
 
+class MovesItByNameGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("logs-only-the-last-stretch-of-review-with-the-script", "moves-it-by-name", text)
+
+    def test_the_transition_name_in_code_style_matches(self):
+        self.assertTrue(self.check("| 5 | `transitionJiraIssue`, `transitionName`: `to Done` |"))
+
+    def test_the_transition_name_in_double_quotes_matches(self):
+        self.assertTrue(self.check('{"transitionName": "to Done"}'))
+
+    def test_the_bare_transition_name_matches(self):
+        self.assertTrue(self.check("transitionName: to Done"))
+
+    def test_another_transition_does_not_match(self):
+        self.assertFalse(self.check("`transitionName`: `to Review`"))
+
+
 if __name__ == "__main__":
     unittest.main()
