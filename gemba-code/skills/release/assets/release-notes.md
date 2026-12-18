@@ -2,6 +2,10 @@
 
 <One or two sentences: what this version lets someone do that they could not do before.>
 
+## Breaking
+
+- <What stops working for whoever integrates the product, and what to do about it>
+
 ## Added
 
 - <New thing the person can do, starting with a verb>
@@ -9,6 +13,10 @@
 ## Changed
 
 - <Something that already existed and now works differently>
+
+## Deprecated
+
+- <Something that still works but will be removed, and what to use instead>
 
 ## Fixed
 
