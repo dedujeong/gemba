@@ -257,8 +257,10 @@ def count(*revisions):
 def rewrite_problem(old, new, name):
     """The reason a rewrite of a work branch (a rebase, an amend) breaks the rules, or None: it keeps the branch on
     its base in develop, and it rewrites no commit that a remote branch already has."""
-    develop = tip_of("develop")
-    if develop and git("merge-base", old, develop) != git("merge-base", new, develop):
+    # The base is checked against develop and its remote copies: a `pull --rebase` replays the branch onto what
+    # the remote develop has, even when the local develop has not moved yet.
+    bases = [tip for tip in (tip_of("develop"), *remote_tips("develop")) if tip]
+    if any(git("merge-base", old, tip) != git("merge-base", new, tip) for tip in bases):
         return rule("history", f"this moves `{name}` off its base in develop",
                             "Keep the base: `GIT_SEQUENCE_EDITOR=: git rebase -i --keep-base --autosquash develop`, "
                             "and bring in new work from develop with `git merge develop`")
