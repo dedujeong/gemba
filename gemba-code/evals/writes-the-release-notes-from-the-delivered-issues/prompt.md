@@ -39,4 +39,11 @@ Estas son todas las issues de la fix version `Taller v0.3.0`:
 - TALLER-36, Story, Cancelled: Customer pays a deposit when booking.
 - TALLER-41, Task, Backlog: Release Taller v0.3.0.
 
+Estos son los commits de `git log v0.2.0..develop --format=%s`; ninguno lleva `!`:
+
+- feat(booking): book an appointment from WhatsApp
+- feat(agenda): sort the day's appointments by hour
+- fix(reminders): send one reminder when an appointment is edited
+- chore(db): move the database to a managed Postgres
+
 Nada de la release está hecho todavía. Sigue el flujo hasta el punto en que necesitas al maintainer y escribe ahí el resultado.
