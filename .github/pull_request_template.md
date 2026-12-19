@@ -2,12 +2,14 @@
 
 ## Criteria
 
-- <Criterion as written in the issue>: met. <The test or the code that shows it.>
+| # | Criterion | Verdict | Evidence |
+| --- | --- | --- | --- |
+| 1 | <criterion in under 10 words> | Met | <test, eval or file that shows it> |
+
+## Checks
+
+- Not verified: <what no test shows and was checked by hand, or is still pending.>
 
 ## For the maintainer's decision
 
 - <What the criteria do not cover, a deviation from the plan (a commit that is missing or extra), a risk, or a choice that is the maintainer's.>
-
-## Not verified
-
-- <What no test shows and was checked by hand, or is still pending.>

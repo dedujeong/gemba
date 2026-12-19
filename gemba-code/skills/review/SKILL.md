@@ -67,22 +67,28 @@ If a criterion is not met, a new file is outside the layout or a test fails afte
    4. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`.
    5. When the script says the issue never entered the state, log nothing and say so.
    6. Tell the person the time you logged, so they can correct it.
+4. Report as in "The report of a review that does not pass" of `../../references/review-report.md`: its Next step is the work in Implement.
 
 ## 5. Open the pull request
 
 Only when `Integration` is `pull request` and every criterion is met, so the review comes out clean. In `merge` mode, go on to section 6. An unmet criterion went back to Implement in section 4 and nothing is pushed; an Epic or a Spike never opens a pull request.
 
 1. Push the branch: `git push -u origin <branch>`. If this branch already has an open pull request (`gh pr list --head <branch> --state open --json url`), the push updates it: do not open another, give its link in the report and skip the next two steps.
-2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`: under Criteria, the verdict and evidence of each criterion from section 3; under For the maintainer's decision, what the criteria do not cover, a new file the layout does not cover with the `## Code layout` line proposed for it, the findings of the code reviews and what was done with each, and any commit of the comparison that is missing or extra; under Not verified, what no test shows. Remove a section that has nothing; Criteria always has content. Delete the file afterwards.
+2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`, with its headings in English exactly as the asset has them, and delete the file afterwards. Remove a section that has nothing; Criteria always has content.
+   - Under Criteria, the table of "The report of a close" of `../../references/review-report.md`, one row per criterion with its verdict and evidence from section 3.
+   - Under For the maintainer's decision, what the criteria do not cover, a new file the layout does not cover with the `## Code layout` line proposed for it, the findings of the code reviews and what was done with each, and any commit of the comparison that is missing or extra.
+   - Under Checks, after Criteria, `Not verified:` and what no test shows.
 3. Open the pull request: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>" --body-file <file>`. The title is the issue's key and its Summary exactly as in Jira.
 
 Without the GitHub CLI or the remote, write the commands and the body you would use and say that nothing was pushed.
 
 ## 6. Report and stop
 
-If every criterion is met, report the result of the review: the verdict of each criterion and the commit comparison, and in `pull request` mode the link of the pull request and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+If every criterion is met, report as in "The report of a clean review" of `../../references/review-report.md`, with no table; when the same request also says to close the issue, `close` reports it, with the table.
 
-The report always ends with Not verified, in `merge` mode too: what no test shows, whether it was checked by hand or is still pending, as the pull request says it in `pull request` mode. When there is nothing, say so in one line. Say that something passes or is met only of what was run in this review; anything not run is named there as not verified, never as done.
+In `pull request` mode, the table lives in the body of the pull request and is not repeated in the report: give the link of the pull request, the Next step and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+
+Checks always names Not verified, after the table when there is one, in `merge` mode too: what no test shows, whether it was checked by hand or is still pending, as the pull request says it in `pull request` mode. When there is nothing, say so in one line. Say that something passes or is met only of what was run in this review; anything not run is named there as not verified, never as done.
 
 ## 7. Review an Epic
 
