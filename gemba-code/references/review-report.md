@@ -26,3 +26,11 @@ When an issue closes, its report has these parts, in this order:
 - One row per criterion of a Story, or per point of the Done when of a Task, a Bug or a Spike, numbered from 1. The Verdict is `Met`, or `Not met: <what it lacks>`.
 - The Evidence is only the name of the test, eval or file, never a sentence.
 - `close` takes each verdict and its evidence from the review. When the review ran in another session, read the criteria with Read an issue and take the evidence from the commits and tests of the branch.
+
+## The report of a review that does not pass
+
+When a criterion is not met, a new file is outside the layout or a test fails, the issue goes back to Implement and the report has no table:
+
+- Each criterion that is not met, with what it lacks; the file outside the layout and where it should go; or the test that fails.
+- The time logged in Review.
+- **Next step:** <one line: what to fix in Implement, naming the criterion, the file or the test>
