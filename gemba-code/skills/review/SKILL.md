@@ -67,6 +67,7 @@ If a criterion is not met, a new file is outside the layout or a test fails afte
    4. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`.
    5. When the script says the issue never entered the state, log nothing and say so.
    6. Tell the person the time you logged, so they can correct it.
+4. Report as in "The report of a review that does not pass" of `../../references/review-report.md`: its Next step is the work in Implement.
 
 ## 5. Open the pull request
 
