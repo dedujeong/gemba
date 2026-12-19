@@ -156,6 +156,7 @@ So a collaborator can work and only what the maintainer approves reaches `develo
 
 - Collaborator: invite the GitHub user the person names, with write permission: `gh api --method PUT repos/<owner>/<repo>/collaborators/<user> -f permission=push`. When they named none, ask for it. When `gh api repos/<owner>/<repo>/collaborators/<user>` already answers without error, it is a collaborator: change nothing.
 - Rules: create the ruleset of `assets/ruleset.json` with `gh api --method POST repos/<owner>/<repo>/rulesets --input ${CLAUDE_SKILL_DIR}/assets/ruleset.json`; never write a ruleset by hand. With it `develop` and `main` change only through a pull request the code owner approves, merged with a merge commit. The maintainer, as admin, merges their own pull requests without approval, always through a pull request.
+- Code owner: write `.github/CODEOWNERS` with the single line `* @<login>`, the login `gh api user --jq .login` prints, so the maintainer owns the whole repository. When a `CODEOWNERS` already exists in `.github/`, at the root or in `docs/`, leave it as it is and say whom it names. Say that GitHub applies it once it is committed in `develop` and `main`.
 
 If you cannot run commands, put the commands in the reply and say that they were not run.
 
