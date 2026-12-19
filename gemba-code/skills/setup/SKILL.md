@@ -150,11 +150,24 @@ The commit, branch and push rules of the method are checked by git itself, so th
 
 If you cannot run commands, put the command in the reply and say that it was not run.
 
-## 13. Report
+## 13. Set up the GitHub repository for collaborators
+
+So a collaborator can work and only what the maintainer approves reaches `develop` and `main`. Only when the `Integration` of the block is `pull request` and `origin` is a GitHub repository; in `merge` mode, with no `origin` or with another host, do nothing and say so. Read the repository as in section 11.
+
+- Admin permission: first read `gh api repos/<owner>/<repo> --jq .permissions.admin`. When it prints `false`, or the invitation or the ruleset fails with 403 or 404, invite and create nothing, do not retry and give no command for them. Tell the maintainer what to do and where, which needs admin permission: the collaborator in Settings > Collaborators and the rules in Settings > Rules > Rulesets of the repository on GitHub. The report counts them as not configured. `CODEOWNERS` is a local file and is still written.
+- Collaborator: invite the GitHub user the person names, with write permission: `gh api --method PUT repos/<owner>/<repo>/collaborators/<user> -f permission=push`. When they named none, ask for it. When `gh api repos/<owner>/<repo>/collaborators/<user>` already answers without error, it is a collaborator: change nothing.
+- Existing rules: first read the rules of `develop` and `main`, with `gh api repos/<owner>/<repo>/rules/branches/<branch>` and `gh api repos/<owner>/<repo>/branches/<branch>/protection`. A list that is not empty, or a protection that answers without error, means the branch already has rules: create nothing, change none of them, and say what to review in them: a pull request required, the code owner's review, the merge commit as the only method and the maintainer's bypass.
+- Rules: when neither branch has rules, create the ruleset of `assets/ruleset.json` with `gh api --method POST repos/<owner>/<repo>/rulesets --input ${CLAUDE_SKILL_DIR}/assets/ruleset.json`; never write a ruleset by hand. With it `develop` and `main` change only through a pull request the code owner approves, merged with a merge commit. The maintainer, as admin, merges their own pull requests without approval, always through a pull request.
+- Code owner: write `.github/CODEOWNERS` with the single line `* @<login>`, the login `gh api user --jq .login` prints, so the maintainer owns the whole repository. When a `CODEOWNERS` already exists in `.github/`, at the root or in `docs/`, leave it as it is and say whom it names. Say that GitHub applies it once it is committed in `develop` and `main`.
+
+If you cannot run commands, put the commands in the reply and say that they were not run.
+
+## 14. Report
 
 Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add:
 
 - For the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written.
+- For the collaborator, the rules and the code owner of the GitHub repository (only in pull request mode), whether each was set, already there or not configured, and why.
 - For each git hook, whether it was installed or not installed and why.
 - For a README written, the sections left out because the repository states no command for them; for an existing README, the sections that were proposed.
 - For the code layout, when it was not written, that `architecture` has not decided it yet.
