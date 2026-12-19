@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Take an issue from Backlog, move it to Implement with its branch created from develop, and start its work by exploring the code before changing anything. Taking an Epic moves it to Implement and takes its first child that is in Backlog and not blocked. Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when the test of a Spike ends, to publish its findings.
+description: Take an issue from Backlog, move it to Implement with its branch created from develop, and start its work by exploring the code before changing anything. Taking an Epic moves it to Implement and takes its first child that is in Backlog and not blocked. Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when someone asks to address the review of a pull request ("atiende la revisión", "atiende los cambios del pull request"). Also use when the test of a Spike ends, to publish its findings.
 argument-hint: "[issue-key]"
 ---
 
@@ -24,7 +24,7 @@ When the block has no `Related tests` command, or it is `none`, say it once and 
 
 Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do not take it, and say why, when:
 
-- It is not in Backlog: say which state it is in.
+- It is not in Backlog: say which state it is in. The exception is an issue in Review whose pull request the person asks to address: address it as in section 11.
 - An issue that blocks it is not Done or Cancelled: name the blocking issue and its state. Jira does not enforce this, so the check is yours.
 - It is assigned to someone other than whoever asks for it, the current user of Read the current user (`getJiraCurrentUser`): say to whom it is assigned. An Epic is not checked; the child taken is.
 
@@ -159,3 +159,20 @@ A Spike has no criteria to build and does not follow TDD: its test answers the q
 3. Link the issue to the page once: read its web links with Read the web links of an issue (`listJiraIssueRemoteIssueLinks`); when one already carries the page's id, link nothing, since Confluence links the issue by itself from its block card; otherwise link it with Link an issue to a page (`createJiraIssueRemoteIssueLink`).
 
 Then log the real time worked, as in section 9. Moving the Spike to Review is not part of this skill.
+
+## 11. Address the review of a pull request
+
+Only when `Integration` is `pull request` and the issue is in Review with its pull request open.
+
+1. Read the review: `gh pr view <branch> --json number,url,reviewDecision,reviews,comments`, and the comments on lines with `gh api repos/{owner}/{repo}/pulls/<number>/comments`. When no review is in `CHANGES_REQUESTED`, change nothing and say so.
+2. Return the issue:
+   - Move it to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
+   - Leave the `Returned` comment of `../../references/comment-templates.md` with Comment on an issue (`addOrEditJiraIssueComment`): its `Gap` sums up the changes requested and who requested them.
+   - Log the real time worked in Review, as in section 9, with `Review` as the state for `state_time.py`.
+3. Fix each requested change in new commits, each in its red, green and refactor cycle, as in section 8. The branch is already pushed: never `git commit --fixup`, `--amend`, `git rebase` or `git push --force` on it. Then push the branch, `git push origin <branch>`.
+4. Answer every comment of the review with the `Thread reply` template of `../../references/pull-request-comments.md`: `Commit` with the hash of the commit that addresses it, or `Reason` with why it is not changed.
+   - A comment on a line is answered in its own thread: `gh api repos/{owner}/{repo}/pulls/<number>/comments/<id>/replies -F body=@<file>`.
+   - A general comment is answered with `gh pr comment <number> --body-file <file>`, quoting it.
+   - Never resolve a thread: that belongs to whoever reviews.
+
+Then log the real time worked in Implement, as in section 9. Moving the issue to Review is not part of this skill: its review asks again for the review of whoever requested the changes.
