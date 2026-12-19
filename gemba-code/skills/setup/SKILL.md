@@ -155,6 +155,7 @@ If you cannot run commands, put the command in the reply and say that it was not
 So a collaborator can work and only what the maintainer approves reaches `develop` and `main`. Only when the `Integration` of the block is `pull request` and `origin` is a GitHub repository; in `merge` mode, with no `origin` or with another host, do nothing and say so. Read the repository as in section 11.
 
 - Collaborator: invite the GitHub user the person names, with write permission: `gh api --method PUT repos/<owner>/<repo>/collaborators/<user> -f permission=push`. When they named none, ask for it. When `gh api repos/<owner>/<repo>/collaborators/<user>` already answers without error, it is a collaborator: change nothing.
+- Rules: create the ruleset of `assets/ruleset.json` with `gh api --method POST repos/<owner>/<repo>/rulesets --input ${CLAUDE_SKILL_DIR}/assets/ruleset.json`; never write a ruleset by hand. With it `develop` and `main` change only through a pull request the code owner approves, merged with a merge commit. The maintainer, as admin, merges their own pull requests without approval, always through a pull request.
 
 If you cannot run commands, put the commands in the reply and say that they were not run.
 
