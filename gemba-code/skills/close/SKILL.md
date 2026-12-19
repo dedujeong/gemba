@@ -54,7 +54,7 @@ A Spike is never merged: its work is not code for `develop`, its answer is the f
 
 When `Integration` is `pull request`, the maintainer merges the pull request on GitHub and nothing is merged here. Check the pull request of the branch with `gh pr view <branch> --json state,mergedAt,url`:
 
-- If it is not merged (open, or closed without merging): do not move the issue to Done and do not delete the branch. Say the state of the pull request with its link, and that the merge is the maintainer's decision. Stop there.
+- If it is not merged (open, or closed without merging): do not move the issue to Done and do not delete the branch. When it is open, first check it as in `../../references/pull-request-checks.md`. Say the state of the pull request with its link, and that the merge is the maintainer's decision. Stop there.
 - If it is merged, in this order:
   1. `git switch develop` and `git pull origin develop`, which bring in the merge commit the maintainer made.
   2. Delete the local branch: `git branch -d <branch>`. Delete the remote one with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`).
