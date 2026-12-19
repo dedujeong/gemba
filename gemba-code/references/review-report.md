@@ -23,6 +23,6 @@ When an issue closes, its report has these parts, in this order:
 **Next step:** <one line: the next action, with the key and Summary of the next issue when there is one>
 ```
 
-- One row per criterion of the issue, numbered from 1. The Verdict is `Met`, or `Not met: <what it lacks>`.
+- One row per criterion of a Story, or per point of the Done when of a Task, a Bug or a Spike, numbered from 1. The Verdict is `Met`, or `Not met: <what it lacks>`.
 - The Evidence is only the name of the test, eval or file, never a sentence.
 - `close` takes each verdict and its evidence from the review. When the review ran in another session, read the criteria with Read an issue and take the evidence from the commits and tests of the branch.
