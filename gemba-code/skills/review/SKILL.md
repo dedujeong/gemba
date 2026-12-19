@@ -73,7 +73,12 @@ If a criterion is not met, a new file is outside the layout or a test fails afte
 
 Only when `Integration` is `pull request` and every criterion is met, so the review comes out clean. In `merge` mode, go on to section 6. An unmet criterion went back to Implement in section 4 and nothing is pushed; an Epic or a Spike never opens a pull request.
 
-1. Push the branch: `git push -u origin <branch>`. If this branch already has an open pull request (`gh pr list --head <branch> --state open --json url`), the push updates it: do not open another, give its link in the report and skip the next two steps.
+1. Look for the pull request of the branch: `gh pr list --head <branch> --state open --json number,url,body`.
+   - With one open: push the branch (`git push -u origin <branch>`), which updates it, and never open another. Write the new body from its current one, changing only the rows and lines whose fact changed in this review, as in step 2, and keep every other word as it is. Skip the next two steps.
+     - When something changed, update it with `gh pr edit <number> --body-file <file>` and leave the `Review updated` comment of `../../references/pull-request-comments.md`, whose `Changes` says what changed, with `gh pr comment <number> --body-file <file>`.
+     - When nothing changed, edit nothing and comment nothing, and say so in the report.
+   - With none open: `gh pr list --head <branch> --state all --json number,state,url`. When it gives one closed or merged, push nothing, open no other and edit nothing: say its state with its link, and that what follows is the maintainer's decision. Stop there.
+   - With none at all: push the branch, `git push -u origin <branch>`, and go on.
 2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`, with its headings in English exactly as the asset has them, and delete the file afterwards. Remove a section that has nothing; Criteria always has content.
    - Under Criteria, the table of "The report of a close" of `../../references/review-report.md`, one row per criterion with its verdict and evidence from section 3.
    - Under For the maintainer's decision, what the criteria do not cover, a new file the layout does not cover with the `## Code layout` line proposed for it, the findings of the code reviews and what was done with each, and any commit of the comparison that is missing or extra.
