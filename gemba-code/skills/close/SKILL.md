@@ -91,3 +91,7 @@ Otherwise, in this order:
 5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`). Then, when it is not an Epic, move its Epic, as in `../../references/epic-moves.md`.
 
 Tell the person what was done: the time logged, the branch deleted or that there was none, and the comment left.
+
+## 7. Report
+
+When an issue closes, Epic and Spike included, report it as in "The report of a close" of `../../references/review-report.md`: the criteria table, Checks, Close and, last, the Next step in one line. A close that stops before Done, or a cancel, says what was done and what stopped it, without the table.
