@@ -26,6 +26,7 @@ Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do
 
 - It is not in Backlog: say which state it is in.
 - An issue that blocks it is not Done or Cancelled: name the blocking issue and its state. Jira does not enforce this, so the check is yours.
+- It is assigned to someone other than whoever asks for it, the current user of Read the current user (`getJiraCurrentUser`): say to whom it is assigned. An Epic is not checked; the child taken is.
 
 When it is not taken, no branch is created and the issue stays where it is. Then, by its work type:
 
