@@ -9,7 +9,7 @@ READS = ("Read an issue", "Read the state of an issue", "Search issues", "Read t
          "Find a project", "List the components", "List the versions", "Search delivered issues",
          "Search changed issues of a version", "Read the issues of the board", "Read the web links of an issue",
          "Find an assignable person", "Read the current user")
-WRITES = ("Log the time", "Create an issue", "Link two issues", "Edit an issue", "Link an issue to a page")
+WRITES = ("Assign an issue", "Log the time", "Create an issue", "Link two issues", "Edit an issue", "Link an issue to a page")
 
 
 def read(path):
