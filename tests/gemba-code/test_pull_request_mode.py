@@ -17,7 +17,7 @@ class PullRequestTemplate(unittest.TestCase):
     def test_the_template_has_the_three_sections_in_order(self):
         with open(TEMPLATE, encoding="utf-8") as f:
             headings = re.findall(r"^## (.*)$", f.read(), re.M)
-        self.assertEqual(headings, ["Criteria", "For the maintainer's decision", "Not verified"])
+        self.assertEqual(headings, ["Criteria", "Checks", "For the maintainer's decision"])
 
     def test_the_template_has_no_issue_or_commits_section(self):
         with open(TEMPLATE, encoding="utf-8") as f:

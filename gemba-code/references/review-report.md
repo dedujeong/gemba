@@ -13,6 +13,7 @@ When an issue closes, its report has these parts, in this order:
 
 **Checks**
 - <commits against the plan, layout, full suite, code reviews: one short line each; a failing check says what failed>
+- Not verified: <what no test shows, checked by hand or still pending; `nothing` when there is nothing>
 
 **Close**
 - <merge commit, develop pushed, branch deleted, time logged in Implement and Review>
@@ -25,6 +26,7 @@ When an issue closes, its report has these parts, in this order:
 
 - One row per criterion of a Story, or per point of the Done when of a Task, a Bug or a Spike, numbered from 1. The Verdict is `Met`, or `Not met: <what it lacks>`.
 - The Evidence is only the name of the test, eval or file, never a sentence.
+- What was not verified always goes under Checks, after the table, never as done.
 - `close` takes each verdict and its evidence from the review. When the review ran in another session, read the criteria with Read an issue and take the evidence from the commits and tests of the branch.
 
 ## The report of a clean review
