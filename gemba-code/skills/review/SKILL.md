@@ -81,9 +81,11 @@ Without the GitHub CLI or the remote, write the commands and the body you would 
 
 ## 6. Report and stop
 
-If every criterion is met, report the result of the review: the verdict of each criterion and the commit comparison, and in `pull request` mode the link of the pull request and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+If every criterion is met, report as in "The report of a clean review" of `../../references/review-report.md`, with no table; when the same request also says to close the issue, `close` reports it, with the table.
 
-The report always ends with Not verified, in `merge` mode too: what no test shows, whether it was checked by hand or is still pending, as the pull request says it in `pull request` mode. When there is nothing, say so in one line. Say that something passes or is met only of what was run in this review; anything not run is named there as not verified, never as done.
+In `pull request` mode, give the link of the pull request and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+
+The report always names Not verified, in `merge` mode too: what no test shows, whether it was checked by hand or is still pending, as the pull request says it in `pull request` mode. When there is nothing, say so in one line. Say that something passes or is met only of what was run in this review; anything not run is named there as not verified, never as done.
 
 ## 7. Review an Epic
 

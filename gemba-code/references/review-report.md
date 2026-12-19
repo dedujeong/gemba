@@ -27,6 +27,14 @@ When an issue closes, its report has these parts, in this order:
 - The Evidence is only the name of the test, eval or file, never a sentence.
 - `close` takes each verdict and its evidence from the review. When the review ran in another session, read the criteria with Read an issue and take the evidence from the commits and tests of the branch.
 
+## The report of a clean review
+
+When every criterion is met and the same request does not close the issue, the report has no table: the table comes when the issue closes.
+
+- One line: that its N criteria are met.
+- **Checks**, as in a close.
+- **Next step:** <one line: close the issue, with its key>
+
 ## The report of a review that does not pass
 
 When a criterion is not met, a new file is outside the layout or a test fails, the issue goes back to Implement and the report has no table:
