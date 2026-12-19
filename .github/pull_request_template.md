@@ -2,7 +2,9 @@
 
 ## Criteria
 
-- <Criterion as written in the issue>: met. <The test or the code that shows it.>
+| # | Criterion | Verdict | Evidence |
+| --- | --- | --- | --- |
+| 1 | <criterion in under 10 words> | Met | <test, eval or file that shows it> |
 
 ## For the maintainer's decision
 
