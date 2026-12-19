@@ -8,6 +8,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 TEMPLATES = os.path.join(ROOT, "references", "comment-templates.md")
+PULL_REQUEST_TEMPLATES = os.path.join(ROOT, "references", "pull-request-comments.md")
 GEMBA = "## Gemba\n\n- Jira Project: TALLER\n- Language: es-MX\n"
 
 
@@ -49,6 +50,11 @@ class CommentTemplatesAtSessionStart(unittest.TestCase):
         self.assertTrue(os.path.isfile(TEMPLATES))
         for source in ("startup", "resume", "compact"):
             self.assertIn(TEMPLATES, run(self.project, source), source)
+
+    def test_a_project_with_setup_is_told_the_absolute_path_of_the_pull_request_templates(self):
+        self.write(GEMBA)
+        self.assertTrue(os.path.isfile(PULL_REQUEST_TEMPLATES))
+        self.assertIn(PULL_REQUEST_TEMPLATES, run(self.project, "startup"))
 
     def test_it_says_a_comment_follows_the_template_of_its_type(self):
         self.write(GEMBA)
