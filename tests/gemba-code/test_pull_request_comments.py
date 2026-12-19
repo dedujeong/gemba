@@ -43,6 +43,9 @@ class TheSixPullRequestTemplates(unittest.TestCase):
         types = [title for title in re.findall(r"^## (.+)$", text, re.M) if "Required:" in section(text, title)]
         self.assertEqual(sorted(types), sorted(TYPES))
 
+    def test_a_comment_that_fits_no_type_is_not_left(self):
+        self.assertIn("A comment that fits none of the six types is not left", read("references", "pull-request-comments.md"))
+
     def test_close_cancels_with_the_cancelled_template(self):
         self.assertIn("`Cancelled` template of `../../references/pull-request-comments.md`", read("skills", "close", "SKILL.md"))
 
