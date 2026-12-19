@@ -73,10 +73,11 @@ If a criterion is not met, a new file is outside the layout or a test fails afte
 
 Only when `Integration` is `pull request` and every criterion is met, so the review comes out clean. In `merge` mode, go on to section 6. An unmet criterion went back to Implement in section 4 and nothing is pushed; an Epic or a Spike never opens a pull request.
 
-1. Look for the pull request of the branch: `gh pr list --head <branch> --state open --json number,url,body`.
+1. Look for the pull request of the branch: `gh pr list --head <branch> --state open --json number,url,body,reviews`.
    - With one open: push the branch (`git push -u origin <branch>`), which updates it, and never open another. Write the new body from its current one, changing only the rows and lines whose fact changed in this review, as in step 2, and keep every other word as it is. Skip the next two steps.
      - When something changed, update it with `gh pr edit <number> --body-file <file>` and leave the `Review updated` comment of `../../references/pull-request-comments.md`, whose `Changes` says what changed, with `gh pr comment <number> --body-file <file>`.
      - When nothing changed, edit nothing and comment nothing, and say so in the report.
+     - For each person whose latest review is `CHANGES_REQUESTED`, ask for their review again: `gh pr edit <number> --add-reviewer <login>`.
    - With none open: `gh pr list --head <branch> --state all --json number,state,url`. When it gives one closed or merged, push nothing, open no other and edit nothing: say its state with its link, and that what follows is the maintainer's decision. Stop there.
    - With none at all: push the branch, `git push -u origin <branch>`, and go on.
 2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`, with its headings in English exactly as the asset has them, and delete the file afterwards. Remove a section that has nothing; Criteria always has content.
