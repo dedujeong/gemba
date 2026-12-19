@@ -13,6 +13,7 @@
 - [List the versions](#list-the-versions)
 - [Find an assignable person](#find-an-assignable-person)
 - [Release a fix version](#release-a-fix-version)
+- [Assign an issue](#assign-an-issue)
 - [Move an issue](#move-an-issue)
 - [Log the time](#log-the-time)
 - [Create an issue](#create-an-issue)
@@ -151,6 +152,14 @@ Then, with the `id` of the version whose `name` is exactly `<version>`:
 - `responseFields`: `["name", "released"]`
 
 When `released` is already `true`, the step is done: do not release it again.
+
+## Assign an issue
+
+To assign an unassigned issue to whoever takes it, by their `accountId`. In any state, since it does not change the issue's contract.
+
+- `executeWrite` → `editJiraIssue`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "assignee": {"id": "<accountId>"}}`
+- `responseFields`: `["key"]`
 
 ## Move an issue
 
