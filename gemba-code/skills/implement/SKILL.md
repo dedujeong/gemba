@@ -169,4 +169,9 @@ Only when `Integration` is `pull request` and the issue is in Review with its pu
    - Move it to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
    - Leave the `Returned` comment of `../../references/comment-templates.md` with Comment on an issue (`addOrEditJiraIssueComment`): its `Gap` sums up the changes requested and who requested them.
    - Log the real time worked in Review, as in section 9, with `Review` as the state for `state_time.py`.
+3. Answer every comment of the review with the `Thread reply` template of `../../references/pull-request-comments.md`: `Commit` with the hash of the commit that addresses it, or `Reason` with why it is not changed.
+   - A comment on a line is answered in its own thread: `gh api repos/{owner}/{repo}/pulls/<number>/comments/<id>/replies -F body=@<file>`.
+   - A general comment is answered with `gh pr comment <number> --body-file <file>`, quoting it.
+   - Never resolve a thread: that belongs to whoever reviews.
+
 Then log the real time worked in Implement, as in section 9. Moving the issue to Review is not part of this skill: its review asks again for the review of whoever requested the changes.
