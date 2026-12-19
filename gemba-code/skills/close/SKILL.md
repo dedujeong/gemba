@@ -85,7 +85,9 @@ Otherwise, in this order:
    - When the maintainer declines it, the issue is not cancelled: do not retry the deletion with another command (`git update-ref -d`, an alias, a script), log no time, leave no comment, do not move it, and say that it stays in its state with its branch.
    - An issue with no branch, local or remote, deletes nothing.
 
-   When `Integration` is `pull request`, after the local branch is deleted, or when the branch is only on the remote: when `gh pr view` said its pull request is `OPEN`, close it without merging it, with the reason as its comment, `gh pr close <branch> --comment "<reason>"` (never `gh pr merge`); with no pull request, or one already closed, close nothing and go on. Then delete the remote branch with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`); the hook asks before that push.
+   When `Integration` is `pull request`, after the local branch is deleted, or when the branch is only on the remote:
+   - When `gh pr view` said its pull request is `OPEN`, close it without merging it, with the comment of the `Cancelled` template of `../../references/pull-request-comments.md`: `gh pr close <branch> --comment "<comment>"`, never `gh pr merge`. With no pull request, or one already closed, close nothing and go on.
+   - Then delete the remote branch with `git push origin --delete <branch>` only if it still exists (`git ls-remote --exit-code --heads origin <branch>`); the hook asks before that push.
 3. The time. When the issue is in Implement or Review, log the real time worked in that state, as in section 2, with that state's name for `state_time.py`. In Backlog log nothing: it was not worked.
 4. The comment. Leave on the issue the comment of the `Cancelled` template of `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`): its `Reason`, and `Replaced by` or `Discarded` only when the request gives them.
 5. Move the issue to Cancelled with Move an issue (`transitionJiraIssue`, `transitionName`: `Cancel`). Then, when it is not an Epic, move its Epic, as in `../../references/epic-moves.md`.
