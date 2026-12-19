@@ -36,6 +36,7 @@ Declare one issue per request. The exceptions are the whole release that Gemba P
 | Fix version | The one named by the person or by Gemba Product's `version-start`. Otherwise the earliest unreleased version, with List the versions (`getJiraProjectVersions`). If there is none, stop and say that Gemba Product's `version-start` has to create it. Never create a version here |
 | Original estimate | Story, Task and Bug: the expected hours of one person working with Claude. Spike: its timebox in hours. Epic: none. Follow `references/estimation.md` |
 | Due date | Epic only, set by the maintainer. Ask for it if they did not give it |
+| Assignee | Only when the maintainer names who will do it. Find that person with Find an assignable person (`listJiraIssueAssignableUsers`): with exactly one match, use their `accountId`; with none or several, ask. When they name nobody, the issue stays unassigned |
 | Blocks / is blocked by | Ask what must exist first. Search the version's open issues with Search issues (`fixVersion = "<version>" AND statusCategory != Done`) and propose the blockers you find, only the direct ones: if A blocks B and B blocks C, C is blocked by B and never by A, because Jira already shows the chain. When the person names both, create the link only to the direct one and say that the other is covered through it; never create the link of the second. The release Task has none: it waits for the other issues of the version to be Done or Cancelled |
 
 Ask for anything above you cannot read or infer from what the person said, in one message.
@@ -118,11 +119,13 @@ Ask one single round for the entire version, in the project's `Language`, groupe
 
 ## 5. Show it, then create it
 
-Show the declaration in one compact block: work type, summary, priority, component, fix version, original estimate, due date, blockers and the description. The maintainer can change any of them, the estimate included, before it is created. Wait for the person's OK. When Gemba Product's `version-start` hands over a card, the maintainer already confirmed the whole version: create it without asking again, not even to review a part of it. Write only what the card, the brief and the Story Map support; never add criteria you infer, since they would need a review the maintainer already gave.
+Show the declaration in one compact block: work type, summary, priority, component, fix version, original estimate, due date, assignee, blockers and the description. The maintainer can change any of them, the estimate included, before it is created. Wait for the person's OK.
+
+When Gemba Product's `version-start` hands over a card, the maintainer already confirmed the whole version: create it without asking again, not even to review a part of it. Write only what the card, the brief and the Story Map support; never add criteria you infer, since they would need a review the maintainer already gave.
 
 Then:
 
-1. Create the issue with Create an issue (`createJiraIssue`): `contentFormat: "html"`, the description, `priority`, and in `additional_fields` `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` for an Epic. New issues land in Backlog.
+1. Create the issue with Create an issue (`createJiraIssue`): `contentFormat: "html"`, the description, `priority`, `assignee` (`{"id": "<accountId>"}`) when it has one, and in `additional_fields` `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` for an Epic. New issues land in Backlog.
 2. For an Epic, create it first, with the Story Map as a block card in its Source, and then each of its Stories with `parent` set to the Epic's key. Show the Epic with all its Stories in the block before creating. Never add a Story to an Epic that is already declared.
 3. Create each blocking link with Link two issues (`createJiraIssueLink`): `linkType: "Blocks"`, `inwardIssue` the blocker, `outwardIssue` the blocked issue.
 
