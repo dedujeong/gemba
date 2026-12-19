@@ -26,8 +26,9 @@ Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do
 
 - It is not in Backlog: say which state it is in.
 - An issue that blocks it is not Done or Cancelled: name the blocking issue and its state. Jira does not enforce this, so the check is yours.
+- It is assigned to someone other than whoever asks for it, the current user of Read the current user (`getJiraCurrentUser`): say to whom it is assigned. An Epic is not checked; the child taken is.
 
-When it is not taken, no branch is created and the issue stays where it is. Then, by its work type:
+When it is not taken, no branch is created and the issue stays where it is. An unassigned issue is assigned to the current user with Assign an issue (`editJiraIssue`) before its branch is created, and then taken. When the current user cannot be read, say so once, assign nothing and go on. Then, by its work type:
 
 - Story, Task or Bug: create its branch and move it to Implement, as in section 3, then walk the work, as in section 6. If the maintainer said the change is mechanical, the plan of section 7 is skipped.
 - Spike: create its branch in a separate worktree and move it to Implement, as in section 4.
