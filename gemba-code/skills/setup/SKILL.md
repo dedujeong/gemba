@@ -150,7 +150,15 @@ The commit, branch and push rules of the method are checked by git itself, so th
 
 If you cannot run commands, put the command in the reply and say that it was not run.
 
-## 13. Report
+## 13. Set up the GitHub repository for collaborators
+
+So a collaborator can work and only what the maintainer approves reaches `develop` and `main`. Only when the `Integration` of the block is `pull request` and `origin` is a GitHub repository; in `merge` mode, with no `origin` or with another host, do nothing and say so. Read the repository as in section 11.
+
+- Collaborator: invite the GitHub user the person names, with write permission: `gh api --method PUT repos/<owner>/<repo>/collaborators/<user> -f permission=push`. When they named none, ask for it. When `gh api repos/<owner>/<repo>/collaborators/<user>` already answers without error, it is a collaborator: change nothing.
+
+If you cannot run commands, put the commands in the reply and say that they were not run.
+
+## 14. Report
 
 Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add:
 
