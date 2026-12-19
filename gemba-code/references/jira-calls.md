@@ -1,6 +1,7 @@
 # Jira calls
 
 - [Read an issue](#read-an-issue)
+- [Read the current user](#read-the-current-user)
 - [Read the state of an issue](#read-the-state-of-an-issue)
 - [Search issues](#search-issues)
 - [Search delivered issues](#search-delivered-issues)
@@ -27,13 +28,23 @@ Every call Gemba Code makes to Jira, so each skill asks only for the fields it u
 
 ## Read an issue
 
-To take, review or close an issue: its state, its type, its criteria, its links and its original estimate.
+To take, review or close an issue: its state, its type, its criteria, its links, its original estimate and its assignee.
 
 - `executeRead` → `getJiraIssue`
-- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking"], "fieldsByKeys": true}`
-- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking", "assignee"], "fieldsByKeys": true}`
+- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.assignee.accountId", "fields.assignee.displayName", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
 
 A link of type `Blocks` with an `inwardIssue` is an issue that blocks this one.
+
+An issue with no `assignee` is unassigned.
+
+## Read the current user
+
+To know who asks to take an issue, by their `accountId`.
+
+- `executeRead` → `getJiraCurrentUser`
+- `inputs`: `{}`
+- `responseFields`: `["accountId", "displayName"]`
 
 ## Read the state of an issue
 
