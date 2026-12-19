@@ -167,6 +167,7 @@ If you cannot run commands, put the commands in the reply and say that they were
 Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add:
 
 - For the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written.
+- For the collaborator, the rules and the code owner of the GitHub repository (only in pull request mode), whether each was set, already there or not configured, and why.
 - For each git hook, whether it was installed or not installed and why.
 - For a README written, the sections left out because the repository states no command for them; for an existing README, the sections that were proposed.
 - For the code layout, when it was not written, that `architecture` has not decided it yet.
