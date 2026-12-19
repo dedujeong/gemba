@@ -7,7 +7,8 @@ REFERENCE = os.path.join(ROOT, "references", "jira-calls.md")
 SKILLS_THAT_CALL_JIRA = ("implement", "review", "close", "session-start", "session-close", "start", "setup")
 READS = ("Read an issue", "Read the state of an issue", "Search issues", "Read the changelog",
          "Find a project", "List the components", "List the versions", "Search delivered issues",
-         "Search changed issues of a version", "Read the issues of the board", "Read the web links of an issue")
+         "Search changed issues of a version", "Read the issues of the board", "Read the web links of an issue",
+         "Find an assignable person")
 WRITES = ("Log the time", "Create an issue", "Link two issues", "Edit an issue", "Link an issue to a page")
 
 

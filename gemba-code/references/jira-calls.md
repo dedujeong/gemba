@@ -10,6 +10,7 @@
 - [Find a project](#find-a-project)
 - [List the components](#list-the-components)
 - [List the versions](#list-the-versions)
+- [Find an assignable person](#find-an-assignable-person)
 - [Release a fix version](#release-a-fix-version)
 - [Move an issue](#move-an-issue)
 - [Log the time](#log-the-time)
@@ -114,6 +115,16 @@ To find the earliest unreleased fix version, or the dates of one.
 - `inputs`: `{"projectIdOrKey": "<Jira Project>"}`
 - `responseFields`: `["values.name", "values.released", "values.startDate", "values.releaseDate"]`
 
+## Find an assignable person
+
+To assign an issue to the person the maintainer names: only the users who can be assigned in the project, matched by name or email.
+
+- `executeRead` → `listJiraIssueAssignableUsers`
+- `inputs`: `{"project": "<Jira Project>", "query": "<name or email>"}`
+- `responseFields`: `["accountId", "displayName"]`
+
+Two people can share a display name: with more than one match, ask which one.
+
 ## Release a fix version
 
 To publish a version in Jira, once its tag and its GitHub release exist. First its id, then the release.
@@ -159,7 +170,7 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 ## Create an issue
 
 - `executeWrite` → `createJiraIssue`
-- `inputs`: `{"projectKey": "<Jira Project>", "issueType": "<work type>", "summary": "<Summary>", "contentFormat": "html", "description": "<HTML>", "priority": "<priority>", "additional_fields": {...}}`, and `parent` for the Story of an Epic. `additional_fields` holds `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` (an Epic only).
+- `inputs`: `{"projectKey": "<Jira Project>", "issueType": "<work type>", "summary": "<Summary>", "contentFormat": "html", "description": "<HTML>", "priority": "<priority>", "additional_fields": {...}}`, `assignee` (`{"id": "<accountId>"}`) when the issue has one, and `parent` for the Story of an Epic. `additional_fields` holds `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` (an Epic only).
 - `responseFields`: `["key"]`
 
 ## Comment on an issue
