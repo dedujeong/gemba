@@ -63,6 +63,12 @@ class ReviewBeforeAccepting(unittest.TestCase):
         self.assertIn("before accepting a set", text)
         self.assertIn("If it reports a discordance, accept nothing", text)
 
+    def test_when_the_adr_check_cannot_run_nothing_is_accepted(self):
+        text = self.review()
+        self.assertIn("When the script cannot be run", text)
+        self.assertIn("show the file and the command for the person to run", text)
+        self.assertIn("accept nothing until its output reports no discordance", text)
+
     def test_the_review_comes_before_the_work_for_the_version(self):
         body = read(SKILL)
         self.assertLess(body.index("## 6. Review the ADRs before accepting them"), body.index("## 7. Propose the work for the version"))
