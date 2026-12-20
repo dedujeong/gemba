@@ -70,6 +70,30 @@ def step_5():
     return text.split("## 5. Confirm the release")[1].split("## 6. ")[0]
 
 
+class VersionStartDatesTheEpicsWithTheScript(unittest.TestCase):
+    def test_the_epics_due_dates_come_from_the_dates_script(self):
+        text = step_5()
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/version_dates.py <file>", text)
+        self.assertIn("never counted from memory", text)
+
+    def test_it_no_longer_spaces_the_dates_by_hand(self):
+        self.assertNotIn("Space them by the hours", step_5())
+
+    def test_it_names_each_epic_of_date_problems_before_the_confirmation(self):
+        self.assertIn("name each Epic of `dateProblems` with its `due` and its `problem`, as the script prints them", step_5())
+
+    def test_with_fewer_days_than_epics_it_proposes_no_dates(self):
+        self.assertIn("When `epicsError` is not null because the version has fewer days than Epics, show its message, propose no dates and let the maintainer decide; the delivery it prints is still shown", step_5())
+
+
+class VersionStartNamesTheEpicsThatDoNotFitFromTheScript(unittest.TestCase):
+    def test_it_names_each_epic_of_not_fitting_with_its_hours_and_the_hours_available(self):
+        self.assertIn("name each Epic of `notFitting` with its `hours` and its `available`, as the script prints them", step_5())
+
+    def test_it_no_longer_adds_the_estimates_of_an_epic_by_hand(self):
+        self.assertNotIn("the sum of its Stories' estimates", step_5())
+
+
 class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
     def test_it_finds_the_last_released_version_with_the_script_and_never_by_eye(self):
         self.assertIn('python3 ${CLAUDE_SKILL_DIR}/scripts/next_version.py "<Product>" <file> --last', step_5())
@@ -92,13 +116,15 @@ class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
 
     def test_it_applies_the_ratio_to_the_total_estimate_of_the_new_version(self):
         text = step_5()
-        self.assertIn("the calibrated hours are the total estimate of the new version times the ratio", text)
-        self.assertIn("calibrated delivery date", text)
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/version_dates.py <file> --totals <totals file>", text)
+        self.assertIn("Never multiply or count the days from memory", text)
+        self.assertIn("calibrated delivery date (`calibrated`)", text)
+        self.assertNotIn("times the ratio", text)
 
     def test_it_keeps_the_date_the_maintainer_gave_and_says_when_the_calibrated_one_falls_after_it(self):
         text = step_5()
-        self.assertIn("next to the one the maintainer gave", text)
-        self.assertIn("If it falls after the date the maintainer gave, say so and change nothing", text)
+        self.assertIn("next to the one the maintainer gave (`given`)", text)
+        self.assertIn("If `afterGiven` is true, it falls after the date the maintainer gave: say so and change nothing", text)
 
 
 class VersionStartCountsOnlyTheDeliveredIssues(unittest.TestCase):
@@ -117,12 +143,13 @@ class VersionStartCountsOnlyTheDeliveredIssues(unittest.TestCase):
 class VersionStartSaysWhenItDoesNotCalibrate(unittest.TestCase):
     def test_it_does_not_calibrate_without_a_released_version_or_without_recorded_time(self):
         text = step_5()
-        self.assertIn("When `--last` prints nothing, or `total.ratio` is null because that version has no recorded time", text)
-        self.assertIn("propose the delivery date from the estimates alone", text)
+        self.assertIn("When `--last` prints nothing, run the dates script without `--totals`", text)
+        self.assertIn("when `total.ratio` is null because that version has no recorded time, run it with them all the same", text)
+        self.assertIn("propose the delivery date from the estimates alone, the `estimated` the script prints", text)
 
     def test_it_says_that_it_is_not_calibrated_and_why_and_applies_no_ratio(self):
         text = step_5()
-        self.assertIn("say that it is not calibrated and why", text)
+        self.assertIn("say that it is not calibrated and why, from `notCalibrated`", text)
         self.assertIn("apply no ratio and invent none", text)
 
 
@@ -133,7 +160,7 @@ class VersionStartKeepsNoRatio(unittest.TestCase):
         self.assertIn("it is calculated again each time a version opens", text)
 
     def test_the_temporary_files_of_the_calibration_are_deleted(self):
-        self.assertIn("Delete the two temporary files of the calibration", step_5())
+        self.assertIn("Delete the temporary files of the dates and the calibration (the plan of the version, the versions, the search result and the output of the totals)", step_5())
 
 
 class VersionStartUnifiesTheComponents(unittest.TestCase):
