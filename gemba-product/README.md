@@ -11,11 +11,13 @@ Cuentas la idea con tus propias palabras. Claude hace una ronda de preguntas sob
 /plugin install gemba-product@gemba
 ```
 
+Gemba Product depende de Gemba Code: Claude Code lo instala y lo activa junto con Gemba Product, y sus hooks corren también aquí. En claude.ai no se instala solo: activa Gemba Code también ahí.
+
 ## Requirements
 
 - Claude o Claude Code.
 - El conector de Atlassian, con acceso al espacio de Confluence del producto y, para `version-start`, a su proyecto de Jira.
-- Gemba Code, solo para `version-start`: declara cada issue con el skill `start` de Gemba Code, y se detiene sin crear nada cuando no está instalado.
+- Gemba Code, que llega con Gemba Product: `version-start` declara cada issue con su skill `start`, y se detiene sin crear nada cuando no está activo.
 
 ## Skills
 
