@@ -51,5 +51,34 @@ class TheCheckNamesTheDifferences(unittest.TestCase):
         self.assertIn("Name each difference on its own line", check())
 
 
+
+class TheBoardIsPatchedOnlyWithTheYes(unittest.TestCase):
+    def test_it_proposes_the_fix_of_each_difference_and_asks_once(self):
+        text = check()
+        self.assertIn("the fix you propose", text)
+        self.assertIn("ask in the same message the task whose column its card takes", text)
+        self.assertIn("Then ask once whether to fix them", text)
+
+    def test_it_writes_nothing_on_the_board_without_the_yes(self):
+        self.assertIn("Write nothing on the board until the person says yes", check())
+
+    def test_with_the_yes_it_reads_the_board_again_and_compares_before_the_patch(self):
+        text = check()
+        self.assertIn("read the board again", text)
+        self.assertIn("When its differences are not the ones shown, show them and ask again", text)
+
+    def test_the_patch_comes_from_the_script_and_is_applied_once(self):
+        text = check()
+        self.assertIn(COMPARE + ' board.svg issues.json --version "<version>" --patch --site "https://<Jira Site>"', text)
+        self.assertIn('--task "<KEY>=<task>"', text)
+        self.assertIn("Apply the patch once with `updateConfluenceContent`", text)
+
+    def test_after_the_patch_it_reads_the_board_again_to_verify(self):
+        self.assertIn("it must give no difference of the row of the version", check())
+
+    def test_with_a_no_the_board_stays_as_it_is(self):
+        self.assertIn("With a no, the board stays as it is", check())
+
+
 if __name__ == "__main__":
     unittest.main()

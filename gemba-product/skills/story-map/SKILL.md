@@ -220,7 +220,16 @@ Take `Jira Project` and `Jira Site` from the `## Gemba` section of the project's
 4. Search the issues of the version and of those cards with `searchJiraIssuesUsingJql`: `project = <Jira Project> AND (fixVersion = "<version>" OR key in (<keys>)) ORDER BY key`, with the fields `status`, `issuetype` and `fixVersions`. Read every page and save them in one `{"issues": [...]}` list to `issues.json`. When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL.
 5. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>"`. The script decides the differences, never you: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`).
 
-Name each difference on its own line: its issue, as a link, and what is wrong with it.
+Name each difference on its own line: its issue, as a link, what is wrong with it and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
+
+Write nothing on the board until the person says yes. With the yes:
+
+1. The board may have changed while you waited: read the board again, save it to `board.svg` and run the comparison on it. When its differences are not the ones shown, show them and ask again.
+2. Write the patch from that reading with `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>" --patch --site "https://<Jira Site>"`, adding `--task "<KEY>=<task>"` for each Story with no card.
+3. Apply the patch once with `updateConfluenceContent`, right after the reading it was built from, with that SVG as `context.content`.
+4. Then read the board again and run the comparison on that reading: it must give no difference of the row of the version. Say what it gives.
+
+With a no, the board stays as it is, and the differences are named as pending.
 
 When the person already saved the reading of the board or the Jira search, use their file in place of that read. Without a connection to Jira or Confluence and without that file, say which one is missing and that the board could not be checked, and touch nothing.
 
