@@ -94,6 +94,28 @@ class VersionCloseKeepsTheStoryMapAsItIs(unittest.TestCase):
                 self.assertNotIn(write, text)
 
 
+class VersionCloseChecksTheStoryMap(unittest.TestCase):
+    def test_it_checks_the_story_map_with_story_map_before_handing_the_facts(self):
+        text = section(skill(), "2. Check the issues")
+        self.assertIn("check the Story Map against the version with `story-map`", text)
+        self.assertIn("its section 11, Check the board against the open version", text)
+        self.assertIn("before the facts of step 3", text)
+
+    def test_it_runs_the_check_only_when_no_issue_is_left(self):
+        text = section(skill(), "2. Check the issues")
+        self.assertLess(text.index("no issue keeps the version open"), text.index("check the Story Map"))
+
+    def test_it_leaves_the_comparison_to_story_map(self):
+        self.assertNotIn("compare_story_map", skill())
+
+    def test_the_intro_no_longer_says_it_only_reads_jira(self):
+        self.assertNotIn("It only reads Jira", skill())
+
+    def test_a_patch_version_skips_the_check(self):
+        text = section(skill(), "2. Check the issues")
+        self.assertIn("A patch version, whose third number is not 0, skips this check", text)
+
+
 class VersionCloseLeavesPublishingToGembaCode(unittest.TestCase):
     def test_it_points_the_publication_to_gemba_codes_release(self):
         text = skill()
