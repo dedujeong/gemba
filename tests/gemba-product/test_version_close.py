@@ -44,7 +44,7 @@ class VersionCloseHandsLearnTheRealTime(unittest.TestCase):
 
     def test_the_totals_come_from_the_script_with_the_issues_saved_to_a_file(self):
         text = self.step()
-        self.assertIn("python3 scripts/time_totals.py <file>", text)
+        self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/time_totals.py <file>", text)
         self.assertNotIn("with a tool (Bash)", text)
 
     def test_it_reads_the_issues_with_their_estimate_and_time_spent(self):

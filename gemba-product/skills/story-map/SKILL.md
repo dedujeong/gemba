@@ -49,7 +49,7 @@ When the MVP ships, mark it `"released": true` in the spec: the next release bec
 Fill `assets/story-map-template.json` with the product's content. Each MVP story carries `traces`, the part of the brief it serves. Then run:
 
 ```
-python3 scripts/build_story_map.py spec.json story-map.svg
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/build_story_map.py spec.json story-map.svg
 ```
 
 The script rejects a story of the current release without `traces`, and prints the count per release and the origin of each MVP story.
@@ -69,7 +69,7 @@ The map is conversation material. Reviewing it brings up rules, roles and permis
 Before citing any number, recount from the board at that moment, never from memory or from what was said earlier. Read the board with `getConfluenceContent` (`content_format: svg`), save the SVG to a file and run:
 
 ```
-python3 scripts/read_story_map.py board.svg --previous <stories the current release had when last reported>
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg --previous <stories the current release had when last reported>
 ```
 
 It prints the stories and open questions per release, the stories of each task, and whether the current release grew, shrank or stayed the same. Green is the release about to be declared and gray the ones after it; the current release is the first green one that is not delivered (the MVP until it ships), and Later is never the current release. A release is delivered only when its issue cards are all Done or Cancelled, which the board does not say: pass the statuses with `--statuses statuses.json`, a file `{"KEY": "Status"}` that you fill with `searchJiraIssuesUsingJql` from the keys `--json` lists (`key` on each card). An open question (red rectangle) is not a story. `--json` gives the personas and, per release, each task with its activity and stories.
@@ -81,7 +81,7 @@ When the MVP grew, say by how much and recommend which stories move to the next 
 The person may arrange the board by hand. Changing its content must keep that layout:
 
 - Change only stories and the cards of the map (stickies and story rectangles), with `updateConfluenceContent` and patch operations (`replace_svg`, `insert_svg`), and read the board right before each patch so the patch carries the positions the person left.
-- The row labels (User persona, Activities, Tasks, each release and Later) are changed through the API too, with `scripts/label_story_map.py`, and the person is asked for no step in the interface. The board header (product name and vision) is the one free text Claude does not replace: Confluence moves it, so the person changes it in the interface.
+- The row labels (User persona, Activities, Tasks, each release and Later) are changed through the API too, with `${CLAUDE_PLUGIN_ROOT}/scripts/label_story_map.py`, and the person is asked for no step in the interface. The board header (product name and vision) is the one free text Claude does not replace: Confluence moves it, so the person changes it in the interface.
 - Do not recreate the board. Creating it again would drop the layout and leave a second board.
 
 Details are in `references/whiteboard.md`.
@@ -91,8 +91,8 @@ Details are in `references/whiteboard.md`.
 When the scope of a release changes, its label changes with it. The script changes the text under the title and leaves the title as it is; do not bring the title up unless the person asks to rename the row, and then say that the script does not rename it. Change the stickies first, then read the board again, because the label goes level with the top of the first row of stickies of its release as the board is now:
 
 1. Read the board with `getConfluenceContent` (`content_format: svg`) and save the SVG.
-2. To change the text of a label: `python3 scripts/label_story_map.py board.svg --label "<row name>" --description "<new text>"`. Without `--description` it only realigns the label. For a row without stickies, add `--top <y>`.
-3. To add the label of a new release or of the Later row: `python3 scripts/label_story_map.py board.svg --add "<name>" --description "<text>" --top <y of its first row>`.
+2. To change the text of a label: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/label_story_map.py board.svg --label "<row name>" --description "<new text>"`. Without `--description` it only realigns the label. For a row without stickies, add `--top <y>`.
+3. To add the label of a new release or of the Later row: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/label_story_map.py board.svg --add "<name>" --description "<text>" --top <y of its first row>`.
 4. Send the patch it prints with `updateConfluenceContent`, with the SVG you read in step 1 as `context.content`, whole and with its line numbers.
 5. Read the board again: the label sits at the top of its row and nothing else moved. Recount with `read_story_map.py` if stickies changed.
 
@@ -101,7 +101,7 @@ When the scope of a release changes, its label changes with it. The script chang
 When the person asks to update a board to the current colors, change only the fill of each sticky, so no text or position moves:
 
 1. Ask which releases are already delivered. Gray cannot tell a delivered release from a next one, so never guess.
-2. Read the board with `getConfluenceContent` (`content_format: svg`), save the SVG and run `python3 scripts/read_story_map.py board.svg` to note the count per release.
+2. Read the board with `getConfluenceContent` (`content_format: svg`), save the SVG and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg` to note the count per release.
 3. Run `python3 scripts/recolor_story_map.py board.svg --released "<delivered release>"` (repeat the option for each one). It prints, per color, the ids of the stickies that change.
 4. Apply one `update_elements_svg` per color with `updateConfluenceContent`: `ids="<ids>"` and `<attr fill="<color>"/>`.
 5. Read the board again and run `read_story_map.py` once more: the count per release must be the same as in step 2.
@@ -112,9 +112,9 @@ When the person asks to update a board to the current colors, change only the fi
 
 1. Read the board with `getConfluenceContent` (`content_format: svg`) and save the SVG.
 2. Write a `keys.json` with the key of each story, by its text: `{"Save a date per customer": "GEMBA-1"}`.
-3. Run `python3 scripts/card_story_map.py board.svg keys.json --site https://<site>`. It prints one `delete_svg` for the text of each story and one `replace_svg` for its rectangle, which becomes an issue card. A red rectangle (an open question) gets no issue and no card: the patch moves it, still red, to the release after the current one (Later when that is the row that follows), and leaves it where it is when no row follows. On a board in the old colors it also turns the stories of the next releases gray (cards are always gray).
+3. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/card_story_map.py board.svg keys.json --site https://<site>`. It prints one `delete_svg` for the text of each story and one `replace_svg` for its rectangle, which becomes an issue card. A red rectangle (an open question) gets no issue and no card: the patch moves it, still red, to the release after the current one (Later when that is the row that follows), and leaves it where it is when no row follows. On a board in the old colors it also turns the stories of the next releases gray (cards are always gray).
 4. Apply it with `updateConfluenceContent`, with the SVG you read as `context.content`, then read the board again: the response of the patch says nothing about what happened. `read_story_map.py` counts each card as a declared story and each rectangle or sticky left as a pending one.
-5. Run `python3 scripts/card_story_map.py board.svg keys.json --site https://<site> --check` on that second reading: it lists each story as `declared` (its card is on the board) or `pending` (it stayed as it was). Name every pending story in the result. A story with no key in `keys.json` is named on stderr when the patch is written and is left as it is.
+5. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/card_story_map.py board.svg keys.json --site https://<site> --check` on that second reading: it lists each story as `declared` (its card is on the board) or `pending` (it stayed as it was). Name every pending story in the result. A story with no key in `keys.json` is named on stderr when the patch is written and is left as it is.
 
 ## 6. Check the release before closing it
 
@@ -123,7 +123,7 @@ When the person asks to close a release, the MVP or a later one, check it before
 1. **Walk the map.** Read the board (section 4) and run:
 
 ```
-python3 scripts/read_story_map.py board.svg --gaps
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg --gaps
 ```
 
 It walks the current release left to right and prints each task with no story, with its activity. Walk them in that order, as the user would go through the product, and name each step the release leaves uncovered. A task whose only sticky is an open question counts as uncovered.
@@ -179,7 +179,7 @@ Only the discovery lead closes the MVP, and only by saying so explicitly. "It lo
 
 The pre-mortem of section 8 comes first: when they ask to close the MVP and this conversation has no pre-mortem yet, run it before anything else here.
 
-A release with an open question does not close. Before recording anything, read the board (section 4) and run `python3 scripts/read_story_map.py board.svg --gaps`, which names each red rectangle of the current release with the task it sits in. If there is one, do not close the release: name every open question it printed, say that the close waits for those decisions (section 7), and record nothing. The question is theirs to answer, so do not answer it to clear the way.
+A release with an open question does not close. Before recording anything, read the board (section 4) and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg --gaps`, which names each red rectangle of the current release with the task it sits in. If there is one, do not close the release: name every open question it printed, say that the close waits for those decisions (section 7), and record nothing. The question is theirs to answer, so do not answer it to clear the way.
 
 When no open question is left and they close it:
 
@@ -198,7 +198,7 @@ When a release has shipped and the person asks to review it, the facts of what w
 2. **What the board says.** Read the board (section 4). A release is delivered when its issues are Done or Cancelled, never because of its color (read with `--statuses`, as in section 4); a delivered release does not count in the scope of the next one. The current release is the first green one that is not delivered; Later is never the current release.
 3. **What was not delivered.** For each such Story, read its description and propose the sticky it matches (same task, same release). If no sticky is clear, say so; never guess. Ask the person where each one goes: the next release or Later. Nothing moves before they answer.
 4. **Apply what the person decides,** reading the board again before each patch and sending each patch with `updateConfluenceContent` and that read as `context.content`, whole:
-   - Move the stories: `python3 scripts/move_story_map.py board.svg --story <sticky id> --to "<release or Later>"` (each story carries its `id` in `read_story_map.py --json`; one run per destination; only stories move, not personas, activities or tasks). If a row gets deeper, the rows below move down with it. To move a story to another column, add `--task "<task>"`: it takes the column of that task and `--to` can be its own release. A story that is already the card of its issue moves the same way and keeps its issue.
+   - Move the stories: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/move_story_map.py board.svg --story <sticky id> --to "<release or Later>"` (each story carries its `id` in `read_story_map.py --json`; one run per destination; only stories move, not personas, activities or tasks). If a row gets deeper, the rows below move down with it. To move a story to another column, add `--task "<task>"`: it takes the column of that task and `--to` can be its own release. A story that is already the card of its issue moves the same way and keeps its issue.
    - Read the board again and recolor it: `python3 scripts/recolor_story_map.py board.svg --released "<delivered release>"`, naming every delivered release, the ones already gray included, and the one just reviewed once the person confirms it as delivered. Then the next release is green and the rest stay gray (section 5, Recolor).
    - If the scope of a release changed, update its label (section 5, Change or add a row label).
 5. **Recount** from the board with `read_story_map.py` before citing any number (section 4), and tell the person which release is now the current one and how many stories it has.

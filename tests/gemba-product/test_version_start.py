@@ -16,11 +16,12 @@ class VersionStartIsInTheProductPlugin(unittest.TestCase):
         self.assertRegex(skill(), r"(?m)^name: version-start$")
 
     def test_every_script_the_skill_runs_exists_where_it_says(self):
-        scripts = set(re.findall(r"((?:\.\./[\w-]+/)?scripts/\w+\.py)", skill()))
+        scripts = set(re.findall(r"((?:\$\{CLAUDE_PLUGIN_ROOT\}/|\.\./[\w-]+/)?scripts/\w+\.py)", skill()))
         self.assertTrue(scripts, "the skill runs no script")
         for script in scripts:
             with self.subTest(script=script):
-                self.assertTrue(os.path.isfile(os.path.join(SKILL_DIR, script)))
+                path = script.replace("${CLAUDE_PLUGIN_ROOT}", ROOT)
+                self.assertTrue(os.path.isfile(os.path.join(SKILL_DIR, path)))
 
 
 class VersionStartDeclaresThroughGembaCode(unittest.TestCase):
@@ -80,7 +81,7 @@ class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
 
     def test_it_gets_the_ratio_of_that_version_from_the_totals_script(self):
         text = step_5()
-        self.assertIn("python3 ../version-close/scripts/time_totals.py <file>", text)
+        self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/time_totals.py <file>", text)
         self.assertIn("`total.ratio`", text)
         self.assertIn("Never add or divide them from memory", text)
 
@@ -156,7 +157,7 @@ class VersionStartReadsTheMapWithTheSingleReader(unittest.TestCase):
 
     def test_it_reads_the_current_release_with_the_reader_of_story_map(self):
         text = self.step(3)
-        self.assertIn("python3 ../story-map/scripts/read_story_map.py", text)
+        self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py", text)
         self.assertIn("--mvp --json", text)
 
     def test_it_keeps_no_reader_of_its_own(self):
@@ -177,7 +178,7 @@ class VersionStartPutsTheCardsOnTheMap(unittest.TestCase):
 
     def test_it_replaces_the_stories_with_the_cards_through_the_card_script(self):
         text = self.step9()
-        self.assertIn("python3 ../story-map/scripts/card_story_map.py", text)
+        self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/card_story_map.py", text)
         self.assertIn("--site", text)
         self.assertIn("--check", text)
 
@@ -200,7 +201,7 @@ class VersionStartPostpones(unittest.TestCase):
 
     def test_it_moves_the_card_to_the_release_after_the_current_one_with_the_move_script(self):
         text = self.section()
-        self.assertIn("python3 ../story-map/scripts/move_story_map.py", text)
+        self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/scripts/move_story_map.py", text)
         self.assertIn("release after the current one", text)
 
     def test_it_empties_the_fix_version_through_gemba_code_start_and_only_in_backlog(self):
