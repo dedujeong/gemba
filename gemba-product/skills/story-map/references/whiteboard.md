@@ -2,6 +2,14 @@
 
 What the Atlassian connector accepts and returns for whiteboards, learned by probing it. The format guide that `getContentFormatGuide` serves for whiteboards is general; this file records what matters for the Story Map.
 
+## Contents
+
+- [Reading](#reading)
+- [Elements](#elements)
+- [Colors](#colors)
+- [Creating](#creating)
+- [Patching](#patching)
+
 ## Reading
 
 `getConfluenceContent` with `content_format: svg` (or `png` for a screenshot URL). Do not pass `detail`; whiteboards reject it. The SVG comes back with a line number at the start of each line.
@@ -77,7 +85,7 @@ Tested on `9404418` (a replace of the MVP label and an insert of a new one in on
 - A sticky inserted as a `rect` plus its `<text belongs-to>` keeps its link: Confluence gives the rect a new id, rewrites the text's `belongs-to` to it, and keeps the fill, position and text. Tested on `12615681`, a board with no Story Map: the inserted `new-story` came back as the rect `YafMl2I7Kh8fVmOWpv3sa` with `belongs-to="YafMl2I7Kh8fVmOWpv3sa"` on its text, and the 115 lines before it were unchanged. Read the board again after the insert to learn the new id.
 - Every other piece kept its coordinates. Send the SVG you read as `context.content`, as it came back: do not retype it.
 
-A row label is a free text, and Confluence reads the `y` of a free text as its vertical center. To leave its top at `top`, send `y = top + height / 2`: a label with a one-line description is 102 tall (add 51), with two lines 124 (add 62), at about 42 characters per line at width 344. `scripts/label_story_map.py` does this arithmetic and puts the top level with the first row of stickies of the release.
+A row label is a free text, and Confluence reads the `y` of a free text as its vertical center. To leave its top at `top`, send `y = top + height / 2`: a label with a one-line description is 102 tall (add 51), with two lines 124 (add 62), at about 42 characters per line at width 344. `${CLAUDE_PLUGIN_ROOT}/scripts/label_story_map.py` does this arithmetic and puts the top level with the first row of stickies of the release.
 
 Moving stickies, tested on `9404418`:
 

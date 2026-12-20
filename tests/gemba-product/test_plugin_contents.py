@@ -1,0 +1,20 @@
+"""The folder of the plugin holds only what an install uses: its tests live outside it."""
+import os
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.join(REPO, "gemba-product")
+
+
+class TheInstalledPluginHasNoTests(unittest.TestCase):
+    def test_no_tests_folder_and_no_test_file_in_the_plugin(self):
+        found = []
+        for folder, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in ("evals", "__pycache__")]
+            found += [os.path.join(folder, d) for d in dirs if d == "tests"]
+            found += [os.path.join(folder, f) for f in files if f.startswith("test_") and f.endswith(".py")]
+        self.assertEqual(found, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
