@@ -57,5 +57,18 @@ class Requirements(unittest.TestCase):
         self.assertIn("version-start", text)
 
 
+READMES = [os.path.join(os.path.dirname(ROOT), "README.md"), README]
+
+
+class QuotesInSpanish(unittest.TestCase):
+    def test_no_readme_quotes_with_straight_double_quotes_outside_code(self):
+        for path in READMES:
+            with open(path, encoding="utf-8") as f:
+                text = re.sub(r"(?ms)^```.*?^```", lambda block: "\n" * block.group(0).count("\n"), f.read())
+            for number, line in enumerate(text.splitlines(), 1):
+                with self.subTest(readme=os.path.relpath(path, os.path.dirname(ROOT)), line=number):
+                    self.assertNotIn('"', re.sub(r"`[^`]*`", "", line))
+
+
 if __name__ == "__main__":
     unittest.main()
