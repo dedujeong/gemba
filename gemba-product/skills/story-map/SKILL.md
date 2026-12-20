@@ -220,7 +220,9 @@ Take `Jira Project` and `Jira Site` from the `## Gemba` section of the project's
 4. Search the issues of the version and of those cards with `searchJiraIssuesUsingJql`: `project = <Jira Project> AND (fixVersion = "<version>" OR key in (<keys>)) ORDER BY key`, with the fields `status`, `issuetype` and `fixVersions`. Read every page and save them in one `{"issues": [...]}` list to `issues.json`. When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL.
 5. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>"`. The script decides the differences, never you: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`).
 
-Name each difference on its own line: its issue, as a link, what is wrong with it and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
+When the script gives no difference, say so in one line, with the version and its row, and ask nothing: the board is up to date, so go on with what was under way.
+
+Otherwise, name each difference on its own line: its issue, as a link, what is wrong with it and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
 
 Write nothing on the board until the person says yes. With the yes:
 

@@ -48,7 +48,7 @@ class TheCheckNamesTheDifferences(unittest.TestCase):
         self.assertIn("The script decides the differences, never you", text)
 
     def test_each_difference_is_named_with_its_issue_as_a_link(self):
-        self.assertIn("Name each difference on its own line", check())
+        self.assertIn("name each difference on its own line", check())
 
 
 
@@ -78,6 +78,14 @@ class TheBoardIsPatchedOnlyWithTheYes(unittest.TestCase):
 
     def test_with_a_no_the_board_stays_as_it_is(self):
         self.assertIn("With a no, the board stays as it is", check())
+
+
+
+class ABoardUpToDate(unittest.TestCase):
+    def test_it_says_so_in_one_line_and_asks_nothing(self):
+        text = check()
+        self.assertIn("When the script gives no difference, say so in one line, with the version and its row, and ask nothing", text)
+        self.assertIn("go on with what was under way", text)
 
 
 if __name__ == "__main__":
