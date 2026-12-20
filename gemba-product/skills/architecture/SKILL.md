@@ -124,3 +124,4 @@ When the ADRs are written, create the `Architecture` page of the product's space
 
 - Conversation in the person's language; headings and labels in English.
 - No emojis or filler.
+- Every issue it mentions is a link, as in `../../references/issue-links.md`.
