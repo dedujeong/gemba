@@ -15,7 +15,8 @@ With fewer days than Epics it prints nothing and fails.
 `--totals` is the output of time_totals.py for the last released version: its `total.ratio` turns
 the hours of the version into `calibratedHours` and the `calibrated` delivery date, and `afterGiven`
 says whether that date falls after the `delivery` the maintainer gave. The Epics' dates stay counted
-with the estimates.
+with the estimates. With no `--totals`, or a null `total.ratio`, `notCalibrated` says why
+(`no released version` or `no recorded time`) and `calibrated` stays null.
 It prints a JSON object and writes no file.
 """
 import argparse
@@ -65,9 +66,14 @@ def delivery_dates(plan, totals=None):
     start, per_day = day(plan["start"]), plan["hoursPerDay"]
     hours = sum(sum(epic["estimates"]) for epic in plan["epics"]) + sum(plan.get("others", []))
     result = {"hours": hours, "estimated": reached(start, hours, per_day).isoformat(), "given": plan.get("delivery"),
-              "ratio": None, "calibratedHours": None, "calibrated": None, "afterGiven": None}
+              "ratio": None, "calibratedHours": None, "calibrated": None, "afterGiven": None,
+              "notCalibrated": None}
     ratio = (totals or {}).get("total", {}).get("ratio")
-    if ratio is not None:
+    if totals is None:
+        result["notCalibrated"] = "no released version"
+    elif ratio is None:
+        result["notCalibrated"] = "no recorded time"
+    else:
         calibrated_hours = round(hours * ratio, 2)
         calibrated = reached(start, calibrated_hours, per_day)
         result.update(ratio=ratio, calibratedHours=calibrated_hours, calibrated=calibrated.isoformat(),

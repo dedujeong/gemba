@@ -140,12 +140,13 @@ class VersionStartCountsOnlyTheDeliveredIssues(unittest.TestCase):
 class VersionStartSaysWhenItDoesNotCalibrate(unittest.TestCase):
     def test_it_does_not_calibrate_without_a_released_version_or_without_recorded_time(self):
         text = step_5()
-        self.assertIn("When `--last` prints nothing, or `total.ratio` is null because that version has no recorded time", text)
-        self.assertIn("propose the delivery date from the estimates alone", text)
+        self.assertIn("When `--last` prints nothing, run the dates script without `--totals`", text)
+        self.assertIn("when `total.ratio` is null because that version has no recorded time, run it with them all the same", text)
+        self.assertIn("propose the delivery date from the estimates alone, the `estimated` the script prints", text)
 
     def test_it_says_that_it_is_not_calibrated_and_why_and_applies_no_ratio(self):
         text = step_5()
-        self.assertIn("say that it is not calibrated and why", text)
+        self.assertIn("say that it is not calibrated and why, from `notCalibrated`", text)
         self.assertIn("apply no ratio and invent none", text)
 
 
