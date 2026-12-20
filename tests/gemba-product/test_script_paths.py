@@ -32,5 +32,18 @@ class NoRelativeScriptPaths(unittest.TestCase):
                 self.assertEqual(re.findall(r"python3 (?:\.\./|scripts/)\S*", read(path)), [])
 
 
+class ScriptsFoundFromAnyFolder(unittest.TestCase):
+    def test_every_script_a_skill_runs_exists_from_the_plugin(self):
+        calls = 0
+        for folder, path in skill_files():
+            for script in re.findall(r"python3 (\S+\.py)", read(path)):
+                calls += 1
+                with self.subTest(file=os.path.relpath(path, ROOT), script=script):
+                    self.assertRegex(script, r"^\$\{CLAUDE_(SKILL_DIR|PLUGIN_ROOT)\}/")
+                    resolved = script.replace("${CLAUDE_SKILL_DIR}", folder).replace("${CLAUDE_PLUGIN_ROOT}", ROOT)
+                    self.assertTrue(os.path.isfile(resolved))
+        self.assertGreater(calls, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
