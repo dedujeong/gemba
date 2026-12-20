@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 HOOKS = os.path.join(ROOT, "hooks")
-PLUGIN_MODULES = {"gemba_block"}  # the one module of the plugin a hook may import
+PLUGIN_MODULES = {"gemba_block", "jira_issue_rules", "transition_rules"}  # the modules of the plugin a hook may import
 
 
 def hook_scripts():

@@ -38,20 +38,11 @@
         ]
       },
       {
-        "matcher": "mcp__.*__(createJiraIssue|executeWrite)",
+        "matcher": "^mcp__.*__(createJiraIssue|transitionJiraIssue|executeWrite)$",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/jira_issue_rules.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "mcp__.*__(transitionJiraIssue|executeWrite)",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/transition_rules.py\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/jira_write_rules.py\""
           }
         ]
       }
