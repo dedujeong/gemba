@@ -41,6 +41,11 @@ class ReviewLaunchesTheContractAgent(unittest.TestCase):
             with self.subTest(part=part):
                 self.assertIn(part, text)
 
+    def test_a_criterion_the_agent_finds_without_a_test_is_unmet(self):
+        text = code_reviews()
+        self.assertIn("A criterion the agent reports as `Not proved` is a criterion not met", text)
+        self.assertIn("goes back to Implement, as in section 4", text.split("`Not proved`", 1)[1])
+
 
 if __name__ == "__main__":
     unittest.main()
