@@ -59,7 +59,7 @@ class ReviewBeforeAccepting(unittest.TestCase):
 
     def test_the_adr_check_runs_before_accepting_and_a_discordance_stops_the_acceptance(self):
         text = self.review()
-        self.assertIn("python3 scripts/check_adrs.py <file>", text)
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/check_adrs.py <file>", text)
         self.assertIn("before accepting a set", text)
         self.assertIn("If it reports a discordance, accept nothing", text)
 

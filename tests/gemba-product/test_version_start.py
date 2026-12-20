@@ -72,7 +72,7 @@ def step_5():
 
 class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
     def test_it_finds_the_last_released_version_with_the_script_and_never_by_eye(self):
-        self.assertIn('python3 scripts/next_version.py "<Product>" <file> --last', step_5())
+        self.assertIn('python3 ${CLAUDE_SKILL_DIR}/scripts/next_version.py "<Product>" <file> --last', step_5())
 
     def test_the_calibration_does_not_reuse_the_file_the_number_step_already_deleted(self):
         text = step_5()
