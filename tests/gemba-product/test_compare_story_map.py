@@ -10,6 +10,8 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.absp
 SCRIPTS = os.path.join(ROOT, "skills", "story-map", "scripts")
 SCRIPT = os.path.join(SCRIPTS, "compare_story_map.py")
 sys.path.insert(0, SCRIPTS)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))  # the scripts several skills share, which build_story_map is
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # the other tests this one borrows from
 
 import build_story_map  # noqa: E402
 from card_story_map import card_svg  # noqa: E402
