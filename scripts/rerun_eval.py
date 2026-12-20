@@ -7,7 +7,9 @@ Usage, from the root of the repository: python3 scripts/rerun_eval.py ./<plugin 
 
 Runs `claude plugin eval` on that case alone, with no baseline arm and one run, running the case's
 scaffold (the cases of this repository are its own) and keeping its sandbox to read the response
-from its trace. Prints `## Response` and `## Graders`, one line per grader, then removes the sandbox. Exits 0 when every grader passes, 1 when one fails and 2 when
+from its trace. A plugin whose manifest declares `dependencies` is evaluated from a temporary copy without them,
+because `claude plugin eval` loads only the plugin under evaluation; that copy, and only it, runs with
+`--trust-plugin`, since its new folder is not trusted yet. Prints `## Response` and `## Graders`, one line per grader, then removes the sandbox. Exits 0 when every grader passes, 1 when one fails and 2 when
 the case does not run.
 """
 import argparse
@@ -64,6 +66,25 @@ def sandbox_of(trace_path):
     return sandbox if os.path.basename(sandbox).startswith("claude-eval-") else None
 
 
+def without_dependencies(plugin, folder):
+    """The plugin to evaluate: a copy of its folder without `dependencies` when its manifest declares them, because
+    `claude plugin eval` loads only the plugin under evaluation and a plugin whose dependencies are missing does not
+    load; otherwise the plugin as it was given."""
+    manifest = os.path.join(plugin, ".claude-plugin", "plugin.json")
+    if not os.path.isfile(manifest):
+        return plugin
+    with open(manifest, encoding="utf-8") as f:
+        data = json.load(f)
+    if "dependencies" not in data:
+        return plugin
+    copy = os.path.join(folder, os.path.basename(os.path.normpath(plugin)))
+    shutil.copytree(plugin, copy, ignore=shutil.ignore_patterns("results", "__pycache__"))
+    del data["dependencies"]
+    with open(os.path.join(copy, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    return copy
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("plugin")
@@ -75,9 +96,12 @@ def main(argv):
     folder = tempfile.mkdtemp(prefix="rerun-eval-")
     out = os.path.join(folder, "result.json")
     try:
-        command = ["claude", "plugin", "eval", args.plugin, "--case", args.case, "--ablation", "none",
+        plugin = without_dependencies(args.plugin, folder)
+        command = ["claude", "plugin", "eval", plugin, "--case", args.case, "--ablation", "none",
                    "--runs", "1", "--model", args.model, "--judge-model", args.judge_model,
                    "--keep-temp", "--scaffold", "--json", out]
+        if plugin != args.plugin:
+            command.append("--trust-plugin")  # the copy is the plugin the maintainer trusts, without its dependencies
         done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True)
         if not os.path.exists(out):
             sys.stderr.write(done.stderr or done.stdout or "the eval did not run\n")
