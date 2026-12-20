@@ -1,6 +1,7 @@
 ---
 name: session-start
-description: Start a work session from the handoff the previous one left in `.gemba/sessions`: read the latest handoff, check it against Jira and the code, and propose its next step as one option. Use when someone says "retoma la sesión", "continúa donde quedamos", "session start" or "qué sigue" at the start of a session.
+description: Start a work session from the handoff the previous one left in `.gemba/sessions`: read the latest handoff, check it against Jira and the code, and propose its next step as one option.
+when_to_use: Use when someone says "retoma la sesión", "continúa donde quedamos", "session start" or "qué sigue" at the start of a session.
 ---
 
 # Start the session
