@@ -46,6 +46,11 @@ class ReviewLaunchesTheContractAgent(unittest.TestCase):
         self.assertIn("A criterion the agent reports as `Not proved` is a criterion not met", text)
         self.assertIn("goes back to Implement, as in section 4", text.split("`Not proved`", 1)[1])
 
+    def test_review_stops_when_the_agent_fails(self):
+        text = code_reviews()
+        self.assertIn("When the agent fails or does not finish, stop the review there", text)
+        self.assertIn("never judge the contract yourself in its place", text)
+
 
 if __name__ == "__main__":
     unittest.main()
