@@ -27,5 +27,6 @@
 ## Release
 
 - Version: `version` in `gemba-code/.claude-plugin/plugin.json` and `gemba-product/.claude-plugin/plugin.json`, one per plugin.
+- Bump: `chore(manifest): bump <plugin> to vX.Y.Z`.
 - Tag: `claude plugin tag <plugin> --push`.
 - Deploy: none.
