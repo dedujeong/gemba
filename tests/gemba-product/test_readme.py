@@ -8,7 +8,7 @@ SKILLS = os.path.join(ROOT, "skills")
 
 METHODS = {
     "pitch": ["Jobs to be Done"],
-    "interview-kit": ["past facts"],
+    "interview-kit": ["hechos pasados"],
     "story-map": ["User Story Mapping", "Patton"],
     "architecture": ["ADR", "C4"],
     "version-start": ["fix version"],

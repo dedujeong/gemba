@@ -1,6 +1,6 @@
 {
   "name": "gemba",
-  "description": "Claude plugins that take software from an idea or a client request to a released version, with every decision traced back to where it was made.",
+  "description": "Plugins de Claude que llevan el software de una idea o del pedido de un cliente a una versión publicada, y dejan cada decisión ligada al lugar donde se tomó.",
   "owner": {
     "name": "Daniel Efraín Domínguez Urbina",
     "url": "https://github.com/dedujeong"
