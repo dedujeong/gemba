@@ -4,6 +4,10 @@ description: Close an issue that is in Review: merge its branch into develop, pu
 when_to_use: Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
 argument-hint: "[issue-key]"
 arguments: [key]
+allowed-tools:
+  - Bash(git branch --list *)
+  - Bash(git ls-remote *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
 ---
 
 # Close an issue

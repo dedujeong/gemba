@@ -1,5 +1,6 @@
 import glob
 import os
+import re
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -85,6 +86,44 @@ class TheSkillsOnAnIssueTakeItsKeyAsAnArgument(unittest.TestCase):
                 with open(os.path.join(REPO, "gemba-code", "skills", name, "SKILL.md"), encoding="utf-8") as f:
                     body = f.read().split("---", 2)[2]
                 self.assertIn("`$key`", body)
+
+
+
+READ = re.compile(r"^(Read|Grep|Glob)$"
+                  r"|^Bash\(git (diff|log|status|rev-parse|ls-remote|rev-list|tag -l|remote get-url|branch --show-current|branch --list)( \*)?\)$")
+SCRIPT = re.compile(r"^Bash\(python3 \$\{(CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}/(scripts/[a-z_]+\.py)( \*)?\)$")
+
+
+def allowed_tools(name):
+    lines = frontmatter(name).splitlines()
+    if "allowed-tools:" not in lines:
+        return None
+    tools = []
+    for line in lines[lines.index("allowed-tools:") + 1:]:
+        if not line.startswith("  - "):
+            break
+        tools.append(line[4:])
+    return tools
+
+
+class EachSkillPreApprovesOnlyItsReads(unittest.TestCase):
+    """allowed-tools spares a prompt only for reads and the scripts of the plugin, never for a write or a push."""
+
+    def test_each_skill_pre_approves_its_tools(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                self.assertTrue(allowed_tools(name))
+
+    def test_each_entry_is_a_read_or_a_script_of_the_plugin_that_exists(self):
+        for name in SKILLS:
+            for tool in allowed_tools(name) or []:
+                with self.subTest(skill=name, tool=tool):
+                    script = SCRIPT.match(tool)
+                    self.assertTrue(READ.match(tool) or script, tool)
+                    self.assertNotRegex(tool, r"push|merge|commit|reset|mcp__|branch -[dD]")
+                    if script:
+                        base = os.path.join(REPO, "gemba-code") if script.group(1) == "CLAUDE_PLUGIN_ROOT" else os.path.join(REPO, "gemba-code", "skills", name)
+                        self.assertTrue(os.path.exists(os.path.join(base, script.group(2))), tool)
 
 
 if __name__ == "__main__":

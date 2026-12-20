@@ -4,6 +4,14 @@ description: Move an issue from Implement to Review once the tests of the change
 when_to_use: Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
 argument-hint: "[issue-key]"
 arguments: [key]
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git rev-parse *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
 ---
 
 # Review an issue
