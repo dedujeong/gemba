@@ -83,7 +83,7 @@ class VersionStartDatesTheEpicsWithTheScript(unittest.TestCase):
         self.assertIn("name each Epic of `dateProblems` with its `due` and its `problem`, as the script prints them", step_5())
 
     def test_with_fewer_days_than_epics_it_proposes_no_dates(self):
-        self.assertIn("propose no dates and let the maintainer decide", step_5())
+        self.assertIn("When `epicsError` is not null because the version has fewer days than Epics, show its message, propose no dates and let the maintainer decide; the delivery it prints is still shown", step_5())
 
 
 class VersionStartNamesTheEpicsThatDoNotFitFromTheScript(unittest.TestCase):
