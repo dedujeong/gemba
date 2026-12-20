@@ -83,6 +83,14 @@ class VersionStartDatesTheEpicsWithTheScript(unittest.TestCase):
         self.assertIn("propose no dates and let the maintainer decide", step_5())
 
 
+class VersionStartNamesTheEpicsThatDoNotFitFromTheScript(unittest.TestCase):
+    def test_it_names_each_epic_of_not_fitting_with_its_hours_and_the_hours_available(self):
+        self.assertIn("name each Epic of `notFitting` with its `hours` and its `available`, as the script prints them", step_5())
+
+    def test_it_no_longer_adds_the_estimates_of_an_epic_by_hand(self):
+        self.assertNotIn("the sum of its Stories' estimates", step_5())
+
+
 class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
     def test_it_finds_the_last_released_version_with_the_script_and_never_by_eye(self):
         self.assertIn('python3 ${CLAUDE_SKILL_DIR}/scripts/next_version.py "<Product>" <file> --last', step_5())
