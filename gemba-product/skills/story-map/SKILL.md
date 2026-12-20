@@ -1,6 +1,6 @@
 ---
 name: story-map
-description: Turn the Product Brief into a user story map on a Confluence whiteboard, review that map with the person and close the MVP when they say so. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one. Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, then recounts and edits the board during the review.
+description: Turn the Product Brief into a user story map on a Confluence whiteboard, review that map with the person, check it against the open version in Jira and close the MVP when they say so. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one, or when the board is checked against the open version in Jira ("revisa el Story Map contra la versión"). Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, then recounts and edits the board during the review.
 ---
 
 # Story map
@@ -207,6 +207,37 @@ When a release has shipped and the person asks to review it, the facts of what w
 5. **Recount** from the board with `read_story_map.py` before citing any number (section 4), and tell the person which release is now the current one and how many stories it has.
 
 The person decides what moves and when a release counts as delivered. Claude proposes and checks that the board agrees.
+
+## 11. Check the board against the open version
+
+When the person asks to check the Story Map against the version, or `version-close` runs this check before closing, compare the board with the issues of the open version in Jira. The board and Jira are read every time, never remembered from earlier in the conversation.
+
+Take `Jira Project` and `Jira Site` from the `## Gemba` section of the project's `CLAUDE.md`, as `version-close` does. The version is the one the person names; otherwise the earliest unreleased fix version (`executeRead` → `getJiraProjectVersions`).
+
+A patch version, whose third number is not 0 (`Taller v0.2.1`), never touches the Story Map: it fixes what a release already delivered and has no row of its own. Say so in one line, and do not read or patch the board.
+
+1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with `searchConfluence`, `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
+2. Read the board once with `getConfluenceContent` (`content_format: svg`) and save the SVG exactly as it comes to `board.svg`.
+3. List its cards: `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg --keys`.
+4. Search the issues of the version and of those cards with `searchJiraIssuesUsingJql`: `project = <Jira Project> AND (fixVersion = "<version>" OR key in (<keys>)) ORDER BY key`, with the fields `status`, `issuetype` and `fixVersions`. Read every page and save them in one `{"issues": [...]}` list to `issues.json`. When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL.
+5. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>"`. The script decides the differences, never you: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`).
+
+When the script gives no row (`"row": null`), because no card of the version is on the board, ask the person which row is the version's before naming any difference, and run it again with `--row "<row>"`.
+
+When the script gives no difference, say so in one line, with the version and its row, and ask nothing: the board is up to date, so go on with what was under way.
+
+Otherwise, name each difference on its own line: its issue, as a link, what is wrong with it and the fix you propose. A card outside the row of the version, or a Done card still in Later, moves to the row the script names, in its same column. A Story with no card gets one in that row: ask in the same message the task whose column its card takes, among the tasks of the board. A difference whose row is not the version's is named and not fixed. Then ask once whether to fix them.
+
+Write nothing on the board until the person says yes. With the yes:
+
+1. The board may have changed while you waited: read the board again, save it to `board.svg` and run the comparison on it. When its differences are not the ones shown, show them and ask again.
+2. Write the patch from that reading with `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>" --patch --site "https://<Jira Site>"`, adding `--task "<KEY>=<task>"` for each Story with no card.
+3. Apply the patch once with `updateConfluenceContent`, right after the reading it was built from, with that SVG as `context.content`.
+4. Then read the board again and run the comparison on that reading: it must give no difference of the row of the version. Say what it gives.
+
+With a no, the board stays as it is, and the differences are named as pending.
+
+When the person already saved the reading of the board or the Jira search, use their file in place of that read. Without a connection to Jira or Confluence and without that file, say which one is missing and that the board could not be checked, and touch nothing.
 
 ## Style
 
