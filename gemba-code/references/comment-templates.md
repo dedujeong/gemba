@@ -53,7 +53,7 @@ On the blocked issue, only when the titles of the two issues do not explain the 
 When a criterion turns out wrong or missing while the issue is outside Backlog, so it cannot be edited.
 
 - Template: `**Contract gap**`, then its fields.
-- Required: `Gap`: the criterion and what is wrong or missing in it. `Decision`: what was decided about it, and who decided.
+- Required: `Gap`: the criterion and what is wrong or missing in it. `Decision`: what was decided about it, and who decided, as a mention: when the decision is the current user's, their `accountId` comes from Read the current user (`getJiraCurrentUser`).
 - Optional: `Follow-up`: the issue that takes the case.
 
 ## Manual check
