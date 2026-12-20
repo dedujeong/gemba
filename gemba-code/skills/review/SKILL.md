@@ -3,6 +3,7 @@ name: review
 description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once.
 when_to_use: Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
 argument-hint: "[issue-key]"
+arguments: [key]
 ---
 
 # Review an issue
@@ -17,7 +18,7 @@ Every `git push` of this skill is authorized once, in the question the hook asks
 
 ## 2. Move the issue to Review
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then:
+The issue is `$key`, the key passed to the skill; when that is empty, it is the key the person named. Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then:
 
 - If it is an Epic, review it as in section 7; if it is a Spike, as in section 8.
 - Otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3.

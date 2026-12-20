@@ -76,5 +76,16 @@ class EachSkillSaysWhenToUseIt(unittest.TestCase):
                 self.assertLessEqual(len(field(name, "description")) + len(field(name, "when_to_use") or ""), 1536)
 
 
+
+class TheSkillsOnAnIssueTakeItsKeyAsAnArgument(unittest.TestCase):
+    def test_they_declare_the_key_and_read_the_issue_by_it(self):
+        for name in ("implement", "review", "close"):
+            with self.subTest(skill=name):
+                self.assertEqual(field(name, "arguments"), "[key]")
+                with open(os.path.join(REPO, "gemba-code", "skills", name, "SKILL.md"), encoding="utf-8") as f:
+                    body = f.read().split("---", 2)[2]
+                self.assertIn("`$key`", body)
+
+
 if __name__ == "__main__":
     unittest.main()
