@@ -12,7 +12,8 @@ maintainer gave is kept as it is; an Epic after it never takes its day or an ear
 the delivery, and `dateProblems` names each Epic due after the delivery or not after the previous one. An Epic fits when its hours are not more than the hours available
 from the day after the previous Epic's due date (from the start, for the first) through its own;
 `notFitting` names each one that does not, with its hours and the hours available.
-With fewer days than Epics it prints nothing and fails.
+With fewer days than Epics it gives no Epic dates and says why in `epicsError`, and still prints
+the delivery.
 `--totals` is the output of time_totals.py for the last released version: its `total.ratio` turns
 the hours of the version into `calibratedHours` and the `calibrated` delivery date, and `afterGiven`
 says whether that date falls after the `delivery` the maintainer gave. The Epics' dates stay counted
@@ -24,7 +25,6 @@ import argparse
 import datetime
 import json
 import math
-import sys
 
 
 def day(text):
@@ -85,7 +85,10 @@ def delivery_dates(plan, totals=None):
 
 
 def dates(plan, totals=None):
-    epics = epic_dates(plan)
+    try:
+        epics, error = epic_dates(plan), None
+    except ValueError as message:
+        epics, error = [], str(message)
     not_fitting = [{"name": e["name"], "hours": e["hours"], "available": e["available"]} for e in epics if not e["fits"]]
     problems = []
     for index, epic in enumerate(epics):
@@ -93,7 +96,8 @@ def dates(plan, totals=None):
             problems.append({"name": epic["name"], "due": epic["due"], "problem": "not after the previous Epic"})
         elif plan.get("delivery") and epic["due"] > plan["delivery"]:
             problems.append({"name": epic["name"], "due": epic["due"], "problem": "after the delivery"})
-    return {"epics": epics, "notFitting": not_fitting, "dateProblems": problems, "delivery": delivery_dates(plan, totals)}
+    return {"epics": epics, "epicsError": error, "notFitting": not_fitting, "dateProblems": problems,
+            "delivery": delivery_dates(plan, totals)}
 
 
 def read(path):
@@ -106,8 +110,4 @@ if __name__ == "__main__":
     parser.add_argument("plan")
     parser.add_argument("--totals")
     args = parser.parse_args()
-    try:
-        result = dates(read(args.plan), read(args.totals) if args.totals else None)
-    except ValueError as error:
-        sys.exit(str(error))
-    print(json.dumps(result))
+    print(json.dumps(dates(read(args.plan), read(args.totals) if args.totals else None)))

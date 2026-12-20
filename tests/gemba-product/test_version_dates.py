@@ -78,10 +78,19 @@ class DatesTheEpics(unittest.TestCase):
     def test_with_fewer_days_than_epics_it_gives_no_dates_and_says_so(self):
         plan = dict(TALLER, delivery="2026-11-02",
                     epics=[{"name": "A", "estimates": [1]}, {"name": "B", "estimates": [1]}])
-        result = run(plan)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("2 Epics", result.stderr)
+        result = dates(plan)
+        self.assertEqual(result["epics"], [])
+        self.assertIn("2 Epics", result["epicsError"])
+
+    def test_with_fewer_days_than_epics_it_still_gives_the_delivery_and_its_calibration(self):
+        plan = dict(TALLER, delivery="2026-11-02", others=[],
+                    epics=[{"name": "A", "estimates": [9]}, {"name": "B", "estimates": [10]}])
+        delivery = dates(plan, totals(1.5))["delivery"]
+        self.assertEqual((delivery["estimated"], delivery["calibrated"], delivery["afterGiven"]),
+                         ("2026-11-05", "2026-11-06", True))
+
+    def test_dates_that_can_be_given_have_no_error(self):
+        self.assertIsNone(dates(TALLER)["epicsError"])
 
     def test_the_delivery_from_the_estimates_counts_every_issue_of_the_version(self):
         delivery = dates(TALLER)["delivery"]
