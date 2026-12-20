@@ -9,7 +9,7 @@ You close a version only when all its work is closed. Jira is the source: the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `Language`. If it is missing, say that Gemba Code's `setup` writes it and stop. Get the cloudId once with `getAccessibleAtlassianResources`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Jira Site` and `Language`. If it is missing, say that Gemba Code's `setup` writes it and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
 
 ## 2. Check the issues
 

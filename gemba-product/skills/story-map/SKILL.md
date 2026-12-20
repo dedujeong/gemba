@@ -102,7 +102,7 @@ When the person asks to update a board to the current colors, change only the fi
 
 1. Ask which releases are already delivered. Gray cannot tell a delivered release from a next one, so never guess.
 2. Read the board with `getConfluenceContent` (`content_format: svg`), save the SVG and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg` to note the count per release.
-3. Run `python3 scripts/recolor_story_map.py board.svg --released "<delivered release>"` (repeat the option for each one). It prints, per color, the ids of the stickies that change.
+3. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/recolor_story_map.py board.svg --released "<delivered release>"` (repeat the option for each one). It prints, per color, the ids of the stickies that change.
 4. Apply one `update_elements_svg` per color with `updateConfluenceContent`: `ids="<ids>"` and `<attr fill="<color>"/>`.
 5. Read the board again and run `read_story_map.py` once more: the count per release must be the same as in step 2.
 
@@ -141,7 +141,7 @@ Every gap of section 6 is decided before the release closes, one by one with the
 A gap they decide to cover becomes a story in the release they chose, written there and then. Read the board right before the patch (section 5) and run:
 
 ```
-python3 scripts/add_story_map.py board.svg --to "<release>" --task "<task>" --text "<story>" --traces "<part of the brief>"
+python3 ${CLAUDE_SKILL_DIR}/scripts/add_story_map.py board.svg --to "<release>" --task "<task>" --text "<story>" --traces "<part of the brief>"
 ```
 
 The story lands in the column of the task the gap left uncovered and takes the color of its row. A story of the current release carries `--traces`, the part of the brief it serves, like every other story of that release; a delivered release takes no story. Send the patch with `updateConfluenceContent` and the SVG you read as `context.content`, whole and with its line numbers. Then read the board again and report from that read: Confluence gives the inserted sticky a new id, and the answer to a patch does not say what happened (`references/whiteboard.md`).
@@ -151,7 +151,7 @@ A gap they discard is named in the reply with the reason they gave, and nothing 
 A gap they cannot decide yet goes on the map as an open question, there and then: a red rectangle in the column of the task it leaves uncovered, inside the row of the release being closed, where it reads under its activity. Write it without asking for one more confirmation, because the sticky decides nothing: it is their question, written where it is seen, and it is what keeps the release from closing. Same read and same patch as a story, with `--open` and no `--traces`, because a question is not a story:
 
 ```
-python3 scripts/add_story_map.py board.svg --to "<release>" --task "<task>" --text "<question>" --open
+python3 ${CLAUDE_SKILL_DIR}/scripts/add_story_map.py board.svg --to "<release>" --task "<task>" --text "<question>" --open
 ```
 
 It goes as an item in the brief's Open decisions too, the pair the MVP cut already asks for (section 2): edit the brief in place with granular edits and keep everything that was already there. A release with a red rectangle does not close, as section 9 says, so the question comes back before the close.
@@ -199,7 +199,7 @@ When a release has shipped and the person asks to review it, the facts of what w
 3. **What was not delivered.** For each such Story, read its description and propose the sticky it matches (same task, same release). If no sticky is clear, say so; never guess. Ask the person where each one goes: the next release or Later. Nothing moves before they answer.
 4. **Apply what the person decides,** reading the board again before each patch and sending each patch with `updateConfluenceContent` and that read as `context.content`, whole:
    - Move the stories: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/move_story_map.py board.svg --story <sticky id> --to "<release or Later>"` (each story carries its `id` in `read_story_map.py --json`; one run per destination; only stories move, not personas, activities or tasks). If a row gets deeper, the rows below move down with it. To move a story to another column, add `--task "<task>"`: it takes the column of that task and `--to` can be its own release. A story that is already the card of its issue moves the same way and keeps its issue.
-   - Read the board again and recolor it: `python3 scripts/recolor_story_map.py board.svg --released "<delivered release>"`, naming every delivered release, the ones already gray included, and the one just reviewed once the person confirms it as delivered. Then the next release is green and the rest stay gray (section 5, Recolor).
+   - Read the board again and recolor it: `python3 ${CLAUDE_SKILL_DIR}/scripts/recolor_story_map.py board.svg --released "<delivered release>"`, naming every delivered release, the ones already gray included, and the one just reviewed once the person confirms it as delivered. Then the next release is green and the rest stay gray (section 5, Recolor).
    - If the scope of a release changed, update its label (section 5, Change or add a row label).
 5. **Recount** from the board with `read_story_map.py` before citing any number (section 4), and tell the person which release is now the current one and how many stories it has.
 
