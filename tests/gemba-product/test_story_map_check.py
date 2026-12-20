@@ -97,5 +97,13 @@ class AVersionWithNoCardOnTheBoard(unittest.TestCase):
         self.assertIn('run it again with `--row "<row>"`', text)
 
 
+
+class APatchVersion(unittest.TestCase):
+    def test_the_board_of_a_patch_version_is_not_read_or_touched(self):
+        text = check()
+        self.assertIn("A patch version, whose third number is not 0", text)
+        self.assertIn("never touches the Story Map", text)
+
+
 if __name__ == "__main__":
     unittest.main()
