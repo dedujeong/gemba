@@ -1,6 +1,10 @@
 <!-- Title of the release: <Product> vX.Y.Z. Written for the person who uses the product: what they can do, never how it was built. Remove any section that has nothing. -->
 
-<One or two sentences: what this version lets someone do that they could not do before.>
+<One sentence of narrative prose about the value of this version for whoever uses it, never a list of its changes: the sections below hold them.>
+
+## Breaking
+
+- <What stops working for whoever integrates the product, and what to do about it>
 
 ## Added
 
@@ -9,6 +13,10 @@
 ## Changed
 
 - <Something that already existed and now works differently>
+
+## Deprecated
+
+- <Something that still works but will be removed, and what to use instead>
 
 ## Fixed
 
