@@ -13,7 +13,7 @@ from test_confirm_push_hook import decision, git, make_repo  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 SCRIPT = os.path.join(ROOT, "hooks", "transition_rules.py")
-MATCHER = r"mcp__.*__(transitionJiraIssue|executeWrite)"
+MATCHER = r"^mcp__.*__(createJiraIssue|transitionJiraIssue|executeWrite)$"
 CLAUDE_CODE = "mcp__claude_ai_Atlassian_MCP__"
 CLAUDE_AI = "mcp__Atlassian_MCP__"
 
@@ -182,11 +182,14 @@ class DoneWithDevelopUnpushed(HookCase):
 
 
 class RegisteredInThePlugin(unittest.TestCase):
-    def test_the_script_is_registered_with_the_transition_matcher(self):
+    def test_the_rules_run_in_the_hook_of_the_jira_writes(self):
         with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
             entries = [e for e in json.load(f)["hooks"]["PreToolUse"] if e.get("matcher") == MATCHER]
-        commands = [h["command"] for e in entries for h in e["hooks"] if h["type"] == "command"]
-        self.assertEqual(commands, ['python3 "${CLAUDE_PLUGIN_ROOT}/hooks/transition_rules.py"'])
+        commands = [" ".join([h["command"], *h.get("args", [])]) for e in entries for h in e["hooks"]]
+        self.assertEqual(len(commands), 1)
+        self.assertIn("${CLAUDE_PLUGIN_ROOT}/hooks/jira_write_rules.py", commands[0])
+        with open(os.path.join(ROOT, "hooks", "jira_write_rules.py"), encoding="utf-8") as f:
+            self.assertIn("import transition_rules", f.read())
 
     def test_the_matcher_covers_both_hosts(self):
         for prefix in (CLAUDE_CODE, CLAUDE_AI):
