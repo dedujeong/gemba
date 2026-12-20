@@ -4,6 +4,14 @@ description: Take an issue from Backlog, move it to Implement with its branch cr
 when_to_use: Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when someone asks to address the review of a pull request ("atiende la revisión", "atiende los cambios del pull request"). Also use when the test of a Spike ends, to publish its findings.
 argument-hint: "[issue-key]"
 arguments: [key]
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git log *)
+  - Bash(git status *)
+  - Bash(git diff *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
 ---
 
 # Implement an issue
