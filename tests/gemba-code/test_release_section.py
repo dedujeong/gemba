@@ -87,28 +87,13 @@ class DeprecatedInTheNotes(unittest.TestCase):
 REPO_NOTES = os.path.join(os.path.dirname(ROOT), ".github", "release-notes.md")
 
 
-def body_lines(text):
-    """The lines of a notes template after its title comment, without blanks."""
-    body = re.sub(r"(?s)\A<!--.*?-->", "", text)
-    return [line for line in body.splitlines() if line.strip()]
+class TheRepositoryUsesThePluginTemplate(unittest.TestCase):
+    """release takes `.github/release-notes.md` over the plugin template when a project has one. This repository's
+    only differed in naming the plugin instead of the product, and each plugin is released as a product, so it has
+    none: its notes follow the plugin template."""
 
-
-def sections_with_guidance(text):
-    lines = body_lines(text)
-    return [(line, lines[i + 1]) for i, line in enumerate(lines) if line.startswith("## ")]
-
-
-class RepoReleaseNotesTemplate(unittest.TestCase):
-    def test_the_repo_template_opens_like_the_plugin_template(self):
-        self.assertEqual(body_lines(read(REPO_NOTES))[0], body_lines(read(NOTES))[0])
-
-    def test_the_repo_template_has_the_sections_of_the_plugin_template(self):
-        self.assertEqual(sections_with_guidance(read(REPO_NOTES)), sections_with_guidance(read(NOTES)))
-
-    def test_the_repo_template_compares_with_the_same_plugin(self):
-        line = [l for l in body_lines(read(REPO_NOTES)) if l.startswith("**Full Changelog**")]
-        self.assertEqual(len(line), 1)
-        self.assertIn("same plugin", line[0])
+    def test_the_repository_has_no_notes_template_of_its_own(self):
+        self.assertFalse(os.path.exists(REPO_NOTES))
 
 
 if __name__ == "__main__":
