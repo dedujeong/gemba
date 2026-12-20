@@ -1,7 +1,7 @@
 import os
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
 ARCHITECTURE = os.path.join(ROOT, "skills", "architecture")
 SKILL = os.path.join(ARCHITECTURE, "SKILL.md")
 HEURISTICS = os.path.join(ARCHITECTURE, "references", "adr-heuristics.md")

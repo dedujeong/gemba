@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
 SCRIPT = os.path.join(ROOT, "skills", "version-start", "scripts", "next_version.py")
 
 
