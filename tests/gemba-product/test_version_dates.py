@@ -87,5 +87,32 @@ class NamesTheEpicsThatDoNotFit(unittest.TestCase):
         self.assertEqual(dates(plan)["notFitting"], [{"name": "B", "hours": 10, "available": 6}])
 
 
+
+def totals(ratio):
+    """The output of time_totals.py for the last released version."""
+    return {"issues": [], "total": {"estimateSeconds": 21600, "timeSeconds": 32400, "ratio": ratio,
+                                    "ratioBasis": {"estimateSeconds": 21600, "timeSeconds": 32400},
+                                    "withoutEstimate": [], "withoutTime": []}}
+
+
+class CalibratesTheDelivery(unittest.TestCase):
+    def test_the_ratio_of_the_last_version_gives_the_calibrated_hours_and_delivery(self):
+        plan = dict(TALLER, others=[])
+        delivery = dates(plan, totals(1.5))["delivery"]
+        self.assertEqual((delivery["hours"], delivery["ratio"], delivery["calibratedHours"], delivery["calibrated"]),
+                         (19, 1.5, 28.5, "2026-11-06"))
+
+    def test_it_is_shown_next_to_the_delivery_the_maintainer_gave(self):
+        delivery = dates(TALLER, totals(1.5))["delivery"]
+        self.assertEqual((delivery["given"], delivery["afterGiven"]), ("2026-11-20", False))
+
+    def test_it_says_when_the_calibrated_delivery_falls_after_the_given_one(self):
+        plan = dict(TALLER, delivery="2026-11-05")
+        self.assertTrue(dates(plan, totals(1.5))["delivery"]["afterGiven"])
+
+    def test_the_epics_due_dates_stay_counted_with_the_estimates(self):
+        self.assertEqual([e["due"] for e in dates(TALLER, totals(1.5))["epics"]], ["2026-11-03", "2026-11-05"])
+
+
 if __name__ == "__main__":
     unittest.main()

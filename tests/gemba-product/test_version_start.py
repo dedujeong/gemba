@@ -113,13 +113,15 @@ class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
 
     def test_it_applies_the_ratio_to_the_total_estimate_of_the_new_version(self):
         text = step_5()
-        self.assertIn("the calibrated hours are the total estimate of the new version times the ratio", text)
-        self.assertIn("calibrated delivery date", text)
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/version_dates.py <file> --totals <totals file>", text)
+        self.assertIn("Never multiply or count the days from memory", text)
+        self.assertIn("calibrated delivery date (`calibrated`)", text)
+        self.assertNotIn("times the ratio", text)
 
     def test_it_keeps_the_date_the_maintainer_gave_and_says_when_the_calibrated_one_falls_after_it(self):
         text = step_5()
-        self.assertIn("next to the one the maintainer gave", text)
-        self.assertIn("If it falls after the date the maintainer gave, say so and change nothing", text)
+        self.assertIn("next to the one the maintainer gave (`given`)", text)
+        self.assertIn("If `afterGiven` is true, it falls after the date the maintainer gave: say so and change nothing", text)
 
 
 class VersionStartCountsOnlyTheDeliveredIssues(unittest.TestCase):
@@ -154,7 +156,7 @@ class VersionStartKeepsNoRatio(unittest.TestCase):
         self.assertIn("it is calculated again each time a version opens", text)
 
     def test_the_temporary_files_of_the_calibration_are_deleted(self):
-        self.assertIn("Delete the two temporary files of the calibration", step_5())
+        self.assertIn("Delete the temporary files of the dates and the calibration (the plan of the version, the versions, the search result and the output of the totals)", step_5())
 
 
 class VersionStartUnifiesTheComponents(unittest.TestCase):
