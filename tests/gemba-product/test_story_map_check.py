@@ -88,5 +88,14 @@ class ABoardUpToDate(unittest.TestCase):
         self.assertIn("go on with what was under way", text)
 
 
+
+class AVersionWithNoCardOnTheBoard(unittest.TestCase):
+    def test_it_asks_the_row_before_naming_any_difference(self):
+        text = check()
+        self.assertIn('`"row": null`', text)
+        self.assertIn("ask the person which row is the version's before naming any difference", text)
+        self.assertIn('run it again with `--row "<row>"`', text)
+
+
 if __name__ == "__main__":
     unittest.main()
