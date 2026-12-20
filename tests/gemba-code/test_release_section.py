@@ -84,5 +84,32 @@ class DeprecatedInTheNotes(unittest.TestCase):
         self.assertRegex(read(SKILL), r"ask[^.]*deprecated")
 
 
+REPO_NOTES = os.path.join(os.path.dirname(ROOT), ".github", "release-notes.md")
+
+
+def body_lines(text):
+    """The lines of a notes template after its title comment, without blanks."""
+    body = re.sub(r"(?s)\A<!--.*?-->", "", text)
+    return [line for line in body.splitlines() if line.strip()]
+
+
+def sections_with_guidance(text):
+    lines = body_lines(text)
+    return [(line, lines[i + 1]) for i, line in enumerate(lines) if line.startswith("## ")]
+
+
+class RepoReleaseNotesTemplate(unittest.TestCase):
+    def test_the_repo_template_opens_like_the_plugin_template(self):
+        self.assertEqual(body_lines(read(REPO_NOTES))[0], body_lines(read(NOTES))[0])
+
+    def test_the_repo_template_has_the_sections_of_the_plugin_template(self):
+        self.assertEqual(sections_with_guidance(read(REPO_NOTES)), sections_with_guidance(read(NOTES)))
+
+    def test_the_repo_template_compares_with_the_same_plugin(self):
+        line = [l for l in body_lines(read(REPO_NOTES)) if l.startswith("**Full Changelog**")]
+        self.assertEqual(len(line), 1)
+        self.assertIn("same plugin", line[0])
+
+
 if __name__ == "__main__":
     unittest.main()
