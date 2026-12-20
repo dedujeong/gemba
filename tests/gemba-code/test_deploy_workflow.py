@@ -51,5 +51,16 @@ class ItChecksBothPlugins(unittest.TestCase):
         self.assertFalse(re.search(r"\|\|\s*(true|:)", workflow()))
 
 
+class TheReleasePlanPointsToIt(unittest.TestCase):
+    """release follows the saved plan without reading the repository again, so the plan names the workflow and how
+    the deploy is checked, as Mesa's does."""
+
+    def test_the_plan_names_the_workflow_and_its_check(self):
+        found = facts()
+        self.assertIn("- Deploy: `.github/workflows/deploy.yml`, on push to `main`.", found["section"])
+        self.assertIn("- Check: the run of `.github/workflows/deploy.yml` on `main` ends green.", found["section"])
+        self.assertEqual(found["missing"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
