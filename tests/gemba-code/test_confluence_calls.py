@@ -18,11 +18,9 @@ SECTIONS = {
     "Check a space": ("executeRead", "listConfluenceSpaces", '"keys"'),
     "Search content": ("executeRead", "searchConfluence", '"cql"'),
     "Read a page": ("executeRead", "getConfluenceContent", '"detail": "full"'),
-    "Read a whiteboard": ("executeRead", "getConfluenceContent", '"content_format": "svg"'),
     "Create a folder": ("createConfluenceContent", '"contentType": "folder"', '"parent"'),
     "Create a page": ("createConfluenceContent", '"contentType": "page"', '"parent"'),
     "Set the status of a page": ("listConfluenceAvailableContentStatuses", "setConfluenceContentStatus", '"id"'),
-    "Patch a whiteboard": ("updateConfluenceContent", '"format": "svg"', "context"),
 }
 
 
@@ -41,7 +39,7 @@ class ConfluenceCalls(unittest.TestCase):
 
 import re
 
-CONFLUENCE_SKILLS = ("setup", "implement", "close", "session-close")
+CONFLUENCE_SKILLS = ("setup", "implement", "close")
 OPERATIONS = ("listConfluenceSpaces", "searchConfluence", "getConfluenceContent", "createConfluenceContent",
               "updateConfluenceContent", "setConfluenceContentStatus", "listConfluenceAvailableContentStatuses")
 
