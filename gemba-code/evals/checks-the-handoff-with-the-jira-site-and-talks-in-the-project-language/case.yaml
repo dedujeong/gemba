@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: checks-the-handoff-with-the-jira-site-and-talks-in-the-project-language
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: proposes-the-next-step-as-one-option
+context:
+  scaffold_script: scaffold.sh

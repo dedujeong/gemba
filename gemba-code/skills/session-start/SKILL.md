@@ -1,6 +1,8 @@
 ---
 name: session-start
 description: Start a work session from the handoff the previous one left in `.gemba/sessions`: read the latest handoff, check it against Jira and the code, and propose its next step as one option. Use when someone says "retoma la sesión", "continúa donde quedamos", "session start" or "qué sigue" at the start of a session.
+allowed-tools:
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/session-start/scripts/latest_handoff.py --context)
 ---
 
 # Start the session
@@ -13,16 +15,20 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project` and `La
 
 ## 2. Read the latest handoff
 
-Run `python3 ${CLAUDE_SKILL_DIR}/scripts/latest_handoff.py` in the project. It prints the path of the most recent handoff of `.gemba/sessions`, found from the main working tree, and prints nothing when there is none. Read that file with Read, and tell the person which handoff it is, by the date and time in its name, so they notice if it is an old one.
+The state of the session arrives already loaded, read from the project when the skill started:
 
-If there is no handoff, say so in one line and stop: the person decides where to start. Propose nothing: no example, option or command (such as taking an issue or declaring work), and no question about what the last session did.
+!`python3 ${CLAUDE_PLUGIN_ROOT}/skills/session-start/scripts/latest_handoff.py --context`
+
+It holds the most recent handoff of `.gemba/sessions`, found from the main working tree, with its path and its content, then the current branch and the working tree. Take the handoff from there. If the block above is missing or is an error message, run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/session-start/scripts/latest_handoff.py --context` yourself and take it from its output. Tell the person which handoff it is, by the date and time in its name, so they notice if it is an old one.
+
+If it says `No handoff in .gemba/sessions.`, say so in one line and stop: the person decides where to start. Propose nothing: no example, option or command (such as taking an issue or declaring work), and no question about what the last session did.
 
 ## 3. Check it against now
 
 The handoff is a photo of a past moment. Before proposing anything, compare what it says with the present:
 
 - the issue of its Work in progress section, with Read the state of an issue (`getJiraIssue`): its state now;
-- the current branch and what the working tree has uncommitted, with `git branch --show-current` and `git status --short`.
+- the current branch and what the working tree has uncommitted, as the state loaded in step 2 gives them.
 
 If something changed since the handoff (the issue is already in Review or Done, the branch is another, the pending changes are gone), say what changed before the proposal. Without a connection to Jira, say that the state of the issue could not be checked.
 
