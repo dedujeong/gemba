@@ -5,15 +5,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/method_context.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/method_context.py"
+            ],
+            "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_hooks_reminder.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/git_hooks_reminder.py"
+            ],
+            "timeout": 10
           },
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/comments_reminder.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/comments_reminder.py"
+            ],
+            "timeout": 10
           }
         ]
       },
@@ -22,7 +34,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/calls_reminder.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/calls_reminder.py"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -33,7 +49,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/confirm_push.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/confirm_push.py"
+            ],
+            "timeout": 10
           }
         ]
       },
@@ -42,7 +62,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/jira_write_rules.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/jira_write_rules.py"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -52,7 +76,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/language_reminder.py\""
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/language_reminder.py"
+            ],
+            "timeout": 5
           }
         ]
       }
