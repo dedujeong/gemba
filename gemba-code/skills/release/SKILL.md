@@ -1,6 +1,16 @@
 ---
 name: release
-description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published. Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published.
+when_to_use: Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+effort: medium
+allowed-tools:
+  - Read
+  - Bash(git log *)
+  - Bash(git tag -l *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release_facts.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
 ---
 
 # Release a version
