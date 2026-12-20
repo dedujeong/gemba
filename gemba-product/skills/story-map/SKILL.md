@@ -1,6 +1,6 @@
 ---
 name: story-map
-description: Turn the Product Brief into a user story map on a Confluence whiteboard, review that map with the person and close the MVP when they say so. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one. Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, then recounts and edits the board during the review.
+description: Turn the Product Brief into a user story map on a Confluence whiteboard, review that map with the person, check it against the open version in Jira and close the MVP when they say so. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one, or when the board is checked against the open version in Jira ("revisa el Story Map contra la versión"). Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, then recounts and edits the board during the review.
 ---
 
 # Story map
@@ -207,6 +207,22 @@ When a release has shipped and the person asks to review it, the facts of what w
 5. **Recount** from the board with `read_story_map.py` before citing any number (section 4), and tell the person which release is now the current one and how many stories it has.
 
 The person decides what moves and when a release counts as delivered. Claude proposes and checks that the board agrees.
+
+## 11. Check the board against the open version
+
+When the person asks to check the Story Map against the version, or `version-close` runs this check before closing, compare the board with the issues of the open version in Jira. The board and Jira are read every time, never remembered from earlier in the conversation.
+
+Take `Jira Project` and `Jira Site` from the `## Gemba` section of the project's `CLAUDE.md`, as `version-close` does. The version is the one the person names; otherwise the earliest unreleased fix version (`executeRead` → `getJiraProjectVersions`).
+
+1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with `searchConfluence`, `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
+2. Read the board once with `getConfluenceContent` (`content_format: svg`) and save the SVG exactly as it comes to `board.svg`.
+3. List its cards: `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg --keys`.
+4. Search the issues of the version and of those cards with `searchJiraIssuesUsingJql`: `project = <Jira Project> AND (fixVersion = "<version>" OR key in (<keys>)) ORDER BY key`, with the fields `status`, `issuetype` and `fixVersions`. Read every page and save them in one `{"issues": [...]}` list to `issues.json`. When the board has no card, leave out `OR key in (<keys>)`: an empty `key in ()` is not valid JQL.
+5. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg issues.json --version "<version>"`. The script decides the differences, never you: a Story of the version with no card (`missing-card`), the card of a Done issue still in Later (`done-in-later`), and a card of the version outside its row (`outside-row`).
+
+Name each difference on its own line: its issue, as a link, and what is wrong with it.
+
+When the person already saved the reading of the board or the Jira search, use their file in place of that read. Without a connection to Jira or Confluence and without that file, say which one is missing and that the board could not be checked, and touch nothing.
 
 ## Style
 

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: names-the-differences-of-the-open-version
+context:
+  scaffold_script: scaffold.sh
