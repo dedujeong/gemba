@@ -94,6 +94,17 @@ class TheNotesAreInTheLanguageOfTheProject(unittest.TestCase):
         self.assertRegex(section, r"headings[^.]*in English")
 
 
+class TheOpeningNamesAtMostOneChange(unittest.TestCase):
+    """"Never a list" did not keep the opening sentence from joining two changes with "and": the guidance says it names
+    at most one, both in the template and in the section that writes the notes."""
+
+    def test_the_template_and_the_skill_say_the_opening_names_at_most_one_change(self):
+        section = read(SKILL).split("## 7. Write the release notes", 1)[1].split("\n## ", 1)[0]
+        for name, text in (("template", read(NOTES)), ("skill", section)):
+            with self.subTest(name):
+                self.assertRegex(text, r"at most one (of its )?changes?[^.]*never two[^.]*(and|comma)")
+
+
 REPO_NOTES = os.path.join(os.path.dirname(ROOT), ".github", "release-notes.md")
 
 
