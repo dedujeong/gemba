@@ -1,6 +1,6 @@
 ---
 name: version-close
-description: Close the planning of a version: check that no issue of its fix version is outside Done or Cancelled, and when one is, do not close and name the open ones. Use when someone says "cierra la planeación de la versión", "revisa si la versión se puede cerrar" or that the work of a version is finished and its planning has to close.
+description: Close the planning of a version once its work is finished. Use when someone says "cierra la planeación de la versión", "revisa si la versión se puede cerrar" or that the work of a version is finished and its planning has to close. Checks that no issue of its fix version is outside Done or Cancelled, and when one is, does not close and names the open ones.
 ---
 
 # Close the planning of a version

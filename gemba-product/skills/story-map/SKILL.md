@@ -1,6 +1,6 @@
 ---
 name: story-map
-description: Turn the Product Brief into a user story map on a Confluence whiteboard, review that map with the person, check it against the open version in Jira and close the MVP when they say so. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one, or when the board is checked against the open version in Jira ("revisa el Story Map contra la versión"). Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, then recounts and edits the board during the review.
+description: Build and review the user story map of a product on a Confluence whiteboard. Use when the brief has a clear problem, primary job and enough evidence, or when someone asks for the story map, the MVP or the scope, or when a map already built is being reviewed, counted, changed or closed, or when a release has shipped and is reviewed to prepare the next one, or when the board is checked against the open version in Jira ("revisa el Story Map contra la versión"). Reads the brief, drafts the map with the MVP cut, builds the whiteboard in the product's space and links it from the brief, recounts and edits the board during the review, checks it against the open version and closes the MVP when the person says so.
 ---
 
 # Story map
