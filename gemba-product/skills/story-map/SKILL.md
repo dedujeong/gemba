@@ -204,3 +204,7 @@ When a release has shipped and the person asks to review it, the facts of what w
 5. **Recount** from the board with `read_story_map.py` before citing any number (section 4), and tell the person which release is now the current one and how many stories it has.
 
 The person decides what moves and when a release counts as delivered. Claude proposes and checks that the board agrees.
+
+## Style
+
+- Every issue it mentions is a link, as in `../../references/issue-links.md`.
