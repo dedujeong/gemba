@@ -8,7 +8,10 @@ the maintainer gave, and `others`, the estimates of the issues with no Epic, the
 Days run in a row from the start date, which is day 1. An Epic is due the day the hours since the
 start reach the estimates of the Epics so far, rounded up to a whole day, at least one day after the
 previous Epic and no later than the delivery minus one day per Epic after it. A due date the
-maintainer gave is kept as it is. With fewer days than Epics it prints nothing and fails.
+maintainer gave is kept as it is. An Epic fits when its hours are not more than the hours available
+from the day after the previous Epic's due date (from the start, for the first) through its own;
+`notFitting` names each one that does not, with its hours and the hours available.
+With fewer days than Epics it prints nothing and fails.
 It prints a JSON object and writes no file.
 """
 import datetime
@@ -45,7 +48,10 @@ def epic_dates(plan):
                 due = previous + datetime.timedelta(days=1)
             if delivery:
                 due = min(due, delivery - datetime.timedelta(days=len(epics) - index - 1))
-        rows.append({"name": epic["name"], "hours": hours, "due": due.isoformat()})
+        first = previous + datetime.timedelta(days=1) if previous else start
+        available = max((due - first).days + 1, 0) * per_day
+        rows.append({"name": epic["name"], "hours": hours, "due": due.isoformat(), "available": available,
+                     "fits": hours <= available})
         previous = due
     return rows
 
@@ -57,7 +63,9 @@ def delivery_dates(plan):
 
 
 def dates(plan):
-    return {"epics": epic_dates(plan), "delivery": delivery_dates(plan)}
+    epics = epic_dates(plan)
+    not_fitting = [{"name": e["name"], "hours": e["hours"], "available": e["available"]} for e in epics if not e["fits"]]
+    return {"epics": epics, "notFitting": not_fitting, "delivery": delivery_dates(plan)}
 
 
 if __name__ == "__main__":

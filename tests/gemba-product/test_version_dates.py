@@ -69,5 +69,23 @@ class DatesTheEpics(unittest.TestCase):
         self.assertEqual((delivery["hours"], delivery["estimated"], delivery["given"]), (20, "2026-11-05", "2026-11-20"))
 
 
+
+class NamesTheEpicsThatDoNotFit(unittest.TestCase):
+    def test_an_epic_fits_when_its_hours_are_not_more_than_the_hours_available(self):
+        result = dates(TALLER)
+        self.assertEqual([(e["available"], e["fits"]) for e in result["epics"]], [(12, True), (12, True)])
+        self.assertEqual(result["notFitting"], [])
+
+    def test_each_epic_that_does_not_fit_is_named_with_its_hours_and_the_hours_available(self):
+        plan = dict(TALLER, delivery="2026-11-03", hoursPerDay=2,
+                    epics=[{"name": "Record a service", "estimates": [4, 4]}, {"name": "Remind", "estimates": [4, 4]}])
+        self.assertEqual(dates(plan)["notFitting"], [{"name": "Record a service", "hours": 8, "available": 2},
+                                                     {"name": "Remind", "hours": 8, "available": 2}])
+
+    def test_a_due_date_the_maintainer_gave_that_leaves_too_few_hours_does_not_fit(self):
+        plan = dict(TALLER, epics=[{"name": "A", "estimates": [9]}, {"name": "B", "estimates": [10], "due": "2026-11-04"}])
+        self.assertEqual(dates(plan)["notFitting"], [{"name": "B", "hours": 10, "available": 6}])
+
+
 if __name__ == "__main__":
     unittest.main()
