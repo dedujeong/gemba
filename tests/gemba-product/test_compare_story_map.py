@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
 SCRIPTS = os.path.join(ROOT, "skills", "story-map", "scripts")
 SCRIPT = os.path.join(SCRIPTS, "compare_story_map.py")
 sys.path.insert(0, SCRIPTS)
