@@ -14,6 +14,7 @@
 - `references`, technical, `gemba-*/references/` y `gemba-*/skills/*/references/`.
 - `scripts`, technical, `gemba-*/skills/*/scripts/`, `gemba-*/scripts/` y `scripts/`.
 - `hooks`, technical, `gemba-code/hooks/`.
+- `agents`, technical, `gemba-*/agents/`.
 - `evals`, technical, `gemba-*/evals/`.
 - `tests`, technical, `tests/`.
 - `manifest`, technical, `gemba-*/.claude-plugin/plugin.json`.
