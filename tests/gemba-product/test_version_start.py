@@ -79,6 +79,9 @@ class VersionStartDatesTheEpicsWithTheScript(unittest.TestCase):
     def test_it_no_longer_spaces_the_dates_by_hand(self):
         self.assertNotIn("Space them by the hours", step_5())
 
+    def test_it_names_each_epic_of_date_problems_before_the_confirmation(self):
+        self.assertIn("name each Epic of `dateProblems` with its `due` and its `problem`, as the script prints them", step_5())
+
     def test_with_fewer_days_than_epics_it_proposes_no_dates(self):
         self.assertIn("propose no dates and let the maintainer decide", step_5())
 

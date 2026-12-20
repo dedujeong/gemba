@@ -56,6 +56,20 @@ class DatesTheEpics(unittest.TestCase):
         plan = dict(TALLER, epics=[{"name": "A", "estimates": [9]}, {"name": "B", "estimates": [10], "due": "2026-11-10"}])
         self.assertEqual([e["due"] for e in dates(plan)["epics"]], ["2026-11-03", "2026-11-10"])
 
+    def test_an_epic_after_one_the_maintainer_dated_on_the_delivery_gets_its_own_day_and_is_named(self):
+        plan = dict(TALLER, delivery="2026-11-05",
+                    epics=[{"name": "A", "estimates": [1], "due": "2026-11-05"}, {"name": "B", "estimates": [1]}])
+        result = dates(plan)
+        self.assertEqual([e["due"] for e in result["epics"]], ["2026-11-05", "2026-11-06"])
+        self.assertEqual(result["dateProblems"], [{"name": "B", "due": "2026-11-06", "problem": "after the delivery"}])
+
+    def test_a_due_date_the_maintainer_gave_after_the_delivery_is_named(self):
+        plan = dict(TALLER, delivery="2026-11-05", epics=[{"name": "A", "estimates": [1], "due": "2026-11-09"}])
+        self.assertEqual(dates(plan)["dateProblems"], [{"name": "A", "due": "2026-11-09", "problem": "after the delivery"}])
+
+    def test_dates_within_the_delivery_have_no_problems(self):
+        self.assertEqual(dates(TALLER)["dateProblems"], [])
+
     def test_with_fewer_days_than_epics_it_gives_no_dates_and_says_so(self):
         plan = dict(TALLER, delivery="2026-11-02",
                     epics=[{"name": "A", "estimates": [1]}, {"name": "B", "estimates": [1]}])

@@ -8,7 +8,8 @@ the maintainer gave, and `others`, the estimates of the issues with no Epic, the
 Days run in a row from the start date, which is day 1. An Epic is due the day the hours since the
 start reach the estimates of the Epics so far, rounded up to a whole day, at least one day after the
 previous Epic and no later than the delivery minus one day per Epic after it. A due date the
-maintainer gave is kept as it is. An Epic fits when its hours are not more than the hours available
+maintainer gave is kept as it is; an Epic after it never takes its day or an earlier one, even past
+the delivery, and `dateProblems` names each Epic due after the delivery. An Epic fits when its hours are not more than the hours available
 from the day after the previous Epic's due date (from the start, for the first) through its own;
 `notFitting` names each one that does not, with its hours and the hours available.
 With fewer days than Epics it prints nothing and fails.
@@ -53,7 +54,9 @@ def epic_dates(plan):
             if previous and due <= previous:
                 due = previous + datetime.timedelta(days=1)
             if delivery:
-                due = min(due, delivery - datetime.timedelta(days=len(epics) - index - 1))
+                latest = delivery - datetime.timedelta(days=len(epics) - index - 1)
+                if not previous or latest > previous:
+                    due = min(due, latest)
         first = previous + datetime.timedelta(days=1) if previous else start
         available = max((due - first).days + 1, 0) * per_day
         rows.append({"name": epic["name"], "hours": hours, "due": due.isoformat(), "available": available,
@@ -84,7 +87,9 @@ def delivery_dates(plan, totals=None):
 def dates(plan, totals=None):
     epics = epic_dates(plan)
     not_fitting = [{"name": e["name"], "hours": e["hours"], "available": e["available"]} for e in epics if not e["fits"]]
-    return {"epics": epics, "notFitting": not_fitting, "delivery": delivery_dates(plan, totals)}
+    problems = [{"name": e["name"], "due": e["due"], "problem": "after the delivery"} for e in epics
+                if plan.get("delivery") and e["due"] > plan["delivery"]]
+    return {"epics": epics, "notFitting": not_fitting, "dateProblems": problems, "delivery": delivery_dates(plan, totals)}
 
 
 def read(path):
