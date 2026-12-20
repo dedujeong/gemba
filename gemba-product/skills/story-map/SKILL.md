@@ -214,6 +214,8 @@ When the person asks to check the Story Map against the version, or `version-clo
 
 Take `Jira Project` and `Jira Site` from the `## Gemba` section of the project's `CLAUDE.md`, as `version-close` does. The version is the one the person names; otherwise the earliest unreleased fix version (`executeRead` → `getJiraProjectVersions`).
 
+A patch version, whose third number is not 0 (`Taller v0.2.1`), never touches the Story Map: it fixes what a release already delivered and has no row of its own. Say so in one line, and do not read or patch the board.
+
 1. Find the board of the product: its name is the fix version without ` vX.Y.Z` (`Taller v0.2.0` is `Taller`). Search the boards with `searchConfluence`, `space = "<Confluence Space>" AND type = whiteboard AND title ~ "Story Map"`, and take the one whose title starts with the product name, or the one titled just `Story Map` when no title names it.
 2. Read the board once with `getConfluenceContent` (`content_format: svg`) and save the SVG exactly as it comes to `board.svg`.
 3. List its cards: `python3 ${CLAUDE_SKILL_DIR}/scripts/compare_story_map.py board.svg --keys`.
