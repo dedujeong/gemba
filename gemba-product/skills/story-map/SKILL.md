@@ -72,7 +72,10 @@ Before citing any number, recount from the board at that moment, never from memo
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/read_story_map.py board.svg --previous <stories the current release had when last reported>
 ```
 
-It prints the stories and open questions per release, the stories of each task, and whether the current release grew, shrank or stayed the same. Green is the release about to be declared and gray the ones after it; the current release is the first green one that is not delivered (the MVP until it ships), and Later is never the current release. A release is delivered only when its issue cards are all Done or Cancelled, which the board does not say: pass the statuses with `--statuses statuses.json`, a file `{"KEY": "Status"}` that you fill with `searchJiraIssuesUsingJql` from the keys `--json` lists (`key` on each card). An open question (red rectangle) is not a story. `--json` gives the personas and, per release, each task with its activity and stories.
+It prints the stories and open questions per release, the stories of each task, and whether the current release grew, shrank or stayed the same.
+- Green is the release about to be declared and gray the ones after it; the current release is the first green one that is not delivered (the MVP until it ships), and Later is never the current release.
+- A release is delivered only when its issue cards are all Done or Cancelled, which the board does not say: pass the statuses with `--statuses statuses.json`, a file `{"KEY": "Status"}` that you fill with `searchJiraIssuesUsingJql` from the keys `--json` lists (`key` on each card).
+- An open question (red rectangle) is not a story. `--json` gives the personas and, per release, each task with its activity and stories.
 
 When the MVP grew, say by how much and recommend which stories move to the next release, naming them. Start with the ones that trace to no Quality bar condition and that a manual step covers. The person decides.
 
