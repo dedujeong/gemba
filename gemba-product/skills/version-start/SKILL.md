@@ -9,7 +9,7 @@ You open a version from what discovery agreed. Confluence is the only source: th
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Confluence Space` and `Language`. If it is missing, propose running `setup` first and stop. Get the cloudId once with `getAccessibleAtlassianResources`.
+Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Jira Site`, `Confluence Space` and `Language`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources`.
 
 Then check that Gemba Code's `gemba-code:start` is among the available skills, because it declares every issue of the version. If it is not, say that Gemba Code is required to open a version and has to be installed, and stop: read nothing, create no fix version and declare nothing.
 
