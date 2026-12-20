@@ -130,5 +130,23 @@ class SaysWhyTheDeliveryIsNotCalibrated(unittest.TestCase):
         self.assertIsNone(dates(TALLER, totals(1.5))["delivery"]["notCalibrated"])
 
 
+
+class KeepsNoRatio(unittest.TestCase):
+    def test_running_it_leaves_no_file_behind(self):
+        with tempfile.TemporaryDirectory() as folder:
+            plan, totals_path = os.path.join(folder, "plan.json"), os.path.join(folder, "totals.json")
+            with open(plan, "w", encoding="utf-8") as f:
+                json.dump(TALLER, f)
+            with open(totals_path, "w", encoding="utf-8") as f:
+                json.dump(totals(1.5), f)
+            before = {name: open(os.path.join(folder, name), encoding="utf-8").read() for name in os.listdir(folder)}
+            result = subprocess.run([sys.executable, SCRIPT, plan, "--totals", totals_path],
+                                    capture_output=True, text=True, cwd=folder)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            after = {name: open(os.path.join(folder, name), encoding="utf-8").read() for name in os.listdir(folder)}
+            self.assertEqual(after, before)
+            self.assertIn('"ratio": 1.5', result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
