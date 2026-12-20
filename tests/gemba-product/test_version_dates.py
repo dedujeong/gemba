@@ -114,5 +114,21 @@ class CalibratesTheDelivery(unittest.TestCase):
         self.assertEqual([e["due"] for e in dates(TALLER, totals(1.5))["epics"]], ["2026-11-03", "2026-11-05"])
 
 
+
+class SaysWhyTheDeliveryIsNotCalibrated(unittest.TestCase):
+    def test_without_a_released_version_it_comes_from_the_estimates_and_says_so(self):
+        delivery = dates(TALLER)["delivery"]
+        self.assertEqual((delivery["notCalibrated"], delivery["calibrated"], delivery["estimated"]),
+                         ("no released version", None, "2026-11-05"))
+
+    def test_without_recorded_time_it_comes_from_the_estimates_and_says_so(self):
+        delivery = dates(TALLER, totals(None))["delivery"]
+        self.assertEqual((delivery["notCalibrated"], delivery["calibrated"], delivery["ratio"]),
+                         ("no recorded time", None, None))
+
+    def test_a_calibrated_delivery_has_no_reason(self):
+        self.assertIsNone(dates(TALLER, totals(1.5))["delivery"]["notCalibrated"])
+
+
 if __name__ == "__main__":
     unittest.main()
