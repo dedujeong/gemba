@@ -84,6 +84,16 @@ class DeprecatedInTheNotes(unittest.TestCase):
         self.assertRegex(read(SKILL), r"ask[^.]*deprecated")
 
 
+class TheNotesAreInTheLanguageOfTheProject(unittest.TestCase):
+    """The template guides the notes but does not set their language: they are written in the `Language` of the
+    project, with the headings of the template in English, like every heading of the method."""
+
+    def test_the_skill_writes_the_notes_in_the_language_of_the_project(self):
+        section = read(SKILL).split("## 7. Write the release notes", 1)[1].split("\n## ", 1)[0]
+        self.assertRegex(section, r"notes[^.]*in the project's `Language`")
+        self.assertRegex(section, r"headings[^.]*in English")
+
+
 REPO_NOTES = os.path.join(os.path.dirname(ROOT), ".github", "release-notes.md")
 
 

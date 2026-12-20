@@ -82,7 +82,7 @@ The notes come from the issues of the fix version in Done, read with Search issu
 
 Breaking comes from the commits of the version, not from the issues: read them with `git log <previous tag>..develop --format=%s`. Each commit marked with `!` before the colon (`feat(api)!: ...`) goes in Breaking, written for whoever integrates the product: what stops working and what to do. The change goes only in Breaking, even when its issue would also fit Added or Changed.
 
-Write them for whoever uses the product: what they can do now, in their words, never how it was built. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
+Write them for whoever uses the product: what they can do now, in their words, never how it was built. Write the notes in the project's `Language`, whatever the language of the template, and keep the headings of the template in English. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
 
 Show the notes to the maintainer and, in the same message, ask what is deprecated in this version: what still works but will be removed. Only the maintainer knows it; what they answer goes in Deprecated, and nothing goes there without their answer. Wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
 
