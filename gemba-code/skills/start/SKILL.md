@@ -2,6 +2,7 @@
 name: start
 description: Declare one Jira issue with the template of its work type and its priority, component, fix version and blocking links, and handle every change to an existing issue, which is only edited in Backlog.
 when_to_use: Use when someone says "declara", "hay un bug", "nueva tarea", "registra un spike" or describes work to track; when someone asks to change, edit or add a criterion to an issue ("cambia la descripción de", "agrégale un criterio a"); and when Gemba Product's `version-start` declares a release card.
+effort: high
 argument-hint: "[issue-key or the work to declare]"
 allowed-tools:
   - Read

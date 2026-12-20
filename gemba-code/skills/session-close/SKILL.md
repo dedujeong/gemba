@@ -2,6 +2,7 @@
 name: session-close
 description: Close a work session by saving its state to a handoff in `.gemba/sessions`, so another session can continue where this one stopped: the version, the issue in progress, what was done, what is pending, what was decided and the next step. The handoffs stay out of git.
 when_to_use: Use when someone says "cierra la sesión", "termino por hoy", "guarda el estado de la sesión" or "session close".
+effort: low
 allowed-tools:
   - Bash(git log *)
   - Bash(git status *)

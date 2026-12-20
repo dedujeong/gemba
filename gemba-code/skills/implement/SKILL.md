@@ -2,6 +2,7 @@
 name: implement
 description: Take an issue from Backlog, move it to Implement with its branch created from develop, and start its work by exploring the code before changing anything. Taking an Epic moves it to Implement and takes its first child that is in Backlog and not blocked.
 when_to_use: Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when someone asks to address the review of a pull request ("atiende la revisión", "atiende los cambios del pull request"). Also use when the test of a Spike ends, to publish its findings.
+effort: high
 argument-hint: "[issue-key]"
 arguments: [key]
 allowed-tools:
