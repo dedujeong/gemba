@@ -114,8 +114,8 @@ class VersionCloseLeavesPublishingToGembaCode(unittest.TestCase):
     def test_the_readme_says_publishing_is_gemba_codes(self):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             bullet = next(line for line in f if line.startswith("- `version-close`"))
-        self.assertIn("Gemba Code's `release`", bullet)
-        self.assertIn("publish", bullet)
+        self.assertIn("`release` de Gemba Code", bullet)
+        self.assertIn("publica", bullet)
 
 
 if __name__ == "__main__":
