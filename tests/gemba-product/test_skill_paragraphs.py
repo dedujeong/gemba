@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
 LIMIT = 600
-SPLIT = ["interview-kit", "pitch", "story-map", "version-close"]
+SPLIT = ["architecture", "interview-kit", "pitch", "story-map", "version-close"]
 
 
 def paragraphs(text):
