@@ -98,6 +98,7 @@ Before any ADR of a set is marked as accepted, review each ADR and the whole set
 - Run the check of the space before accepting a set, even when the review of the heuristics already ran: read the state of each ADR of the `Decisions` folder, the state the `Architecture` page shows for each one and the status of every Spike an ADR names, write them as `scripts/check_adrs.py` documents and run `python3 ${CLAUDE_SKILL_DIR}/scripts/check_adrs.py <file>`.
   - If it reports a discordance, accept nothing: name each one it prints and say that the set stays as it is until the ADR, the page or the Spike is corrected. If it says there is none, go on with the acceptance.
   - Never fill the file from memory: what you could not read is left out, and the script reports it.
+  - When the script cannot be run, because there is no tool to run commands, say so, show the file and the command for the person to run, and accept nothing until its output reports no discordance. An output the person gives counts as the run.
 - Without a Confluence connection the review works over the ADRs written in the conversation, and says so; the check runs over the states the person gave.
 
 ## 7. Propose the work for the version
