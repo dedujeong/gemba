@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
-SCRIPT = os.path.join(ROOT, "skills", "version-close", "scripts", "time_totals.py")
+SCRIPT = os.path.join(ROOT, "scripts", "time_totals.py")
 
 HOUR = 3600
 
