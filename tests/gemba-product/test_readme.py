@@ -57,6 +57,23 @@ class Requirements(unittest.TestCase):
         self.assertIn("version-start", text)
 
 
+def install_section():
+    with open(README, encoding="utf-8") as readme:
+        body = readme.read()
+    section = re.search(r"^## Install\n(.*?)(?=^## |\Z)", body, re.M | re.S)
+    return section.group(1) if section else ""
+
+
+class Install(unittest.TestCase):
+    def test_says_that_claude_code_installs_gemba_code_with_it(self):
+        text = install_section()
+        self.assertIn("Gemba Code", text)
+        self.assertRegex(text, r"Claude Code (lo )?instala")
+
+    def test_says_to_turn_on_gemba_code_in_claude_ai(self):
+        self.assertRegex(install_section(), r"claude\.ai[^\n]*activa[^\n]*Gemba Code|activa[^\n]*Gemba Code[^\n]*claude\.ai")
+
+
 READMES = [os.path.join(os.path.dirname(ROOT), "README.md"), README]
 
 
