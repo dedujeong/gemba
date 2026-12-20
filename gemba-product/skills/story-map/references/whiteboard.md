@@ -2,6 +2,14 @@
 
 What the Atlassian connector accepts and returns for whiteboards, learned by probing it. The format guide that `getContentFormatGuide` serves for whiteboards is general; this file records what matters for the Story Map.
 
+## Contents
+
+- [Reading](#reading)
+- [Elements](#elements)
+- [Colors](#colors)
+- [Creating](#creating)
+- [Patching](#patching)
+
 ## Reading
 
 `getConfluenceContent` with `content_format: svg` (or `png` for a screenshot URL). Do not pass `detail`; whiteboards reject it. The SVG comes back with a line number at the start of each line.
