@@ -20,6 +20,14 @@ class TheManifestDependsOnGembaCode(unittest.TestCase):
         self.assertIn("gemba-code", names)
 
 
+class TheHooksComeFromGembaCode(unittest.TestCase):
+    def test_has_no_hooks_folder(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "hooks")))
+
+    def test_the_manifest_declares_no_hooks(self):
+        self.assertNotIn("hooks", manifest())
+
+
 class TheInstalledPluginHasNoTests(unittest.TestCase):
     def test_no_tests_folder_and_no_test_file_in_the_plugin(self):
         found = []
