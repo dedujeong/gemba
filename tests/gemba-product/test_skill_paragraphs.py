@@ -4,7 +4,8 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-product")
 LIMIT = 600
-SPLIT = ["architecture", "interview-kit", "pitch", "story-map", "version-close"]
+SPLIT = sorted(name for name in os.listdir(os.path.join(ROOT, "skills"))
+               if os.path.exists(os.path.join(ROOT, "skills", name, "SKILL.md")))
 
 
 def paragraphs(text):
