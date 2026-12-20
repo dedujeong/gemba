@@ -71,6 +71,15 @@ class RerunOneCase(unittest.TestCase):
             self.assertEqual(args[args.index(flag) + 1], value)
         self.assertIn("--keep-temp", args)
 
+    def test_it_passes_the_allowed_tools_only_when_asked(self):
+        self.run_script("passes", "--allow-tools", "Bash")
+        with open(self.args_file) as f:
+            args = json.load(f)
+        self.assertEqual(args[args.index("--allow-tools") + 1], "Bash")
+        self.run_script("passes")
+        with open(self.args_file) as f:
+            self.assertNotIn("--allow-tools", json.load(f))
+
     def test_it_runs_the_scaffold_of_the_case(self):
         self.run_script("passes")
         with open(self.args_file) as f:
