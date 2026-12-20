@@ -87,3 +87,4 @@ The person can add what they recall or noted from a conversation, so the brief g
 
 - Conversation in the person's language; headings and labels in English.
 - No emojis or filler.
+- Every issue it mentions is a link, as in `../../references/issue-links.md`.
