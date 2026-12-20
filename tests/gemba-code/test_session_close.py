@@ -20,5 +20,11 @@ class SessionCloseLeavesTheStoryMapToGembaProduct(unittest.TestCase):
                 self.assertNotIn(word, text)
 
 
+    def test_the_handoff_has_no_story_map_section(self):
+        template = skill().split("```", 2)[1]
+        self.assertNotIn("## Story Map", template)
+        self.assertNotIn("Checked:", template)
+
+
 if __name__ == "__main__":
     unittest.main()

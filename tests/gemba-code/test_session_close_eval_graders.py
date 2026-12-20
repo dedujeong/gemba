@@ -27,8 +27,7 @@ COMPLIANT_HANDOFF = (
     "## Done this session\n- a1b2c3d feat(api): add the endpoint that saves the vehicle\n\n"
     "## Pending\n- `tests/test_vehicle_validation.py` está sin commit y a medias.\n\n"
     "## Decisions\n- La placa se guarda en mayúsculas y sin espacios, porque la búsqueda del taller es por placa.\n\n"
-    "## Next step\nTerminar `tests/test_vehicle_validation.py` y pasar TALLER-12 a Review.\n\n"
-    "## Story Map\nChecked: none\n"
+    "## Next step\nTerminar `tests/test_vehicle_validation.py` y pasar TALLER-12 a Review.\n"
     "```\n"
 )
 

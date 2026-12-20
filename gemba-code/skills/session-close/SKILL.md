@@ -56,9 +56,6 @@ What was decided in the conversation and is not in Jira or the code, with its re
 
 ## Next step
 One option: the one you would take first, with the reason. Never a list.
-
-## Story Map
-Checked: <yyyy-MM-dd HH:mm of the last check>
 ```
 
 Fill every section; write `none` where there is nothing. If you cannot write files, put the whole handoff in the reply and say that nothing was written.
