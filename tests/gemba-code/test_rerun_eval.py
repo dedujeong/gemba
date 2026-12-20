@@ -13,6 +13,10 @@ import json, os, sys
 args = sys.argv[1:]
 with open(os.environ["FAKE_ARGS"], "w") as f:
     json.dump(args, f)
+manifest = os.path.join(args[2], ".claude-plugin", "plugin.json")
+if "FAKE_MANIFEST" in os.environ and os.path.isfile(manifest):
+    with open(manifest) as source, open(os.environ["FAKE_MANIFEST"], "w") as f:
+        json.dump(json.load(source), f)
 case = args[args.index("--case") + 1]
 out = args[args.index("--json") + 1]
 if case == "missing":
@@ -95,6 +99,59 @@ class RerunOneCase(unittest.TestCase):
         result = self.run_script("missing")
         self.assertEqual(result.returncode, 2)
         self.assertIn("No eval cases matched", result.stderr)
+
+
+class APluginWithDependencies(unittest.TestCase):
+    """claude plugin eval loads only the plugin under evaluation, never its dependencies, so a plugin that declares
+    them would not load: the case runs on a copy of the plugin without them, and the plugin itself is left as it is."""
+
+    def setUp(self):
+        RerunOneCase.setUp(self)
+        self.manifest_file = os.path.join(self.tmp.name, "manifest.json")
+        self.env["FAKE_MANIFEST"] = self.manifest_file
+        self.plugin = os.path.join(self.tmp.name, "gemba-product")
+        os.makedirs(os.path.join(self.plugin, ".claude-plugin"))
+        os.makedirs(os.path.join(self.plugin, "skills", "story-map"))
+        with open(os.path.join(self.plugin, "skills", "story-map", "SKILL.md"), "w") as f:
+            f.write("skill")
+
+    def write_manifest(self, manifest):
+        with open(os.path.join(self.plugin, ".claude-plugin", "plugin.json"), "w") as f:
+            json.dump(manifest, f)
+
+    def run_on(self, plugin):
+        subprocess.run([sys.executable, SCRIPT, plugin, "passes"], env=self.env, capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL, timeout=30)
+        with open(self.args_file) as f:
+            self.args = json.load(f)
+        with open(self.manifest_file) as f:
+            return self.args[2], json.load(f)
+
+    def test_it_evaluates_a_copy_of_the_plugin_without_its_dependencies(self):
+        self.write_manifest({"name": "gemba-product", "dependencies": ["gemba-code"]})
+        target, manifest = self.run_on(self.plugin)
+        self.assertNotEqual(os.path.realpath(target), os.path.realpath(self.plugin))
+        self.assertEqual(manifest, {"name": "gemba-product"})
+        self.assertFalse(os.path.exists(target))
+
+    def test_it_trusts_only_the_copy_it_made_of_the_plugin(self):
+        self.write_manifest({"name": "gemba-product", "dependencies": ["gemba-code"]})
+        self.run_on(self.plugin)
+        self.assertIn("--trust-plugin", self.args)
+        self.write_manifest({"name": "gemba-product"})
+        self.run_on(self.plugin)
+        self.assertNotIn("--trust-plugin", self.args)
+
+    def test_the_plugin_keeps_its_dependencies(self):
+        self.write_manifest({"name": "gemba-product", "dependencies": ["gemba-code"]})
+        self.run_on(self.plugin)
+        with open(os.path.join(self.plugin, ".claude-plugin", "plugin.json")) as f:
+            self.assertEqual(json.load(f)["dependencies"], ["gemba-code"])
+
+    def test_a_plugin_without_dependencies_is_evaluated_in_place(self):
+        self.write_manifest({"name": "gemba-product"})
+        target, _ = self.run_on(self.plugin)
+        self.assertEqual(target, self.plugin)
 
 
 class OnlyAnEvalSandboxIsRemoved(unittest.TestCase):
