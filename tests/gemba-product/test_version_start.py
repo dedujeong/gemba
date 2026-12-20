@@ -70,6 +70,19 @@ def step_5():
     return text.split("## 5. Confirm the release")[1].split("## 6. ")[0]
 
 
+class VersionStartDatesTheEpicsWithTheScript(unittest.TestCase):
+    def test_the_epics_due_dates_come_from_the_dates_script(self):
+        text = step_5()
+        self.assertIn("python3 ${CLAUDE_SKILL_DIR}/scripts/version_dates.py <file>", text)
+        self.assertIn("never counted from memory", text)
+
+    def test_it_no_longer_spaces_the_dates_by_hand(self):
+        self.assertNotIn("Space them by the hours", step_5())
+
+    def test_with_fewer_days_than_epics_it_proposes_no_dates(self):
+        self.assertIn("propose no dates and let the maintainer decide", step_5())
+
+
 class VersionStartCalibratesTheDeliveryDate(unittest.TestCase):
     def test_it_finds_the_last_released_version_with_the_script_and_never_by_eye(self):
         self.assertIn('python3 ${CLAUDE_SKILL_DIR}/scripts/next_version.py "<Product>" <file> --last', step_5())
