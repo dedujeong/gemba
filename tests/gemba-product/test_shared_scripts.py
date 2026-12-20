@@ -63,5 +63,22 @@ class NoSkillReachesIntoAnother(unittest.TestCase):
                 self.assertEqual([l for l in lines for s in others if f'"{s}"' in l or f"/{s}/" in l], [])
 
 
+class OneReaderOfTheStoryMap(unittest.TestCase):
+    def test_the_plugin_has_a_single_reader(self):
+        readers = [os.path.join(folder, f) for folder, _, files in os.walk(ROOT)
+                   for f in files if f == "read_story_map.py"]
+        self.assertEqual(readers, [os.path.join(SHARED, "read_story_map.py")])
+
+    def test_every_skill_calls_the_reader_from_the_plugin_scripts_folder(self):
+        callers = 0
+        for skill, text in skill_texts().items():
+            paths = re.findall(r"(\S*)read_story_map\.py", text)
+            calls = [p for p in paths if "/" in p]
+            callers += bool(calls)
+            with self.subTest(skill=skill):
+                self.assertEqual({p.lstrip("`") for p in calls} - {"${CLAUDE_PLUGIN_ROOT}/scripts/"}, set())
+        self.assertGreaterEqual(callers, 3)
+
+
 if __name__ == "__main__":
     unittest.main()
