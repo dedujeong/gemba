@@ -51,6 +51,9 @@ class ReviewLaunchesTheContractAgent(unittest.TestCase):
         self.assertIn("When the agent fails or does not finish, stop the review there", text)
         self.assertIn("never judge the contract yourself in its place", text)
 
+    def test_the_agent_takes_the_place_of_simplify(self):
+        self.assertIn("Never run `/simplify`: the contract agent takes its place, and `/code-review` and `/security-review` still run.", code_reviews())
+
 
 if __name__ == "__main__":
     unittest.main()
