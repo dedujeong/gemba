@@ -47,5 +47,21 @@ class SharedScriptsLiveInTheCommonFolder(unittest.TestCase):
                 self.assertNotIn(name, in_skills)
 
 
+class NoSkillReachesIntoAnother(unittest.TestCase):
+    def test_no_skill_text_calls_a_script_of_another_skill(self):
+        for skill, text in skill_texts().items():
+            with self.subTest(skill=skill):
+                self.assertEqual(re.findall(r"\.\./[a-z-]+/scripts/[a-z_]+\.py", text), [])
+
+    def test_no_script_imports_from_the_folder_of_another_skill(self):
+        skills = os.listdir(SKILLS)
+        for skill, name in skill_scripts():
+            code = open(os.path.join(SKILLS, skill, "scripts", name), encoding="utf-8").read()
+            lines = re.findall(r"sys\.path\.insert\(.*", code)
+            others = [s for s in skills if s != skill]
+            with self.subTest(script=f"{skill}/{name}"):
+                self.assertEqual([l for l in lines for s in others if f'"{s}"' in l or f"/{s}/" in l], [])
+
+
 if __name__ == "__main__":
     unittest.main()
