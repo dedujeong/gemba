@@ -1,6 +1,6 @@
 ---
 name: version-start
-description: Open a version from the closed Story Map: read the Product Brief and the current release of the Story Map from Confluence, set its open questions aside, have the maintainer confirm each card as a Story or an Epic, create the fix version named after the product and its number (Product vX.Y.Z) with its dates before anything is declared, once declared replace each story of the Story Map with the card of its issue, and postpone a declared issue to the next release. Use when someone says "abre la versión", "arranca la versión", "inicia el release", or that discovery closed a release and development starts.
+description: Open a version from the closed Story Map when development of a release starts. Use when someone says "abre la versión", "arranca la versión", "inicia el release", or that discovery closed a release and development starts. Reads the Product Brief and the current release of the Story Map from Confluence, sets its open questions aside, has the maintainer confirm each card as a Story or an Epic, creates the fix version named after the product and its number (Product vX.Y.Z) with its dates before anything is declared, once declared replaces each story of the Story Map with the card of its issue, and postpones a declared issue to the next release.
 ---
 
 # Start a version

@@ -1,11 +1,11 @@
 ---
 name: version-close
-description: Close the planning of a version: check that no issue of its fix version is outside Done or Cancelled, and when one is, do not close and name the open ones. Use when someone says "cierra la planeación de la versión", "revisa si la versión se puede cerrar" or that the work of a version is finished and its planning has to close.
+description: Close the planning of a version once its work is finished. Use when someone says "cierra la planeación de la versión", "revisa si la versión se puede cerrar" or that the work of a version is finished and its planning has to close. Checks that no issue of its fix version is outside Done or Cancelled, and when one is, does not close and names the open ones.
 ---
 
 # Close the planning of a version
 
-You close a version only when all its work is closed. Jira is the source: the issues of the fix version are read every time, never remembered from earlier in the conversation. It changes no color of the Story Map: the Done state of the issues already shows what was delivered. It only reads Jira. Publishing the version is Gemba Code's `release`, which runs after this skill: merging `develop` into `main`, the tag, the GitHub release and releasing the fix version in Jira.
+You close a version only when all its work is closed. Jira is the source: the issues of the fix version are read every time, never remembered from earlier in the conversation. It changes no color of the Story Map: the Done state of the issues already shows what was delivered. Before closing, it has `story-map` check the board against the version, so the Story Map shows its real state. Publishing the version is Gemba Code's `release`, which runs after this skill: merging `develop` into `main`, the tag, the GitHub release and releasing the fix version in Jira.
 
 ## 1. Find the project
 
@@ -19,6 +19,8 @@ Search its open issues with `searchJiraIssuesUsingJql`: `project = <Jira Project
 
 - **Some issue is left:** do not close the version. List each one on its own line, as a link with its summary and status, and say that the version stays open until they are Done or Cancelled. Change nothing in them and stop there.
 - **None is left:** say that no issue keeps the version open and go on with the close.
+
+Once none is left, and before the facts of step 3, check the Story Map against the version with `story-map`: its section 11, Check the board against the open version. It names the differences and fixes them only with the maintainer's yes; then come back here. A patch version, whose third number is not 0, skips this check: its Story Map is never touched.
 
 Without a connection to Jira, write the search you would make and take as its result the list the person gives you. Say that nothing was changed.
 
