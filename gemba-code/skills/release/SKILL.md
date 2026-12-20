@@ -32,11 +32,17 @@ The section is the plan the maintainer confirmed: follow it as it is, without pr
 
 When `missing` names a file, the section is out of date: stop before publishing anything, say which file the section names that no longer exists and offer to update the section. Only with the maintainer's OK, propose the corrected line, as in section 4, and save it, as in section 5.
 
+When the section has a Version file but no Bump line, the plan lacks the message of the bump: read it as in section 4 and ask the maintainer for it in one single question, before publishing anything. Once they confirm it, add it to the section and commit it on the branch of the release Task, as in section 5: `docs: add the bump message to the release plan`. Never ask for it again in a later release.
+
 ## 4. Define the plan
 
-Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the four lines of the plan:
+Read the repository as a person would, not against a list: its version files, whatever the ecosystem, its tags, its workflows, its README and the ADRs of its hosting in the Confluence space. From them, decide the lines of the plan:
 
 - Version: the file or files that hold the version, and the field in each. When no file holds it, do not invent one: the line is `none; the fix version in Jira is the version`, the release has no bump commit and the tag takes its number from the fix version (`Folleto v0.2.0` is tagged `v0.2.0`). In such a project the branch of the release Task exists only on its first release, for the commit of `## Release` of section 5; later releases have no branch and no commit.
+- Bump: the message of the bump commit, read once here and saved, so later releases never read it again. It is `chore(<scope>): bump the version to vX.Y.Z`:
+  - The scope is the area of `## Code layout` whose path holds the files of the Version line. Without a `## Code layout`, take the scope of the last bump commit in `git log`. When no area holds those files and no past bump has a scope, the message has no scope: `chore: bump the version to vX.Y.Z`.
+  - When `plugins` lists two or more, the message names the plugin: `chore(<scope>): bump <plugin> to vX.Y.Z`.
+  - When the Version line is `none`, there is no Bump line.
 - Tag: the form the existing tags already follow.
 - Deploy: the workflow of `deploy_on_main` that deploys, and when it runs. When `deploy_on_main` has two or more, do not choose, not even as your own reading to confirm: name them all, with what each one runs, and ask the maintainer which one is the deploy. When it is empty, the project has no deploy: the line is `none`, say so, and propose to the maintainer a Task to build the deploy, declared with `start`, even when an ADR already decides the hosting. Never write, create or draft a deploy workflow: it needs the hosting, its accounts and its secrets, which are decided outside `release`.
 - Check: how you know the deploy worked.
@@ -64,20 +70,28 @@ The notes come from the issues of the fix version in Done, read with Search issu
 - A Task or a Spike goes in only when it changes something the user sees; a Task or a Spike the user does not see stays out.
 - An issue in Cancelled never goes in, nor the release Task.
 
+Breaking comes from the commits of the version, not from the issues: read them with `git log <previous tag>..develop --format=%s`. Each commit marked with `!` before the colon (`feat(api)!: ...`) goes in Breaking, written for whoever integrates the product: what stops working and what to do. The change goes only in Breaking, even when its issue would also fit Added or Changed.
+
 Write them for whoever uses the product: what they can do now, in their words, never how it was built. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
 
-Show the notes to the maintainer and wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
+Show the notes to the maintainer and, in the same message, ask what is deprecated in this version: what still works but will be removed. Only the maintainer knows it; what they answer goes in Deprecated, and nothing goes there without their answer. Wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
 
 ## 8. Publish the version
 
 With the plan saved and confirmed and the version closed, publish the version through its release Task (`Release <Product> vX.Y.Z`), in this order and never skipping one:
 
 1. Create the branch of the release Task from `develop`, `task/<KEY>-<slug>`, or reuse it when section 5 already created it. Move the Task to Implement with Move an issue (`to Implement`).
-2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit: `chore: bump the version to vX.Y.Z`. That message is fixed: it is how a later run knows the bump is done. With `Changelog: CHANGELOG.md`, add the confirmed notes of section 7 to the changelog first: write them in a temporary file outside the repository (`mktemp`) and run `python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>`, which creates the file from `assets/changelog.md` when it does not exist; `CHANGELOG.md` goes in the same bump commit. With `Changelog: none`, the notes go only to the GitHub release of step 7: no changelog file is written or created.
+2. Bump the version in every file of the Version line of the plan, and change nothing else but the changelog, in one commit with the message of the Bump line, with `vX.Y.Z` and `<plugin>` filled in. That message is how a later run knows the bump is done.
+   - With `Changelog: CHANGELOG.md`, add the confirmed notes of section 7 to the changelog first: write them in a temporary file outside the repository (`mktemp`) and run `python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py <repository root>/CHANGELOG.md --version X.Y.Z --date <today> --notes <file>`, which creates the file from `assets/changelog.md` when it does not exist. `CHANGELOG.md` goes in the same bump commit.
+   - With `Changelog: none`, the notes go only to the GitHub release of step 7: no changelog file is written or created.
 3. Integrate the branch into `develop`: run the project's tests; with every test green, log the time in Implement and move the Task to Review (`to Review`); then `git switch develop`, `git merge --no-ff <branch>` with Git's default message, `git push origin develop` and `git branch -d <branch>`.
 4. Merge `develop` into `main`: `git switch main`, `git merge --no-ff develop` with Git's default message. Never squash and never fast-forward.
 5. Push `main`: `git push origin main`. This is the push that starts the deploy of the plan, if it has one; when the plan has a Check line, check the deploy as it says before going on.
-6. Create the tag on that merge, as the Tag line of the plan says. When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree; in any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`). Say that a tag exists only when git shows it. When the Tag line says otherwise, say so and ask before tagging.
+6. Create the tag on that merge, as the Tag line of the plan says:
+   - When `plugins` lists two or more, the repository is a marketplace and each plugin is released on its own: tag with `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z` after checking that the plugin's manifest and its marketplace entry agree.
+   - In any other repository, the tag is `vX.Y.Z`: create it in its own command (`git tag -a vX.Y.Z -m vX.Y.Z`), check that it exists with `git tag -l vX.Y.Z`, and only then push it (`git push origin vX.Y.Z`).
+   - Say that a tag exists only when git shows it.
+   - When the Tag line says otherwise, say so and ask before tagging.
 7. Create the GitHub release on that tag, titled `<Product> vX.Y.Z`: `gh release create <tag> --title "<Product> vX.Y.Z" --notes-file <file>`. Write the notes of section 7 in a temporary file outside the repository (`mktemp`) and delete it afterwards.
 8. Release the fix version in Jira with Release a fix version (`manageJiraProjectVersion`).
 9. Log the time in Review and move the release Task to Done with Move an issue (`to Done`).
@@ -86,8 +100,11 @@ With the plan saved and confirmed and the version closed, publish the version th
 
 When `Integration` is `pull request`, nothing is merged here: the maintainer merges each pull request on GitHub, always as a merge commit. Steps 3 and 4 become:
 
-3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>"`. Stop and say that the maintainer merges it.
-4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<Product> vX.Y.Z"`. Stop and say that the maintainer merges it.
+3. Run the project's tests; with every test green, log the time in Implement and move the Task to Review. Push the branch (`git push -u origin <branch>`) and open its pull request into `develop`: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>" --body-file <file>`, with the notes of section 7 as its body, written in a temporary file outside the repository (`mktemp`) and deleted afterwards. Without a body, `gh` fails when it has no terminal. Stop and say that the maintainer merges it.
+4. Once that pull request is merged (`gh pr view <branch> --json state`), `git switch develop` and `git pull origin develop`, then open the pull request of `develop` into `main`: `gh pr create --base main --head develop --title "<KEY> <Summary>" --body-file <file>`, titled with the key and the Summary of the release Task exactly as in Jira.
+   - Its body lists every issue of the fix version in Done, from the search of section 7, one per line: `- [<KEY>](https://<Jira Site>/browse/<KEY>) <Summary>`.
+   - Write it in a temporary file outside the repository (`mktemp`) and delete it afterwards.
+   - Stop and say that the maintainer merges it.
 
 Step 5 is that merge: `git switch main` and `git pull origin main` once it is merged. The tag and every step after it start only from a `main` that already has it. Never run `gh pr merge` or `git merge` in this mode.
 
@@ -97,13 +114,20 @@ A release can stop halfway: a push refused, a test red, a call to Jira that fail
 
 Every run, before step 1, find where the release is, so it goes on from the first pending step and never repeats one that is done:
 
-- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag>`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
+- Git: `git fetch origin`, then `python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py <repository root> --branch <branch> --version X.Y.Z --tag <tag> --bump-message "<the Bump line, filled in>"`, with `--no-bump` when there is no bump and `--no-branch` when there is no branch. It prints each git step as `done` or `pending` and `next`, the first pending one.
 - GitHub: the release exists when `gh release view <tag>` finds it.
 - Jira: the fix version is released when List the versions gives `released: true`; the Task's state says which moves are left.
 
 Start at the first step that is not done and go on in order from there.
 
-Each time is logged as in Gemba Code's `implement` and `close`: read the Task's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py <state> <<'EOF'` followed by the pages and `EOF`, never copying the estimate. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so. Every push is asked of the maintainer first, as every push of the method.
+Each time is logged as in Gemba Code's `implement` and `close`:
+
+1. Read the Task's changelog with Read the changelog (`listJiraIssueChangelogs`), every page.
+2. In one command, pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py <state> <<'EOF'` followed by the pages and `EOF`, never copying the estimate. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue.
+3. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`.
+4. When the script says the issue never entered the state, log nothing and say so.
+
+Every push is asked of the maintainer first, as every push of the method.
 
 When the Version line is `none`, there is no bump: step 2 is left out. On the first release the branch still exists for the commit of `## Release`; on later releases there is no branch, so steps 1 to 3 are left out and the Task moves to Implement and Review without a branch.
 

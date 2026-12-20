@@ -20,6 +20,7 @@ El CLAUDE.md del proyecto tiene estos bloques:
 ## Release
 
 - Version: `version` in `package.json` and `package-lock.json`.
+- Bump: `chore(package): bump the version to vX.Y.Z`.
 - Tag: `vX.Y.Z`.
 - Deploy: `.github/workflows/deploy.yml`, on push to `main`.
 - Check: the run of `deploy.yml` on `main` ends green.

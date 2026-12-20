@@ -62,9 +62,15 @@ Claude Code adds its own attribution lines to commits and pull requests, and the
 
 ## 6. Ask for confirmation on every git push
 
-Nothing may reach the remote without the maintainer seeing it. The plugin's `PreToolUse` hook already asks too in a project with this block: naming the branch and the remote for a `git push` it can read, and with a generic reason for any other command that contains one (a `bash -c` string, `sudo`, a shell keyword). The rule of this step is the floor under it: a permission rule is enforced by Claude Code itself, wins over any allow rule and does not depend on a script. In `.claude/settings.json`, set `"permissions": {"ask": ["Bash(git push *)"]}`. The file already exists after step 5. Add the `permissions` key if it is missing; if it exists, add the rule to its `ask` list and do not add it twice. Keep every other key and every other rule unchanged. If the rule is already there, change nothing.
+Nothing may reach the remote without the maintainer seeing it. The plugin's `PreToolUse` hook already asks too in a project with this block, for any command whose text has a `git push`, however it is written (`git -C <folder> push`, a `bash -c` string, `sudo`); the question shows the command. The rule of this step is the floor under it: a permission rule is enforced by Claude Code itself, wins over any allow rule and does not depend on a script.
 
-When the `Integration` of the block is `pull request`, the maintainer merges, never Claude: `permissions.deny` gets `Bash(gh pr merge *)` in the same file, the same way (add the `deny` list if it is missing, do not add it twice, keep every other key and every other rule). The plugin's hook denies `gh pr merge` too; this rule is the floor under it. In `merge` mode write no deny rule, and leave one that is already there as it is.
+In `.claude/settings.json`, set `"permissions": {"ask": ["Bash(git push *)"]}`. The file already exists after step 5.
+
+- Add the `permissions` key if it is missing; if it exists, add the rule to its `ask` list and do not add it twice.
+- Keep every other key and every other rule unchanged.
+- If the rule is already there, change nothing.
+
+When the `Integration` of the block is `pull request`, the maintainer merges, never Claude: `permissions.deny` gets `Bash(gh pr merge *)` in the same file, the same way (add the `deny` list if it is missing, do not add it twice, keep every other key and every other rule). This rule is the only check of `gh pr merge`: no hook of the plugin reads it. In `merge` mode write no deny rule, and leave one that is already there as it is.
 
 If you cannot write files, put the whole resulting file in the reply and say that nothing was written.
 
@@ -84,7 +90,7 @@ Only when the repository has no `LICENSE` (nor `LICENSE.md` or `LICENSE.txt`). W
 
 1. Ask which license to use: Apache-2.0, MIT or none. Offer exactly those three and do not choose for the person. In the same message, for Apache-2.0 or MIT, propose the data and ask the person to confirm or correct it: the holder (`git config user.name`), the holder URL (the owner of `git remote get-url origin` as `https://github.com/<owner>`; none when there is no remote) and the year (the current one). Never write the files before the person confirms.
 2. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/write_license.py <repository root> <Apache-2.0|MIT|none> --holder "<holder>" --year <year> --product "<product name>"`, adding `--holder-url <url>` when there is one. The product name is the title of the Product Brief. The script fetches the official text when it runs, writes the `LICENSE` (inside it, for MIT, the holder and the year) and, for Apache-2.0, the `NOTICE`; with none it writes nothing. You never type or paraphrase a license text yourself, and you never keep a copy of one.
-3. If the script cannot read the official text it writes nothing: say what is missing, which license text and which address, and go on with the rest of setup.
+3. If the script cannot read the official text it writes nothing: say what is missing, which license text and the full address it printed, exactly as printed from `https://` to the file name, never shortened to its host, and go on with the rest of setup.
 
 The license is not saved in the Gemba block. If you cannot run commands, put the command in the reply and say that it was not run.
 
@@ -101,7 +107,12 @@ Every project starts from the same README. Only when the repository has no `READ
 
 If you cannot write files, put the whole README in the reply and say that nothing was written.
 
-When the repository already has a `README.md`, never replace or rewrite it, and leave every line of it as it is. Compare its headings with the sections of the template (What it is, Install, Run, Test and, when a license is known, License): a heading that covers the same content counts as present, for example "Installation" for Install or "Usage" for Run. Propose only the sections it lacks, written from the template with the data above, and do not write them: the person decides whether to add them. The rule that leaves out a section with no command applies only to a README that setup writes: A proposed Install, Run or Test whose command the repository does not state is still proposed, with its command as a field to fill, never an invented one. If it has all four, say so and propose nothing.
+When the repository already has a `README.md`, never replace or rewrite it, and leave every line of it as it is.
+
+- Compare its headings with the sections of the template (What it is, Install, Run, Test and, when a license is known, License): a heading that covers the same content counts as present, for example "Installation" for Install or "Usage" for Run.
+- Propose only the sections it lacks, written from the template with the data above, and do not write them: the person decides whether to add them.
+- The rule that leaves out a section with no command applies only to a README that setup writes: A proposed Install, Run or Test whose command the repository does not state is still proposed, with its command as a field to fill, never an invented one.
+- If it has all four, say so and propose nothing.
 
 ## 10. Write the code layout
 
@@ -130,9 +141,38 @@ When `gh` lacks permission to change the setting (the PATCH fails with 403 or 40
 
 If you cannot run commands, put the commands in the reply and say that they were not run.
 
-## 12. Report
+## 12. Install the git hooks
 
-Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add, for the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written, for a README written the sections left out because the repository states no command for them, for an existing README the sections that were proposed, and for the code layout, when it was not written, that `architecture` has not decided it yet. Nothing else.
+The commit, branch and push rules of the method are checked by git itself, so they hold however a command is written. Run `python3 ${CLAUDE_SKILL_DIR}/scripts/install_git_hooks.py <repository root>`. It installs two git hooks, `reference-transaction` and `pre-push`, which check the rules only when git runs under Claude Code; the person's own terminal is never checked. It prints one line per hook:
+
+- `installed`: the hook is there, or was updated from an earlier setup.
+- `not installed`: the project already has its own hook with that name, or reads its hooks from `core.hooksPath`. Never overwrite, move or edit that hook and never write into that folder: say which hook was not installed and why, and go on.
+
+If you cannot run commands, put the command in the reply and say that it was not run.
+
+## 13. Set up the GitHub repository for collaborators
+
+So a collaborator can work and only what the maintainer approves reaches `develop` and `main`. Only when the `Integration` of the block is `pull request` and `origin` is a GitHub repository; in `merge` mode, with no `origin` or with another host, do nothing and say so. Read the repository as in section 11.
+
+- Admin permission: first read `gh api repos/<owner>/<repo> --jq .permissions.admin`. When it prints `false`, or the invitation or the ruleset fails with 403 or 404, invite and create nothing, do not retry and give no command for them. Tell the maintainer what to do and where, which needs admin permission: the collaborator in Settings > Collaborators and the rules in Settings > Rules > Rulesets of the repository on GitHub. The report counts them as not configured. `CODEOWNERS` is a local file and is still written.
+- Collaborator: invite the GitHub user the person names, with write permission: `gh api --method PUT repos/<owner>/<repo>/collaborators/<user> -f permission=push`. When they named none, ask for it. When `gh api repos/<owner>/<repo>/collaborators/<user>` already answers without error, it is a collaborator: change nothing.
+- Existing rules: first read the rules of `develop` and `main`, with `gh api repos/<owner>/<repo>/rules/branches/<branch>` and `gh api repos/<owner>/<repo>/branches/<branch>/protection`. A list that is not empty, or a protection that answers without error, means the branch already has rules: create nothing, change none of them, and say what to review in them: a pull request required, the code owner's review, the merge commit as the only method and the maintainer's bypass.
+- Rules: when neither branch has rules, create the ruleset of `assets/ruleset.json` with `gh api --method POST repos/<owner>/<repo>/rulesets --input ${CLAUDE_SKILL_DIR}/assets/ruleset.json`; never write a ruleset by hand. With it `develop` and `main` change only through a pull request the code owner approves, merged with a merge commit. The maintainer, as admin, merges their own pull requests without approval, always through a pull request.
+- Code owner: write `.github/CODEOWNERS` with the single line `* @<login>`, the login `gh api user --jq .login` prints, so the maintainer owns the whole repository. When a `CODEOWNERS` already exists in `.github/`, at the root or in `docs/`, leave it as it is and say whom it names. Say that GitHub applies it once it is committed in `develop` and `main`.
+
+If you cannot run commands, put the commands in the reply and say that they were not run.
+
+## 14. Report
+
+Say first what was done with the repository (created with `main` and `develop`, `develop` created, nothing changed, or `main` missing and asked). Show the block as it was written, and say which values were read from Jira or Confluence and which the person gave. Add:
+
+- For the attribution, for the git push confirmation, for the gh pr merge deny (only in pull request mode), for the `.gitignore`, for the license, for the README, for the code layout and for delete branch on merge, whether it was set, already there or not written.
+- For the collaborator, the rules and the code owner of the GitHub repository (only in pull request mode), whether each was set, already there or not configured, and why.
+- For each git hook, whether it was installed or not installed and why.
+- For a README written, the sections left out because the repository states no command for them; for an existing README, the sections that were proposed.
+- For the code layout, when it was not written, that `architecture` has not decided it yet.
+
+Nothing else.
 
 ## Style
 

@@ -6,13 +6,9 @@ These rules apply to every session in a project that uses Gemba Code. The projec
 
 - Work starts only from a Jira work item in the current fix version. If there is none, propose declaring it before touching code. Prevents: changes with no trace back to what was agreed.
 - An item blocked by another open item is not started. Jira does not enforce it, so check the item's links when taking it. Prevents: building on work that does not exist yet.
-- The acceptance criteria (Story) or Done when (Task, Bug, Spike) are the contract. If they turn out wrong or incomplete, say so and update the item before the code changes, not after. Prevents: reviewing against a contract nobody agreed.
-- An item is edited only while it is in Backlog. In Implement, Review or Done, refuse any change to it: do not edit it, do not move it back to Backlog and do not propose another path, such as a new item. Prevents: a contract that changes while it is being built or reviewed.
+- The acceptance criteria (Story) or Done when (Task, Bug, Spike) are the contract. If they turn out wrong or incomplete, say so: in Backlog, update the item before the code changes; outside it, leave the gap and the maintainer's decision, once given, as a `Contract gap` comment. Prevents: reviewing against a contract nobody agreed.
+- An item is edited only while it is in Backlog. Outside it, refuse any change: do not edit it, do not move it back to Backlog and do not propose another path, such as a new item. Prevents: a contract that changes while it is being built or reviewed.
 - Work types: an Epic groups the work of one Story Map card inside one version and has no branch; a Story is something a user can do that they could not before; a Task is technical work no user sees; a Bug is something already Done that does not do what it should (if its item is not Done, add the case to that item's criteria instead); a Spike answers a question in a fixed timebox. Prevents: work filed where nobody will look for it.
-
-## Spike findings
-
-- A Spike's answer lives in a findings page in the product's Confluence space, under `Work` > `Spikes`, never in the issue or the repo. The page is created when the test ends, not when the Spike is declared or taken, titled `<KEY> <Summary>` exactly as in Jira, with the issue as a block card at the top and then Recommendation, Options, Impact on scope and Sources. Sources lists, as block cards, every ADR and every link consulted while running the test. Sources never cites the Spike's branch or its worktree, which are deleted when the Spike closes. Its status is Rough draft when created and Verified when the Spike closes. The issue links to it once. A Spike does not follow TDD: its test answers the question. Prevents: answers lost in a conversation or left as artifacts in the repo.
 
 ## Work cycle
 
@@ -40,7 +36,7 @@ How a branch reaches `develop` depends on `Integration` in the Gemba section:
 
 In both: never squash, and never rebase a branch onto `develop` or `main`; to bring in new work from `develop`, merge it into the branch. Prevents: lost history and rewritten commits that someone else already has.
 
-In a project with setup, every `git push` asks the maintainer first, with the branch and the remote, through the hook's question, the only one: never ask for it again in the text. If the maintainer declines, nothing is pushed: do not retry it with another command, another remote or another tool (`gh`, the GitHub API or an MCP server), and say what was left unpushed. Prevents: work reaching the remote without the maintainer seeing it.
+In a project with setup, every `git push` asks the maintainer first, through the hook's question, which shows the command, the only one: never ask for it again in the text. If the maintainer declines, nothing is pushed: do not retry it with another command, another remote or another tool (`gh`, the GitHub API or an MCP server), and say what was left unpushed. Prevents: work reaching the remote without the maintainer seeing it.
 
 ## Commits
 
@@ -56,11 +52,14 @@ In a project with setup, every `git push` asks the maintainer first, with the br
 - A test is never skipped, weakened or deleted to get green. If the test is wrong, say why and fix it in its own commit. Prevents: a green suite that hides a failure.
 - Before the merge into `develop`, every test passes.
 
+## No shortcuts
+
+- What fails or misbehaves is never masked: it is fixed at its root, in the piece where the cause lives. A failing test or rule is not worked around, and "done" or "passes" is said only of what was run; the rest is named as not verified. Prevents: a failure hidden under a patch.
+
 ## Versions and releases
 
 - Each Story Map release is a Jira fix version named `<Product> vX.Y.Z`. Each release raises the minor number (`v0.1.0`, `v0.2.0`); a bug fix on a released version raises the third (`v0.1.1`). The major number stays at 0 until the first paying customer. The version in the code is bumped only at the release, never per commit. Prevents: version numbers that say nothing about what shipped.
 - The release is a Task in the fix version, `Release <Product> vX.Y.Z`, with no blocking links: it waits for every other item of the version to be Done or Cancelled and is the last to close. Blockers are declared only between direct dependencies (if A blocks B and B blocks C, there is no link from A to C). Its branch carries a single commit that bumps the version.
-- Once that Task is merged into `develop`: merge `develop` into `main` with `--no-ff`, push `main` and tag the merge `vX.Y.Z` (in a repository with several Claude plugins, `claude plugin tag <plugin> --push`, which tags `<plugin>--vX.Y.Z`). Create the GitHub release on that tag, titled `<Product> vX.Y.Z`. Then release the fix version in Jira and move the Task to Done.
 - A version does not close while any item of its fix version is outside Done or Cancelled. Prevents: releasing a version with work still open, or skipping a step of the close.
 
 ## Language

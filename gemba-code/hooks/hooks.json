@@ -5,7 +5,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/references/context.md\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/method_context.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/git_hooks_reminder.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/comments_reminder.py\""
           }
         ]
       },
@@ -25,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/bash_rules.py\""
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/confirm_push.py\""
           }
         ]
       },
@@ -35,6 +43,15 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/jira_issue_rules.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__(transitionJiraIssue|executeWrite)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/transition_rules.py\""
           }
         ]
       }

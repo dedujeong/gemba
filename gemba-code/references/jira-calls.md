@@ -1,22 +1,55 @@
 # Jira calls
 
+- [Read an issue](#read-an-issue)
+- [Read the current user](#read-the-current-user)
+- [Read the state of an issue](#read-the-state-of-an-issue)
+- [Search issues](#search-issues)
+- [Search delivered issues](#search-delivered-issues)
+- [Search changed issues of a version](#search-changed-issues-of-a-version)
+- [Read the issues of the board](#read-the-issues-of-the-board)
+- [Read the changelog](#read-the-changelog)
+- [Find a project](#find-a-project)
+- [List the components](#list-the-components)
+- [List the versions](#list-the-versions)
+- [Find an assignable person](#find-an-assignable-person)
+- [Release a fix version](#release-a-fix-version)
+- [Assign an issue](#assign-an-issue)
+- [Move an issue](#move-an-issue)
+- [Log the time](#log-the-time)
+- [Create an issue](#create-an-issue)
+- [Comment on an issue](#comment-on-an-issue)
+- [Link two issues](#link-two-issues)
+- [Read the web links of an issue](#read-the-web-links-of-an-issue)
+- [Link an issue to a page](#link-an-issue-to-a-page)
+- [Edit an issue](#edit-an-issue)
+
 Every call Gemba Code makes to Jira, so each skill asks only for the fields it uses and the session does not fill with avatars, type descriptions and whole issues. Use the call as written: the operation, its `inputs` and its `responseFields`. Never ask for the `view` presets of the direct tools; `responseFields` only works through `executeRead` and `executeWrite`, so every call goes through them.
 
 `cloudId` is the `Jira Site` of the project's Gemba block, a top-level argument of every call, a sibling of `name` and `inputs`, never inside `inputs`.
 
 ## Read an issue
 
-To take, review or close an issue: its state, its type, its criteria, its links and its original estimate.
+To take, review or close an issue: its state, its type, its criteria, its links, its original estimate and its assignee.
 
 - `executeRead` → `getJiraIssue`
-- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking"], "fieldsByKeys": true}`
-- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "issuetype", "description", "components", "fixVersions", "parent", "issuelinks", "timetracking", "assignee"], "fieldsByKeys": true}`
+- `responseFields`: `["key", "fields.summary", "fields.status.name", "fields.issuetype.name", "fields.description", "fields.components.name", "fields.fixVersions.name", "fields.parent.key", "fields.timetracking.originalEstimateSeconds", "fields.assignee.accountId", "fields.assignee.displayName", "fields.issuelinks.type.name", "fields.issuelinks.inwardIssue.key", "fields.issuelinks.inwardIssue.fields.status.name", "fields.issuelinks.outwardIssue.key", "fields.issuelinks.outwardIssue.fields.status.name"]`
 
 A link of type `Blocks` with an `inwardIssue` is an issue that blocks this one.
 
+An issue with no `assignee` is unassigned.
+
+## Read the current user
+
+To know who asks to take an issue, by their `accountId`.
+
+- `executeRead` → `getJiraCurrentUser`
+- `inputs`: `{}`
+- `responseFields`: `["accountId", "displayName"]`
+
 ## Read the state of an issue
 
-To check a handoff or save one: key, summary, state and fix version, nothing else.
+To check a handoff or save one, or that an issue a text mentions exists: key, summary, state and fix version, nothing else.
 
 - `executeRead` → `getJiraIssue`
 - `inputs`: `{"issueIdOrKey": "<KEY>", "fields": ["summary", "status", "fixVersions"], "fieldsByKeys": true}`
@@ -94,6 +127,16 @@ To find the earliest unreleased fix version, or the dates of one.
 - `inputs`: `{"projectIdOrKey": "<Jira Project>"}`
 - `responseFields`: `["values.name", "values.released", "values.startDate", "values.releaseDate"]`
 
+## Find an assignable person
+
+To assign an issue to the person the maintainer names: only the users who can be assigned in the project, matched by name or email.
+
+- `executeRead` → `listJiraIssueAssignableUsers`
+- `inputs`: `{"project": "<Jira Project>", "query": "<name or email>"}`
+- `responseFields`: `["accountId", "displayName"]`
+
+Two people can share a display name: with more than one match, ask which one.
+
 ## Release a fix version
 
 To publish a version in Jira, once its tag and its GitHub release exist. First its id, then the release.
@@ -109,6 +152,14 @@ Then, with the `id` of the version whose `name` is exactly `<version>`:
 - `responseFields`: `["name", "released"]`
 
 When `released` is already `true`, the step is done: do not release it again.
+
+## Assign an issue
+
+To assign an unassigned issue to whoever takes it, by their `accountId`. In any state, since it does not change the issue's contract.
+
+- `executeWrite` → `editJiraIssue`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "assignee": {"id": "<accountId>"}}`
+- `responseFields`: `["key"]`
 
 ## Move an issue
 
@@ -139,8 +190,16 @@ To log the real time worked in a state, with the `started` and `timeSpent` that 
 ## Create an issue
 
 - `executeWrite` → `createJiraIssue`
-- `inputs`: `{"projectKey": "<Jira Project>", "issueType": "<work type>", "summary": "<Summary>", "contentFormat": "html", "description": "<HTML>", "priority": "<priority>", "additional_fields": {...}}`, and `parent` for the Story of an Epic. `additional_fields` holds `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` (an Epic only).
+- `inputs`: `{"projectKey": "<Jira Project>", "issueType": "<work type>", "summary": "<Summary>", "contentFormat": "html", "description": "<HTML>", "priority": "<priority>", "additional_fields": {...}}`, `assignee` (`{"id": "<accountId>"}`) when the issue has one, and `parent` for the Story of an Epic. `additional_fields` holds `fixVersions` (`[{"name": "<version>"}]`), `components` (`[{"name": "<component>"}]`, never for an Epic), `timetracking` (`{"originalEstimate": "<n>h"}`, never for an Epic) and `duedate` (an Epic only).
 - `responseFields`: `["key"]`
+
+## Comment on an issue
+
+To leave a comment from its template in `comment-templates.md`, never a comment that fits none of its types.
+
+- `executeWrite` → `addOrEditJiraIssueComment`
+- `inputs`: `{"issueIdOrKey": "<KEY>", "commentBody": "<HTML>", "contentFormat": "html"}`
+- `responseFields`: `["id"]`
 
 ## Link two issues
 

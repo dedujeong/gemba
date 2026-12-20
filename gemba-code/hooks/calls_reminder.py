@@ -30,8 +30,8 @@ def main():
     try:
         event = json.load(sys.stdin)
         sys.path.insert(0, HERE)
-        import git_commands
-        if not git_commands.has_gemba(event.get("cwd") or os.getcwd()):
+        import gemba_block
+        if not gemba_block.has_gemba(event.get("cwd") or os.getcwd()):
             return
     except Exception:
         return

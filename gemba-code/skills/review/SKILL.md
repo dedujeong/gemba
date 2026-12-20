@@ -1,6 +1,7 @@
 ---
 name: review
 description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
+argument-hint: "[issue-key]"
 ---
 
 # Review an issue
@@ -15,18 +16,21 @@ Every `git push` of this skill is authorized once, in the question the hook asks
 
 ## 2. Move the issue to Review
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then, if it is an Epic, review it as in section 7; if it is a Spike, as in section 8; otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3. When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
+Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then:
 
-- Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
+- If it is an Epic, review it as in section 7; if it is a Spike, as in section 8.
+- Otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3.
+- When the block has no `Related tests` command, or it is `none`, say it once and run no tests here: the full suite of section 3 covers the change, and it still runs only once.
+- Read the `## Code layout` section of the project's `CLAUDE.md` and find its validator command. With the tests green, run it, unless it is the same command as `Tests`: then it is the full suite, which runs once, in section 3, and a failure there returns the issue to Implement, as in section 4. If the validator fails, the issue stays in Implement, as with a failing test: say what the validator reports and stop.
 - A `CLAUDE.md` with no `## Code layout` section, or one that has no validator command: say that the project has no validator command, run nothing and go on with the review. It does not block the issue.
-- If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`).
+- If the tests of the change and the validator pass, move the issue to Review with Move an issue (`transitionJiraIssue`, `transitionName`: `to Review`). Then move its Epic, as in `../../references/epic-moves.md`.
 - If a test fails, the issue stays in Implement: say which test fails and stop.
 
 ## 3. Review the diff
 
 Once the issue is in Review, review what was built against what was agreed. Read the diff of the branch against `develop` (`git diff develop...<branch>`) and its commits (`git log develop..<branch>`).
 
-- Per criterion: say whether it is met, with the evidence, the test or the code that shows it. Do it for every criterion of the issue, never only for the ones that fail.
+- Per criterion: say whether it is met, with the evidence, the test or the code that shows it. Do it for every criterion of the issue, never only for the ones that fail. A criterion that is itself wrong or incomplete is not edited: say so, and once the maintainer decides, leave the gap and the decision as a `Contract gap` comment, from `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`).
 - Commit by commit: compare the real commits, in order, against the list of commits planned in `implement`. Name each planned commit and say whether the real one matches it, is missing or is extra. If you do not have the planned list because the plan was made in another session, ask the maintainer for it: never invent one, and say that this comparison could not be done.
 
 ### New files against the layout
@@ -46,29 +50,51 @@ Choose which code reviews to run by the size and the risk of the change, so qual
 - Before launching `/security-review`, check that `origin/HEAD` exists (`git rev-parse --verify --quiet origin/HEAD`): `/security-review` compares the branch against it and fails without it. When it is missing, tell the maintainer once that the security review needs it and that `git remote set-head origin develop` creates it, a local ref that pushes nothing, and run it with their yes. Without that yes, launch `/code-review` alone and say in the report that the security review did not run and why.
 - Any other code change that review decides to review launches `/code-review` and `/security-review` in the same turn, in parallel. The level of `/code-review` is chosen by the size and the risk of the change: `low`, `medium`, `high` or `xhigh`, never `max` or `ultra`, which only the person launches. Say what was launched and why.
 - Each finding is fixed or discarded with its reason. A real finding is fixed in Review, on the same branch, with its test and a one-line commit (folded into the commit it corrects if that is not pushed yet); this exception is only for findings, an unmet criterion still goes back to Implement. A fix that does not fit a small commit sends the issue back to Implement, as in section 4. A finding that is not real is discarded and its reason written down. The report lists every finding with what was done.
-- With the findings resolved, run `/simplify` and then run the full suite once, with the `Tests` command of the block. `/simplify` runs only when code reviews were launched. When no code review was launched, the full suite runs at this same point. It runs once per review, never again in the same review. If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test: the issue does not pass if any test fails.
+- Before fixing a real finding, name its cause and the piece where it is produced, and fix it there, not where it shows. When the code of the change itself produces the case, rejecting, hiding or skipping the case is not a fix: the code that produces it is what changes. The report gives the cause and that piece for each real finding.
+- The fix of a real finding follows red, green, like a criterion: write its test and see it fail because of that finding, then write the code, then commit both together. Fix one finding at a time, never several in one batch: a test written after its fix may pass without it.
+- With the findings resolved, run the full suite once, with the `Tests` command of the block. Never run `/simplify`. When no code review was launched, the full suite runs at this same point. It runs once per review, never again in the same review. If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test: the issue does not pass if any test fails.
 
 ## 4. Return an unmet criterion to Implement
 
 If a criterion is not met, a new file is outside the layout or a test fails after the code reviews, the review ends here. What is not met is corrected in Implement, never inside Review:
 
-1. Move the issue back to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`).
+1. Move the issue back to Implement with Move an issue (`transitionJiraIssue`, `transitionName`: `to Implement`). Then move its Epic, as in `../../references/epic-moves.md`.
 2. Name the criterion that is missing and say what is missing from it, the file that is outside the layout and where the layout says it should go, or the test that fails.
-3. Log the real time worked in Review on the issue with Log the time (`addOrEditJiraIssueWorklog`): read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page, and in one command pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_SKILL_DIR}/../implement/scripts/state_time.py Review <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue. It takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`. When the script says the issue never entered the state, log nothing and say so. Tell the person the time you logged, so they can correct it.
+3. Log the real time worked in Review on the issue with Log the time (`addOrEditJiraIssueWorklog`):
+   1. Read the issue's changelog with Read the changelog (`listJiraIssueChangelogs`), every page.
+   2. In one command, pass every page on stdin, each as the read returned it, with no temporary file and no list put together by hand: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py Review <<'EOF'` followed by the pages and `EOF`. Add `--estimate <originalEstimateSeconds>` when the issue has an original estimate, read with Read an issue.
+   3. The script takes the last stretch the issue spent in Review, the one still open or the one that just closed, which is the one not logged yet, and prints `started` and `timeSpent`: log those two values, never the estimate.
+   4. When the script prints `confirm` true, show `started` and `timeSpent` and ask the maintainer before logging; otherwise log without asking. When the maintainer gives another time, log theirs, with the same `started`.
+   5. When the script says the issue never entered the state, log nothing and say so.
+   6. Tell the person the time you logged, so they can correct it.
+4. Report as in "The report of a review that does not pass" of `../../references/review-report.md`: its Next step is the work in Implement.
 
 ## 5. Open the pull request
 
 Only when `Integration` is `pull request` and every criterion is met, so the review comes out clean. In `merge` mode, go on to section 6. An unmet criterion went back to Implement in section 4 and nothing is pushed; an Epic or a Spike never opens a pull request.
 
-1. Push the branch: `git push -u origin <branch>`. If this branch already has an open pull request (`gh pr list --head <branch> --state open --json url`), the push updates it: do not open another, give its link in the report and skip the next two steps.
-2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`: under Criteria, the verdict and evidence of each criterion from section 3; under For the maintainer's decision, what the criteria do not cover, a new file the layout does not cover with the `## Code layout` line proposed for it, the findings of the code reviews and what was done with each, and any commit of the comparison that is missing or extra; under Not verified, what no test shows. Remove a section that has nothing; Criteria always has content. Delete the file afterwards.
+1. Look for the pull request of the branch: `gh pr list --head <branch> --state open --json number,url,body,reviews`.
+   - With one open: first check it as in `../../references/pull-request-checks.md`; when a check failed, the issue went back to Implement there and the review ends. Otherwise push the branch (`git push -u origin <branch>`), which updates it, and never open another. Write the new body from its current one, changing only the rows and lines whose fact changed in this review, as in step 2, and keep every other word as it is. Skip the next two steps.
+     - When something changed, update it with `gh pr edit <number> --body-file <file>` and leave the `Review updated` comment of `../../references/pull-request-comments.md`, whose `Changes` says what changed, with `gh pr comment <number> --body-file <file>`.
+     - When nothing changed, edit nothing and comment nothing, and say so in the report.
+     - For each person whose latest review is `CHANGES_REQUESTED`, ask for their review again: `gh pr edit <number> --add-reviewer <login>`.
+   - With none open: `gh pr list --head <branch> --state all --json number,state,url`. When it gives one closed or merged, push nothing, open no other and edit nothing: say its state with its link, and that what follows is the maintainer's decision. Stop there.
+   - With none at all: push the branch, `git push -u origin <branch>`, and go on.
+2. Write the body in a temporary file outside the repository (`mktemp`) from `assets/pull-request.md`, with its headings in English exactly as the asset has them, and delete the file afterwards. Remove a section that has nothing; Criteria always has content.
+   - Under Criteria, the table of "The report of a close" of `../../references/review-report.md`, one row per criterion with its verdict and evidence from section 3.
+   - Under For the maintainer's decision, what the criteria do not cover, a new file the layout does not cover with the `## Code layout` line proposed for it, the findings of the code reviews and what was done with each, and any commit of the comparison that is missing or extra.
+   - Under Checks, after Criteria, `Not verified:` and what no test shows.
 3. Open the pull request: `gh pr create --base develop --head <branch> --title "<KEY> <Summary>" --body-file <file>`. The title is the issue's key and its Summary exactly as in Jira.
 
 Without the GitHub CLI or the remote, write the commands and the body you would use and say that nothing was pushed.
 
 ## 6. Report and stop
 
-If every criterion is met, report the result of the review: the verdict of each criterion and the commit comparison, and in `pull request` mode the link of the pull request and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+If every criterion is met, report as in "The report of a clean review" of `../../references/review-report.md`, with no table; when the same request also says to close the issue, `close` reports it, with the table.
+
+In `pull request` mode, the table lives in the body of the pull request and is not repeated in the report: give the link of the pull request, the Next step and, for the maintainer to run, the merge command `gh pr merge <number> --merge --body ""`, which leaves in the history only the title line GitHub proposes, with no body. Never run it. Integrate nothing: do not merge and do not move the issue to Done; the only push is the branch of the pull request in section 5. The issue stays in Review until the maintainer says to close it.
+
+Checks always names Not verified, after the table when there is one, in `merge` mode too: what no test shows, whether it was checked by hand or is still pending, as the pull request says it in `pull request` mode. When there is nothing, say so in one line. Say that something passes or is met only of what was run in this review; anything not run is named there as not verified, never as done.
 
 ## 7. Review an Epic
 
