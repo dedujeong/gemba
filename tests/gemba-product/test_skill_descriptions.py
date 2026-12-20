@@ -22,5 +22,21 @@ class TheFrontmatterUsesOnlyTheFieldsOfTheSkillSpec(unittest.TestCase):
                 self.assertLessEqual(fields, SPEC_FIELDS)
 
 
+
+def description(frontmatter):
+    return next(line for line in frontmatter.splitlines() if line.startswith("description:"))[len("description:"):].strip()
+
+
+class EachDescriptionLeadsWithItsMainCase(unittest.TestCase):
+    """The list of skills cuts long descriptions, so the main case comes first, in a short sentence."""
+
+    def test_the_first_sentence_is_short_and_the_second_says_when_to_use_it(self):
+        for name, frontmatter in skills():
+            first, rest = description(frontmatter).split(". ", 1)
+            with self.subTest(skill=name):
+                self.assertLessEqual(len(first) + 1, 120, first)
+                self.assertTrue(rest.startswith("Use when"), rest[:60])
+
+
 if __name__ == "__main__":
     unittest.main()
