@@ -2,6 +2,7 @@
 name: release
 description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published.
 when_to_use: Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+effort: medium
 allowed-tools:
   - Read
   - Bash(git log *)

@@ -126,5 +126,25 @@ class EachSkillPreApprovesOnlyItsReads(unittest.TestCase):
                         self.assertTrue(os.path.exists(os.path.join(base, script.group(2))), tool)
 
 
+
+EFFORT = {"start": "high", "implement": "high", "review": "medium", "release": "medium", "setup": "medium",
+          "close": "low", "session-start": "low", "session-close": "low"}
+
+
+class EachSkillSetsTheEffortOfItsTurn(unittest.TestCase):
+    """effort applies to the turn the skill is invoked in, so it follows the work of that turn; no skill fixes a model."""
+
+    def test_each_skill_sets_the_effort_of_its_work(self):
+        self.assertEqual(sorted(EFFORT), sorted(SKILLS))
+        for name, effort in EFFORT.items():
+            with self.subTest(skill=name):
+                self.assertEqual(field(name, "effort"), effort)
+
+    def test_no_skill_fixes_a_model(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                self.assertIsNone(field(name, "model"))
+
+
 if __name__ == "__main__":
     unittest.main()
