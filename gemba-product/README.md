@@ -1,8 +1,8 @@
 # Gemba Product
 
-Product discovery for Claude: from an idea or a client request to a Product Brief with labeled evidence and a Story Map with a closed MVP, in Confluence.
+Descubrimiento de producto con Claude: de una idea o del pedido de un cliente a un Product Brief con evidencia etiquetada y un Story Map con el MVP cerrado, en Confluence.
 
-You tell the idea in your own words. Claude asks one round of questions about what has actually happened, writes the brief and keeps it current as evidence arrives, then builds the Story Map with you until you close the MVP. Before a client meeting, it drafts an interview kit from what the brief still does not know. The closed Story Map ends discovery and is where development starts.
+Cuentas la idea con tus propias palabras. Claude hace una ronda de preguntas sobre lo que ya pasó, escribe el brief y lo mantiene al día conforme llega la evidencia, y luego arma contigo el Story Map hasta que cierras el MVP. Antes de una reunión con el cliente, prepara un kit de entrevista con lo que el brief todavía no sabe. El Story Map cerrado termina el descubrimiento y es donde empieza el desarrollo.
 
 ## Install
 
@@ -13,24 +13,24 @@ You tell the idea in your own words. Claude asks one round of questions about wh
 
 ## Requirements
 
-- Claude or Claude Code.
-- The Atlassian connector, with access to the product's Confluence space and, for `version-start`, its Jira project.
-- Gemba Code, only for `version-start`: it declares each issue through Gemba Code's `start` skill and stops, creating nothing, when it is not installed.
+- Claude o Claude Code.
+- El conector de Atlassian, con acceso al espacio de Confluence del producto y, para `version-start`, a su proyecto de Jira.
+- Gemba Code, solo para `version-start`: declara cada issue con el skill `start` de Gemba Code, y se detiene sin crear nada cuando no está instalado.
 
 ## Skills
 
-Each step rests on a method, named here so you know what it is based on before you use it.
+Cada paso se apoya en un método, nombrado aquí para que sepas en qué se basa antes de usarlo.
 
-- `pitch` hears the idea and writes the Product Brief. Its primary job is a Jobs to be Done statement: when a situation happens, what the person wants and the outcome they are after.
-- `interview-kit` prepares the client meeting from what the brief still does not know. Every question asks about past facts, the last time something happened, never opinions or hypotheticals.
-- `story-map` turns the brief into scope and closes the MVP. It follows Jeff Patton's User Story Mapping: activities, the tasks inside them and a release cut across the stories.
-- `architecture` decides the architecture once the MVP is closed. Each decision is recorded as an ADR, accepted or replaced but never edited, and the system is drawn as C4 diagrams.
-- `version-start` opens a version from the closed Story Map. It reads the current release, creates the fix version named after the product and its number, and hands each card to Gemba Code's `start` to be declared in Jira.
-- `version-close` closes the planning of a version. It checks that no issue of the fix version is outside Done or Cancelled and, when one is, names the open ones and does not close. Otherwise it hands the real time against the estimate to `story-map`. It does not publish: Gemba Code's `release` publishes the version afterwards.
+- `pitch` escucha la idea y escribe el Product Brief. Su trabajo principal es un enunciado de Jobs to be Done: cuando pasa una situación, qué quiere la persona y qué resultado busca.
+- `interview-kit` prepara la reunión con el cliente desde lo que el brief todavía no sabe. Cada pregunta es sobre hechos pasados, la última vez que algo pasó, nunca opiniones ni hipótesis.
+- `story-map` convierte el brief en alcance y cierra el MVP. Sigue el User Story Mapping de Jeff Patton: actividades, las tareas dentro de ellas y un corte de release a lo ancho de las historias.
+- `architecture` decide la arquitectura una vez cerrado el MVP. Cada decisión queda en un ADR, que se acepta o se reemplaza pero nunca se edita, y el sistema se dibuja con diagramas C4.
+- `version-start` abre una versión desde el Story Map cerrado. Lee el release actual, crea la fix version con el nombre del producto y su número, y entrega cada tarjeta al `start` de Gemba Code para declararla en Jira.
+- `version-close` cierra la planeación de una versión. Revisa que ningún issue de la fix version esté fuera de Done o Cancelled y, cuando alguno lo está, nombra los abiertos y no cierra. Si no, entrega a `story-map` el tiempo real contra el estimado. No publica: después, el `release` de Gemba Code publica la versión.
 
 ## Conventions
 
-- One Confluence space per product.
-- Every fact in the brief carries its source: interview, secondhand or assumption.
-- No version numbers in titles or documents; Confluence keeps the history.
-- Conversation in your language; headings and labels in English.
+- Un espacio de Confluence por producto.
+- Cada hecho del brief lleva su fuente: Interview, Secondhand o Assumption.
+- Sin números de versión en títulos ni documentos; Confluence guarda el historial.
+- La conversación va en tu idioma; los encabezados y las etiquetas, en inglés.

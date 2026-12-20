@@ -1,31 +1,31 @@
 # Gemba
 
-Claude plugins that take software from an idea or a client request to a released version, with every decision traced back to where it was made.
+Plugins de Claude que llevan el software de una idea o del pedido de un cliente a una versión publicada, y dejan cada decisión ligada al lugar donde se tomó.
 
-_Gemba_ (現場) is Japanese for "the actual place": where the work really happens. It comes with a principle from the Toyota Production System, _genchi genbutsu_ (現地現物), "go and see for yourself": understand a problem at the place where it happens instead of deciding from reports. These plugins work the same way. They ask about what has actually happened, read what already exists, and keep the record in the tools where the work lives.
+_Gemba_ (現場) significa en japonés «el lugar real»: donde el trabajo de verdad sucede. Viene con un principio del Sistema de Producción Toyota, _genchi genbutsu_ (現地現物), «ve y compruébalo tú mismo»: entender un problema en el lugar donde ocurre, en vez de decidir desde reportes. Estos plugins trabajan igual. Preguntan por lo que ya pasó, leen lo que ya existe y guardan el registro en las herramientas donde vive el trabajo.
 
 ## Install
 
-Gemba is a Claude Code plugin marketplace hosted on GitHub. Add it once:
+Gemba es un marketplace de plugins de Claude Code alojado en GitHub. Agrégalo una vez:
 
 ```bash
 /plugin marketplace add dedujeong/gemba
 ```
 
-Then install any plugin of the family from it with `/plugin install <plugin>@gemba`.
+Después instala cualquier plugin de la familia con `/plugin install <plugin>@gemba`.
 
 ## Update
 
-Refresh the marketplace listing:
+Actualiza el listado del marketplace:
 
 ```bash
 /plugin marketplace update gemba
 ```
 
-This refreshes the listing only and leaves installed plugins at their current versions. To update an installed plugin, run `claude plugin update <plugin>@gemba` in your shell, or choose **Update marketplace** on the **Marketplaces** tab of `/plugin`.
+Esto actualiza solo el listado y deja los plugins instalados en su versión actual. Para actualizar un plugin instalado, corre `claude plugin update <plugin>@gemba` en tu terminal, o elige **Update marketplace** en la pestaña **Marketplaces** de `/plugin`.
 
 ## License
 
-[Apache License 2.0](LICENSE). If you redistribute Gemba or a derivative work, keep, among other conditions, the copyright notice and the [NOTICE](NOTICE) file with the attribution to the author.
+[Apache License 2.0](LICENSE). Si redistribuyes Gemba o una obra derivada, conserva, entre otras condiciones, el aviso de copyright y el archivo [NOTICE](NOTICE) con la atribución al autor.
 
 Copyright 2026 [Daniel Efraín Domínguez Urbina](https://github.com/dedujeong).
