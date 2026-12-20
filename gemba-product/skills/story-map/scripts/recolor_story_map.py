@@ -18,6 +18,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not add it
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))  # the scripts several skills share
 
 from build_story_map import ACTIVITY, GRAY, OPEN, PERSONA, TASK, release_fills
 from read_story_map import BACKBONE, OPEN_FILLS, read_bands

@@ -33,6 +33,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not add it
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))  # the scripts several skills share
 
 from build_story_map import OPEN, rectangle_svg, release_fills
 from move_story_map import row_top, shift_patch, stack_y
