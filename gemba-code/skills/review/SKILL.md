@@ -1,6 +1,7 @@
 ---
 name: review
-description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
+description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once.
+when_to_use: Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
 argument-hint: "[issue-key]"
 ---
 

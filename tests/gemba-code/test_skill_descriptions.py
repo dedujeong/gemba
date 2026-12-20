@@ -39,5 +39,42 @@ class TheSkillsThatTakeAnIssueShowItsKey(unittest.TestCase):
                 self.assertIn("issue-key", hints[0])
                 self.assertNotRegex(hints[0], r"[<>]")
 
+
+SKILLS = ("close", "implement", "release", "review", "session-close", "session-start", "setup", "start")
+
+
+def field(name, key):
+    for line in frontmatter(name).splitlines():
+        if line.startswith(key + ":"):
+            return line[len(key) + 1:].strip()
+    return None
+
+
+class EachSkillSaysWhenToUseIt(unittest.TestCase):
+    """The trigger phrases live in when_to_use, so the description says the main case alone."""
+
+    def test_the_skills_are_the_ones_of_the_plugin(self):
+        found = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(REPO, "gemba-code", "skills", "*", "SKILL.md")))
+        self.assertEqual(found, sorted(SKILLS))
+
+    def test_each_skill_has_its_trigger_phrases_in_when_to_use(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                when = field(name, "when_to_use")
+                self.assertIsNotNone(when)
+                self.assertRegex(when, r'"[^"]+"')
+                self.assertNotRegex(when, r"[<>]")
+
+    def test_the_description_says_only_the_main_case(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                self.assertNotIn("Use when", field(name, "description"))
+
+    def test_the_description_and_when_to_use_fit_the_listing(self):
+        for name in SKILLS:
+            with self.subTest(skill=name):
+                self.assertLessEqual(len(field(name, "description")) + len(field(name, "when_to_use") or ""), 1536)
+
+
 if __name__ == "__main__":
     unittest.main()
