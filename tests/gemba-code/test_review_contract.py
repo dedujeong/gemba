@@ -34,6 +34,13 @@ class ReviewLaunchesTheContractAgent(unittest.TestCase):
             section = f.read().split("## 3. Review the diff", 1)[1].split("### New files", 1)[0]
         self.assertIn("When the contract agent runs, as in Code reviews of the change, do not judge the criteria or the commits yourself", section)
 
+    def test_it_shows_the_three_parts_of_the_report_of_the_agent(self):
+        text = code_reviews()
+        self.assertIn("show the maintainer the three parts of its report", text)
+        for part in ("whether a test really proves each criterion", "the code no criterion asks for", "whether the commits follow the plan"):
+            with self.subTest(part=part):
+                self.assertIn(part, text)
+
 
 if __name__ == "__main__":
     unittest.main()
