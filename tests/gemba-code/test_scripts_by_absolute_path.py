@@ -25,6 +25,7 @@ class ScriptsByAbsolutePath(unittest.TestCase):
     def test_session_start_injects_its_script_by_its_absolute_path(self):
         # An injected command runs only when allowed-tools approves it with ${CLAUDE_PLUGIN_ROOT}.
         self.assertIn("python3 ${CLAUDE_PLUGIN_ROOT}/skills/session-start/scripts/latest_handoff.py", skill("session-start"))
+        self.assertNotIn("python3 scripts/latest_handoff.py", skill("session-start"))
         self.assertTrue(os.path.exists(os.path.join(ROOT, "skills", "session-start", "scripts", "latest_handoff.py")))
 
     def test_session_close_runs_its_script_by_its_absolute_path(self):
