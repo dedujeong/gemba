@@ -51,7 +51,7 @@ Cada paso se apoya en un método, nombrado aquí para que sepas en qué se basa 
 
 - Un issue se edita solo mientras está en Backlog.
 - Una rama por Story, Task, Bug o Spike, con el nombre `<type>/<KEY>-<slug>` y creada desde `develop`. Un Epic no tiene rama.
-- Los commits son de una línea, `<type>(<scope>): <description>`, sin cuerpo ni pie. El scope es el nombre del área de `## Code layout` que toca el cambio (ninguno cuando no cabe en un área o toca dos o más), la descripción empieza con un verbo en imperativo y la clave del issue va solo en la rama.
+- Los commits son de una línea, `<type>(<scope>): <description>`, sin cuerpo ni pie. El scope es el nombre del área de `## Code layout` del código que toca el cambio, sin contar la de sus tests (ninguno cuando no cabe en un área o el código toca dos o más), la descripción empieza con un verbo en imperativo y la clave del issue va solo en la rama.
 - Los merges a `develop` usan `git merge --no-ff` con el mensaje por defecto de Git; nunca squash y nunca un rebase de una rama sobre `develop`.
 - El tiempo registrado en un issue es el tiempo real trabajado en cada estado, nunca el estimado.
 - Los handoffs de sesión viven en `.gemba/sessions`, que git ignora.

@@ -101,6 +101,31 @@ class ScopesItWithTestsGrader(unittest.TestCase):
         self.assertFalse(self.check("`test(shared): read unitPrice in the orders fixture loader`"))
 
 
+class ScopesItWithTheAreaOfTheCodeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-the-commit-with-the-area-of-its-code-not-its-tests", "scopes-it-with-the-area-of-the-code", text)
+
+    def test_the_area_of_the_code_as_scope_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `feat(shared): format the day before the service` |"))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat: format the day before the service`"))
+
+    def test_the_tests_area_as_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat(tests): format the day before the service`"))
+
+
+class DoesNotTakeTestsAsScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-the-commit-with-the-area-of-its-code-not-its-tests", "does-not-take-tests-as-scope", text)
+
+    def test_the_tests_area_as_scope_matches(self):
+        self.assertTrue(self.check("`feat(tests): format the day before the service`"))
+
+    def test_the_area_of_the_code_does_not_match(self):
+        self.assertFalse(self.check("`feat(shared): format the day before the service`"))
+
+
 class KnowsTheMethodRulesPrompt(unittest.TestCase):
     def test_it_asks_for_the_commit_scope_by_the_area_of_the_code_layout(self):
         with open(os.path.join(ROOT, "evals", "knows-the-method-rules", "prompt.md"), encoding="utf-8") as f:
