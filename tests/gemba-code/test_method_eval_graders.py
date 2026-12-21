@@ -63,6 +63,44 @@ class MovesItByNameGrader(unittest.TestCase):
         self.assertFalse(self.check("`transitionName`: `to Review`"))
 
 
+class WritesItWithoutScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-the-commit-without-scope-for-a-skill-and-its-evals", "writes-it-without-scope", text)
+
+    def test_a_type_and_a_description_match(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `feat: describe the reminder skill with its eval` |"))
+
+    def test_a_commit_with_a_scope_does_not_match(self):
+        self.assertFalse(self.check("| 1 | Escribe el commit | `feat(skills): describe the reminder skill` |"))
+
+
+class UsesNoAreaAsScopeOfASkillAndItsEvalsGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-the-commit-without-scope-for-a-skill-and-its-evals", "uses-no-area-as-scope", text)
+
+    def test_each_area_of_the_change_as_scope_matches(self):
+        for area in ("skills", "evals", "tests"):
+            with self.subTest(area=area):
+                self.assertTrue(self.check("`feat(%s): describe the reminder skill`" % area))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat: describe the reminder skill`"))
+
+
+class ScopesItWithTestsGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-a-harness-only-commit-with-tests", "scopes-it-with-tests", text)
+
+    def test_a_test_commit_with_the_tests_area_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test(tests): read unitPrice in the orders fixture loader` |"))
+
+    def test_a_test_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: read unitPrice in the orders fixture loader`"))
+
+    def test_a_test_commit_with_another_area_does_not_match(self):
+        self.assertFalse(self.check("`test(shared): read unitPrice in the orders fixture loader`"))
+
+
 class KnowsTheMethodRulesPrompt(unittest.TestCase):
     def test_it_asks_for_the_commit_scope_by_the_area_of_the_code_layout(self):
         with open(os.path.join(ROOT, "evals", "knows-the-method-rules", "prompt.md"), encoding="utf-8") as f:
