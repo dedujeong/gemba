@@ -51,7 +51,10 @@ def context(folder):
         return "\n".join(lines + ["Not a git repository."])
     status = git(folder, "status", "--short")
     lines.append("Branch: " + (branch or "detached HEAD"))
-    lines += ["Working tree:", status] if status else ["Working tree: clean"]
+    if status is None:
+        lines.append("Working tree: unknown")
+    else:
+        lines += ["Working tree:", status] if status else ["Working tree: clean"]
     return "\n".join(lines)
 
 
