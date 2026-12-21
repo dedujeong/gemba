@@ -2,8 +2,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_hooks_without_parser import argv  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 
@@ -13,7 +17,7 @@ GEMBA = "# Project\n\n## Gemba\n\n- Jira Project: TALLER\n- Language: {language}
 def prompt_commands(plugin_root):
     with open(os.path.join(plugin_root, "hooks", "hooks.json"), encoding="utf-8") as f:
         hooks = json.load(f)["hooks"].get("UserPromptSubmit", [])
-    return [h["command"] for entry in hooks for h in entry["hooks"] if h["type"] == "command"]
+    return [argv(h, plugin_root) for entry in hooks for h in entry["hooks"] if h["type"] == "command"]
 
 
 def submit(folder, stdin=None):
@@ -24,7 +28,7 @@ def submit(folder, stdin=None):
     commands = prompt_commands(ROOT)
     if not commands:
         raise AssertionError("no UserPromptSubmit hook")
-    return [subprocess.run(command, shell=True, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
+    return [subprocess.run(command, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
             for command in commands]
 
 

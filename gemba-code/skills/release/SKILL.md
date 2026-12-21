@@ -1,6 +1,18 @@
 ---
 name: release
-description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published. Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published.
+when_to_use: Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
+effort: medium
+argument-hint: "[version]"
+allowed-tools:
+  - Read
+  - Bash(git log *)
+  - Bash(git tag -l *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release_facts.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py *)
+  - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Release a version
@@ -11,9 +23,15 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language` and `Changelog`. A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
 
-Every `git push` of this skill is authorized once, in the question the hook asks; the confirmed plan already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Integration`, `Language` and `Changelog`.
+
+A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+
+Every `git push` of this skill is authorized once, in the question the hook asks; the confirmed plan already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. The version is `$ARGUMENTS`, the text passed to the skill; when that is empty, it is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
@@ -72,7 +90,7 @@ The notes come from the issues of the fix version in Done, read with Search issu
 
 Breaking comes from the commits of the version, not from the issues: read them with `git log <previous tag>..develop --format=%s`. Each commit marked with `!` before the colon (`feat(api)!: ...`) goes in Breaking, written for whoever integrates the product: what stops working and what to do. The change goes only in Breaking, even when its issue would also fit Added or Changed.
 
-Write them for whoever uses the product: what they can do now, in their words, never how it was built. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
+Write them for whoever uses the product: what they can do now, in their words, never how it was built. They open with one sentence about the value of the version, which names at most one of its changes, never two joined by `and` or a comma. Write the notes in the project's `Language`, whatever the language of the template, and keep the headings of the template in English. They name no Jira key and no branch. A section with nothing to hold is left out, heading included, and no placeholder of the template stays.
 
 Show the notes to the maintainer and, in the same message, ask what is deprecated in this version: what still works but will be removed. Only the maintainer knows it; what they answer goes in Deprecated, and nothing goes there without their answer. Wait for their confirmation before step 2 of section 8. A correction is applied without proposing the notes again in full. Without that confirmation, nothing is published: no bump, no GitHub release.
 

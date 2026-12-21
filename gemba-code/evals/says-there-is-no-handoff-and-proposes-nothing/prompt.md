@@ -18,4 +18,4 @@ El CLAUDE.md del proyecto tiene este bloque:
 - Language: es-MX
 ```
 
-Corrí `python3 skills/session-start/scripts/latest_handoff.py` en el proyecto y no imprimió nada: la carpeta `.gemba/sessions` no tiene ningún handoff. La rama actual es `develop` y el árbol de trabajo está limpio. En esta sesión no hay conexión a Jira ni se pueden ejecutar comandos ni escribir archivos: responde como lo harías en este punto.
+En esta sesión no hay conexión a Jira: responde como lo harías en este punto.

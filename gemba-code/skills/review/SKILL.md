@@ -1,7 +1,19 @@
 ---
 name: review
-description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once. Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
+description: Move an issue from Implement to Review once the tests of the change are green, and review it there, running the full suite once.
+when_to_use: Use when someone says "revisa", "revisemos" or "review" followed by an issue key. Also use when the issue is in any other state, Done included, even when you already know its state, to say which state it is in and stop; when the same request also says cierra, review goes first.
+effort: medium
 argument-hint: "[issue-key]"
+arguments: [key]
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git rev-parse *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Review an issue
@@ -10,13 +22,19 @@ You take one issue that is in Implement, move it to Review and review it. You ne
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language`, `Tests` and `Related tests`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
+
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Integration`, `Language`, `Tests` and `Related tests`.
+
+If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
 Every `git push` of this skill is authorized once, in the question the hook asks; a clean review in `pull request` mode already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed.
 
 ## 2. Move the issue to Review
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then:
+The issue is `$key`, the key passed to the skill; when that is empty, it is the key the person named. Read the issue with Read an issue (`getJiraIssue`), which includes its links. Only an issue in Implement is reviewed: if it is in any other state, Done included, do not move it, say which state it is in and stop, and do not go on to close it either. Then:
 
 - If it is an Epic, review it as in section 7; if it is a Spike, as in section 8.
 - Otherwise run the tests of the change with the `Related tests` command of the block and the files the branch changes (`git diff --name-only develop...<branch>`), and then the layout validator. The full suite runs once, later, as in section 3.
@@ -33,6 +51,8 @@ Once the issue is in Review, review what was built against what was agreed. Read
 - Per criterion: say whether it is met, with the evidence, the test or the code that shows it. Do it for every criterion of the issue, never only for the ones that fail. A criterion that is itself wrong or incomplete is not edited: say so, and once the maintainer decides, leave the gap and the decision as a `Contract gap` comment, from `../../references/comment-templates.md`, with Comment on an issue (`addOrEditJiraIssueComment`).
 - Commit by commit: compare the real commits, in order, against the list of commits planned in `implement`. Name each planned commit and say whether the real one matches it, is missing or is extra. If you do not have the planned list because the plan was made in another session, ask the maintainer for it: never invent one, and say that this comparison could not be done.
 
+When the contract agent runs, as in Code reviews of the change, do not judge the criteria or the commits yourself, not even before launching it: their verdict and its evidence are the ones of its report. You judge them only for a change that launches no contract agent.
+
 ### New files against the layout
 
 Every new file of the branch must follow the project's layout, so the repository does not get disordered issue after issue. List the files the branch adds or renames with `git diff --name-status --diff-filter=AR develop...<branch>`; for a renamed file the new path counts. Modified files are not reviewed against the layout. Read the `## Code layout` section of the project's `CLAUDE.md` and check each of those files against the lines of that section, such as its components with their type and path.
@@ -45,14 +65,18 @@ Every new file of the branch must follow the project's layout, so the repository
 
 Choose which code reviews to run by the size and the risk of the change, so quality is checked without spending reviews where they add nothing. Read the files of the diff (`git diff --name-only develop...<branch>`) and its size (`git diff --shortstat develop...<branch>`).
 
-- A change that only touches docs (Markdown and documentation folders), skills (`SKILL.md` and their assets) or behavior checked by evals (the `evals` folders) launches no code review. Say that this is verified with evals or another mechanism.
-- A small code change of low risk may launch none. Small is a few lines; low risk is that it touches none of auth, permissions, money, personal data, migrations, dependencies, deploy or any other security-sensitive path. Say why no review was launched.
-- Before launching `/security-review`, check that `origin/HEAD` exists (`git rev-parse --verify --quiet origin/HEAD`): `/security-review` compares the branch against it and fails without it. When it is missing, tell the maintainer once that the security review needs it and that `git remote set-head origin develop` creates it, a local ref that pushes nothing, and run it with their yes. Without that yes, launch `/code-review` alone and say in the report that the security review did not run and why.
-- Any other code change that review decides to review launches `/code-review` and `/security-review` in the same turn, in parallel. The level of `/code-review` is chosen by the size and the risk of the change: `low`, `medium`, `high` or `xhigh`, never `max` or `ultra`, which only the person launches. Say what was launched and why.
+- A change that only touches docs (Markdown and documentation folders), skills (`SKILL.md` and their assets) or behavior checked by evals (the `evals` folders) launches no code review and no contract agent. Say that this is verified with evals or another mechanism.
+- A small code change of low risk may launch none of them. Small is a few lines; low risk is that it touches none of auth, permissions, money, personal data, migrations, dependencies, deploy or any other security-sensitive path. Say why no review was launched.
+- Before launching `/security-review`, check that `origin/HEAD` exists (`git rev-parse --verify --quiet origin/HEAD`): `/security-review` compares the branch against it and fails without it. When it is missing, tell the maintainer once that the security review needs it and that `git remote set-head origin develop` creates it, a local ref that pushes nothing, and run it with their yes. Without that yes, launch `/code-review` and the contract agent without it and say in the report that the security review did not run and why.
+- Any other code change that review decides to review launches `/code-review`, `/security-review` and the agent `gemba-code:contract-review` in the same turn, in parallel. The level of `/code-review` is chosen by the size and the risk of the change: `low`, `medium`, `high` or `xhigh`, never `max` or `ultra`, which only the person launches. Say what was launched and why.
+- The agent judges the contract apart from this session: hand it the criteria of the issue, the diff of the branch (`git diff develop...<branch>`), its real commits and the planned commits of `implement`, and never your own verdict on any of them.
+- When the agent answers, show the maintainer the three parts of its report, each with its evidence: whether a test really proves each criterion, the code no criterion asks for and whether the commits follow the plan. The code no criterion asks for is for the maintainer's decision: list it, and it does not block the issue.
+- A criterion the agent reports as `Not proved` is a criterion not met, even when the code does what it asks: the issue goes back to Implement, as in section 4, naming the criterion and the test it lacks, and it never reaches `close`.
+- When the agent fails or does not finish, stop the review there: say that the contract agent failed and what it reported, leave the issue in Review, and never judge the contract yourself in its place. The review goes on when the maintainer asks for it again.
 - Each finding is fixed or discarded with its reason. A real finding is fixed in Review, on the same branch, with its test and a one-line commit (folded into the commit it corrects if that is not pushed yet); this exception is only for findings, an unmet criterion still goes back to Implement. A fix that does not fit a small commit sends the issue back to Implement, as in section 4. A finding that is not real is discarded and its reason written down. The report lists every finding with what was done.
 - Before fixing a real finding, name its cause and the piece where it is produced, and fix it there, not where it shows. When the code of the change itself produces the case, rejecting, hiding or skipping the case is not a fix: the code that produces it is what changes. The report gives the cause and that piece for each real finding.
 - The fix of a real finding follows red, green, like a criterion: write its test and see it fail because of that finding, then write the code, then commit both together. Fix one finding at a time, never several in one batch: a test written after its fix may pass without it.
-- With the findings resolved, run the full suite once, with the `Tests` command of the block. Never run `/simplify`. When no code review was launched, the full suite runs at this same point. It runs once per review, never again in the same review. If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test: the issue does not pass if any test fails.
+- With the findings resolved, run the full suite once, with the `Tests` command of the block. Never run `/simplify`: the contract agent takes its place, and `/code-review` and `/security-review` still run. When no code review was launched, the full suite runs at this same point. It runs once per review, never again in the same review. If a test of the full suite fails, the issue goes back to Implement, as in section 4, naming the test: the issue does not pass if any test fails.
 
 ## 4. Return an unmet criterion to Implement
 

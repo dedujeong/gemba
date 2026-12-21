@@ -1,7 +1,19 @@
 ---
 name: implement
-description: Take an issue from Backlog, move it to Implement with its branch created from develop, and start its work by exploring the code before changing anything. Taking an Epic moves it to Implement and takes its first child that is in Backlog and not blocked. Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when someone asks to address the review of a pull request ("atiende la revisión", "atiende los cambios del pull request"). Also use when the test of a Spike ends, to publish its findings.
+description: Take an issue from Backlog, move it to Implement with its branch created from develop, and start its work by exploring the code before changing anything. Taking an Epic moves it to Implement and takes its first child that is in Backlog and not blocked.
+when_to_use: Use when someone says "toma", "implementa", "empecemos con" or "vamos con" followed by an issue key. Also use when someone asks to address the review of a pull request ("atiende la revisión", "atiende los cambios del pull request"). Also use when the test of a Spike ends, to publish its findings.
+effort: high
 argument-hint: "[issue-key]"
+arguments: [key]
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash(git log *)
+  - Bash(git status *)
+  - Bash(git diff *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Implement an issue
@@ -10,7 +22,11 @@ You take one issue from Backlog and start its work: its branch exists and the is
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Language`, `Tests` and `Related tests`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
+
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Language`, `Tests` and `Related tests`.
 
 - If it is missing, propose running `setup` first and stop.
 - Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
@@ -22,7 +38,7 @@ When the block has no `Related tests` command, or it is `none`, say it once and 
 
 ## 2. Take the issue
 
-Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do not take it, and say why, when:
+The issue is `$key`, the key passed to the skill; when that is empty, it is the key the person named. Read the issue with Read an issue (`getJiraIssue`), which includes its links. Do not take it, and say why, when:
 
 - It is not in Backlog: say which state it is in. The exception is an issue in Review whose pull request the person asks to address: address it as in section 11.
 - An issue that blocks it is not Done or Cancelled: name the blocking issue and its state. Jira does not enforce this, so the check is yours.
@@ -106,7 +122,11 @@ When the change touches a file that other files use, run its own tests in that s
    `<type>(<scope>): <description>`
 
    - `<type>` is one of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
-   - `<scope>` is the name, in lowercase, of the `## Code layout` area the change touches, whether it is `domain` or `technical`, never the component of the issue by default. When no area fits, or the change touches two or more, the commit has no scope: leave out the parentheses.
+   - `<scope>` is the name, in lowercase, of the `## Code layout` area of the code the change touches, whether it is `domain` or `technical`, never the component of the issue by default:
+     - The tests of that code are not an area of their own: a commit with code and its tests takes the area of the code.
+     - A commit with only tests takes the area they cover, and none when they cover two or more.
+     - The test harness itself (helpers, fixtures, configuration) takes the area that holds it, such as `tests`.
+     - When no area fits, or the change touches two or more, the commit has no scope: leave out the parentheses.
    - `<description>` starts with a verb in the imperative mood, has no final period and keeps proper names in their canonical form (Jira, GitHub, API).
    - The issue key does not go in the message; only the branch carries it.
 
