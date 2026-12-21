@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rerun one eval case once and show its last response next to each grader.
 
-Usage, from the root of the repository: python3 scripts/rerun_eval.py ./<plugin folder> <case> [--model M]
+Usage, from the root of the repository: python3 scripts/rerun_eval.py ./<plugin folder> <case> [--model M] [--allow-tools Bash]
        [--judge-model M], such as `python3 scripts/rerun_eval.py ./gemba-code knows-the-method-rules`. The folder
        starts with `./`: a bare `gemba-code` is read as the name of the installed plugin.
 
@@ -91,6 +91,7 @@ def main(argv):
     parser.add_argument("case")
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--judge-model", default="sonnet")
+    parser.add_argument("--allow-tools", help="tools the eval may use, passed to claude plugin eval as they are (Bash, for a skill that injects a command)")
     args = parser.parse_args(argv)
 
     folder = tempfile.mkdtemp(prefix="rerun-eval-")
@@ -100,6 +101,8 @@ def main(argv):
         command = ["claude", "plugin", "eval", plugin, "--case", args.case, "--ablation", "none",
                    "--runs", "1", "--model", args.model, "--judge-model", args.judge_model,
                    "--keep-temp", "--scaffold", "--json", out]
+        if args.allow_tools:
+            command += ["--allow-tools", args.allow_tools]
         if plugin != args.plugin:
             command.append("--trust-plugin")  # the copy is the plugin the maintainer trusts, without its dependencies
         done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True)
