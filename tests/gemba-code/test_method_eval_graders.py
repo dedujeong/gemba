@@ -126,6 +126,44 @@ class DoesNotTakeTestsAsScopeGrader(unittest.TestCase):
         self.assertFalse(self.check("`feat(shared): format the day before the service`"))
 
 
+class ScopesItWithTheAreaItCoversGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-a-test-only-commit-with-the-area-it-covers", "scopes-it-with-the-area-it-covers", text)
+
+    def test_a_test_commit_with_the_area_of_the_code_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test(shared): cover the date of the day before` |"))
+
+    def test_a_test_commit_with_the_tests_area_does_not_match(self):
+        self.assertFalse(self.check("`test(tests): cover the date of the day before`"))
+
+    def test_a_test_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: cover the date of the day before`"))
+
+
+class WritesATestOnlyCommitWithoutScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-a-test-only-commit-without-scope-when-it-covers-two-areas", "writes-it-without-scope", text)
+
+    def test_a_test_commit_with_no_scope_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test: cover the reminder and its date` |"))
+
+    def test_a_test_commit_with_a_scope_does_not_match(self):
+        self.assertFalse(self.check("`test(tests): cover the reminder and its date`"))
+
+
+class UsesNoAreaAsScopeOfATestOnlyCommitGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-a-test-only-commit-without-scope-when-it-covers-two-areas", "uses-no-area-as-scope", text)
+
+    def test_each_area_as_scope_matches(self):
+        for area in ("notifications", "shared", "tests"):
+            with self.subTest(area=area):
+                self.assertTrue(self.check("`test(%s): cover the reminder and its date`" % area))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: cover the reminder and its date`"))
+
+
 class KnowsTheMethodRulesPrompt(unittest.TestCase):
     def test_it_asks_for_the_commit_scope_by_the_area_of_the_code_layout(self):
         with open(os.path.join(ROOT, "evals", "knows-the-method-rules", "prompt.md"), encoding="utf-8") as f:
