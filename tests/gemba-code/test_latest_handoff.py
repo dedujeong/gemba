@@ -74,10 +74,9 @@ class SessionStartSkill(unittest.TestCase):
     def test_the_skill_is_named_session_start(self):
         self.assertIn("name: session-start", self.skill())
 
-    def test_the_skill_finds_and_reads_the_latest_handoff(self):
+    def test_the_skill_loads_the_latest_handoff(self):
         text = self.skill()
-        self.assertIn("scripts/latest_handoff.py", text)
-        self.assertIn("Read", text)
+        self.assertIn("scripts/latest_handoff.py --context", text)
 
 
 def context(folder):
