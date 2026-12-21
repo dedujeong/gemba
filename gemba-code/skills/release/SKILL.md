@@ -3,6 +3,7 @@ name: release
 description: Publish a version of the project. The first time, define the release plan of the project with judgment from its own files (where the version lives, the form of the tag, the deploy and how it is checked) and have the maintainer confirm it before anything is published.
 when_to_use: Use when someone says "publica la versión", "haz el release", "libera la versión" or "release" followed by a version.
 effort: medium
+argument-hint: "[version]"
 allowed-tools:
   - Read
   - Bash(git log *)
@@ -23,7 +24,7 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language` and `Changelog`. A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
-Every `git push` of this skill is authorized once, in the question the hook asks; the confirmed plan already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. The version is the fix version the maintainer names (`<Product> vX.Y.Z`).
+Every `git push` of this skill is authorized once, in the question the hook asks; the confirmed plan already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. The version is `$ARGUMENTS`, the text passed to the skill; when that is empty, it is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
 ## 2. Read the facts
 
