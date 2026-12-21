@@ -23,5 +23,15 @@ class TheManifestDeclaresTheMinimumClaudeCode(unittest.TestCase):
         self.assertGreaterEqual(version, (2, 1, 323))
 
 
+class TheManifestDescriptionIsInTheProjectLanguage(unittest.TestCase):
+    ENGLISH_WORDS = {"the", "to", "and", "each", "one", "of", "from"}
+
+    def test_the_description_has_no_english_words(self):
+        with open(os.path.join(ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+            description = json.load(f)["description"]
+        words = set(re.findall(r"[a-z]+", description.lower()))
+        self.assertEqual(words & self.ENGLISH_WORDS, set())
+
+
 if __name__ == "__main__":
     unittest.main()

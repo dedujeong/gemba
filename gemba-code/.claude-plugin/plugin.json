@@ -2,7 +2,7 @@
   "name": "gemba-code",
   "displayName": "Gemba Code",
   "version": "0.10.0",
-  "description": "Takes a closed Story Map to released versions: declares the Jira issues and drives each one to done.",
+  "description": "Lleva un Story Map cerrado a versiones publicadas: declara los issues de Jira y lleva cada uno hasta Done.",
   "author": {
     "name": "Daniel Efraín Domínguez Urbina",
     "url": "https://github.com/dedujeong"
