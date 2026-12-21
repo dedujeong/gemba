@@ -3,8 +3,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_hooks_without_parser import argv  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 TEMPLATES = os.path.join(ROOT, "references", "comment-templates.md")
@@ -16,7 +20,7 @@ def session_start_commands(source):
     """The SessionStart commands that run for a session of this source, the way Claude Code picks them."""
     with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
         entries = json.load(f)["hooks"]["SessionStart"]
-    return [hook["command"] for entry in entries if entry.get("matcher") in (None, source)
+    return [argv(hook) for entry in entries if entry.get("matcher") in (None, source)
             for hook in entry["hooks"]]
 
 
@@ -26,9 +30,9 @@ def run(folder, source="startup", stdin=None):
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT)
     out = []
     for command in session_start_commands(source):
-        if "comments_reminder" not in command:
+        if not command[-1].endswith("comments_reminder.py"):
             continue
-        result = subprocess.run(command, shell=True, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
         if result.returncode != 0:
             raise AssertionError(f"exit {result.returncode}: {result.stderr}")
         out.append(result.stdout)

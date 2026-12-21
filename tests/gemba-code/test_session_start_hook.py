@@ -2,8 +2,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_hooks_without_parser import argv  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 
@@ -12,7 +16,7 @@ def session_start_commands(plugin_root, source="startup"):
     """The SessionStart commands Claude Code runs for that source: an entry with no matcher, or one that matches it."""
     with open(os.path.join(plugin_root, "hooks", "hooks.json"), encoding="utf-8") as f:
         hooks = json.load(f)["hooks"]["SessionStart"]
-    return [h["command"] for entry in hooks if entry.get("matcher") in (None, "", "*", source)
+    return [argv(h, plugin_root) for entry in hooks if entry.get("matcher") in (None, "", "*", source)
             for h in entry["hooks"] if h["type"] == "command"]
 
 
@@ -22,7 +26,7 @@ def run_session_start(plugin_root, project):
     outputs = []
     for command in session_start_commands(plugin_root):
         event = json.dumps({"hook_event_name": "SessionStart", "source": "startup", "cwd": project})
-        result = subprocess.run(command, shell=True, cwd=project, env=env, input=event,
+        result = subprocess.run(command, cwd=project, env=env, input=event,
                                 capture_output=True, text=True, check=True)
         outputs.append(result.stdout)
     return "".join(outputs)

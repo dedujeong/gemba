@@ -1,0 +1,36 @@
+name: Deploy
+run-name: Deploy
+
+# The marketplace is published by the push to main itself: Claude Code reads the plugins from the repository.
+# This workflow checks what that push publishes, so a release that breaks a test or a manifest shows red.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The validation needs no session: it only reads the files of each plugin
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: python3 -m unittest discover -s tests/gemba-code -p 'test_*.py'
+      - run: python3 -m unittest discover -s tests/gemba-product -p 'test_*.py'
+      - run: claude plugin validate --strict ./gemba-code
+      - run: claude plugin validate --strict ./gemba-product
