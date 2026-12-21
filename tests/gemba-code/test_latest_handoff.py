@@ -126,6 +126,16 @@ class SessionContext(unittest.TestCase):
         self.assertIn("Handoff unreadable: " + path, out)
         self.assertIn("Branch: develop", out)
 
+    def test_a_status_that_fails_is_not_reported_as_a_clean_tree(self):
+        write(self.project, ".gemba/sessions/2026-11-01T17-55-03.md")
+        with open(os.path.join(self.project, ".git", "index"), "wb") as f:
+            f.write(b"not an index")
+        code, out, err = context(self.project)
+        self.assertEqual(code, 0, err)
+        self.assertIn("Branch: develop", out)
+        self.assertIn("Working tree: unknown", out)
+        self.assertNotIn("Working tree: clean", out)
+
     def test_outside_a_repository_it_says_so_instead_of_failing(self):
         folder = os.path.realpath(tempfile.mkdtemp())
         self.addCleanup(subprocess.run, ["rm", "-rf", folder])
