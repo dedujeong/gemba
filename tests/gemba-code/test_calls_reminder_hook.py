@@ -2,8 +2,12 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_hooks_without_parser import argv  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "gemba-code")
 GEMBA = "## Gemba\n\n- Jira Project: TALLER\n- Language: es-MX\n"
@@ -23,8 +27,8 @@ def after_compaction(folder, stdin=None):
         raise AssertionError("no SessionStart hook for compact")
     env = dict(os.environ, CLAUDE_PLUGIN_ROOT=ROOT)
     out = []
-    for command in (h["command"] for entry in entries for h in entry["hooks"]):
-        result = subprocess.run(command, shell=True, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
+    for command in (argv(h) for entry in entries for h in entry["hooks"]):
+        result = subprocess.run(command, cwd=folder, env=env, input=stdin, capture_output=True, text=True)
         if result.returncode != 0:
             raise AssertionError(f"exit {result.returncode}: {result.stderr}")
         out.append(result.stdout)

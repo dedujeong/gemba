@@ -1,6 +1,6 @@
 <!-- Title of the release: <Product> vX.Y.Z. Written for the person who uses the product: what they can do, never how it was built. Remove any section that has nothing. -->
 
-<One sentence of narrative prose about the value of this version for whoever uses it, never a list of its changes: the sections below hold them.>
+<One sentence of narrative prose about the value of this version for whoever uses it. It names at most one of its changes, never two joined by `and` or a comma: the sections below hold them.>
 
 ## Breaking
 

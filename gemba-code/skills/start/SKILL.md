@@ -1,7 +1,13 @@
 ---
 name: start
-description: Declare one Jira issue with the template of its work type and its priority, component, fix version and blocking links, and handle every change to an existing issue, which is only edited in Backlog. Use when someone says "declara", "hay un bug", "nueva tarea", "registra un spike" or describes work to track; when someone asks to change, edit or add a criterion to an issue ("cambia la descripción de", "agrégale un criterio a"); and when Gemba Product's `version-start` declares a release card.
+description: Declare one Jira issue with the template of its work type and its priority, component, fix version and blocking links, and handle every change to an existing issue, which is only edited in Backlog.
+when_to_use: Use when someone says "declara", "hay un bug", "nueva tarea", "registra un spike" or describes work to track; when someone asks to change, edit or add a criterion to an issue ("cambia la descripción de", "agrégale un criterio a"); and when Gemba Product's `version-start` declares a release card.
+effort: high
 argument-hint: "[issue-key or the work to declare]"
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
 ---
 
 # Start an issue
@@ -15,6 +21,8 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Confl
 Read the Product Brief in the Confluence space for its actors and business rules. The issue content is written in `Language`.
 
 ## 2. Choose the work type
+
+The request is `$ARGUMENTS`, the text passed to the skill: the work to declare, or the key of the issue to change; when that is empty, it is what the person described.
 
 Declare one issue per request. The exceptions are the whole release that Gemba Product's `version-start` hands over in one request, and a Story Map card with two or more stories: the Epic and one Story per story are declared together, as one request. A card with one story is a Story with no Epic.
 

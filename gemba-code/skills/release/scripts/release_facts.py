@@ -6,7 +6,9 @@ It prints a JSON object with:
 - `section`: the text of the `## Release` section of the repository's `CLAUDE.md`, up to the
   next `## ` heading, or null when there is no `CLAUDE.md` or it has no such section.
 - `missing`: each path the section names in code (a value with a `/` or a file extension, such
-  as `package.json` or `.github/workflows/deploy.yml`) that does not exist in the repository.
+  as `package.json` or `.github/workflows/deploy.yml`) that does not exist in the repository. A bare name
+  that ends a path the section also names (`deploy.yml` after `.github/workflows/deploy.yml`) is that file and is
+  checked by its path.
 - `deploy_on_main`: each workflow of `.github/workflows` that runs on a push to `main`, as a
   path from the repository root: a push filtered to `main` (on one line or as a block list) or
   a push with no branch filter. A schedule, a manual run, a push of tags only, a push to other
@@ -38,9 +40,14 @@ def missing_paths(root, section):
     if section is None:
         return []
     missing = []
-    for value in re.findall(r"`([^`]+)`", section):
+    values = re.findall(r"`([^`]+)`", section)
+    # A bare name such as `deploy.yml` that ends a path the section also names is that file, which is checked by its path
+    ends_a_path = {os.path.basename(value) for value in values if PATH.match(value) and "/" in value}
+    for value in values:
         is_path = PATH.match(value) and ("/" in value or re.search(r"\.[a-z][a-z0-9]*$", value))
-        if is_path and not os.path.exists(os.path.join(root, value)) and value not in missing:
+        if not is_path or ("/" not in value and value in ends_a_path):
+            continue
+        if not os.path.exists(os.path.join(root, value)) and value not in missing:
             missing.append(value)
     return missing
 
