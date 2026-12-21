@@ -89,6 +89,21 @@ class TheSkillsOnAnIssueTakeItsKeyAsAnArgument(unittest.TestCase):
 
 
 
+def body(name):
+    with open(os.path.join(REPO, "gemba-code", "skills", name, "SKILL.md"), encoding="utf-8") as f:
+        return f.read().split("---", 2)[2]
+
+
+class TheSkillsOfFreeTextTakeItWhole(unittest.TestCase):
+    """A named argument is cut at the first space, and a version (Gemba Code v0.10.0) or the work to declare has
+    spaces, so these skills read the whole text passed to them."""
+
+    def test_release_shows_the_version_and_reads_it_whole(self):
+        self.assertEqual(field("release", "argument-hint"), '"[version]"')
+        self.assertIsNone(field("release", "arguments"))
+        self.assertIn("The version is `$ARGUMENTS`", body("release"))
+
+
 READ = re.compile(r"^(Read|Grep|Glob)$"
                   r"|^Bash\(git (diff|log|status|rev-parse|ls-remote|rev-list|tag -l|remote get-url|branch --show-current|branch --list)( \*)?\)$")
 SCRIPT = re.compile(r"^Bash\(python3 \$\{(CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}/(scripts/[a-z_]+\.py)( \*)?\)$")
