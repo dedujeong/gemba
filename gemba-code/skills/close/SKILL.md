@@ -1,7 +1,15 @@
 ---
 name: close
-description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Also cancel an issue from Backlog, Implement or Review: log its time, delete its branch without merging, leave its Cancelled comment and move it to Cancelled. Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
+description: Close an issue that is in Review: merge its branch into develop, push, delete the branch and move the issue to Done; in a project in pull request mode the maintainer merges the pull request and this only syncs develop, deletes the branch and moves the issue to Done. Also cancel an issue from Backlog, Implement or Review: log its time, delete its branch without merging, leave its Cancelled comment and move it to Cancelled.
+when_to_use: Use when the maintainer says "cierra", "close" or "intégralo" followed by an issue key, or "cancela", "cancel" or "descarta" followed by an issue key. When the same request also says revisa, review goes first.
+effort: low
 argument-hint: "[issue-key]"
+arguments: [key]
+allowed-tools:
+  - Bash(git branch --list *)
+  - Bash(git ls-remote *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Close an issue
@@ -10,7 +18,11 @@ You close one issue that is in Review, once the maintainer has said to. Nothing 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
+
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Integration` and `Language`.
 
 - If it is missing, propose running `setup` first and stop.
 - Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
@@ -19,6 +31,8 @@ Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integ
 - Talk with the person in `Language`.
 
 Every `git push` of this skill is authorized once, in the question the hook asks; the maintainer's close already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. Then do not delete the branch and do not move the issue to Done.
+
+The issue is `$key`, the key passed to the skill; when that is empty, it is the key the person named.
 
 ## 2. Merge and move to Done
 

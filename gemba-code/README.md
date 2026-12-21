@@ -1,8 +1,8 @@
 # Gemba Code
 
-Development for Claude Code: from a closed Story Map to released versions, with every issue declared in Jira and driven to done.
+Desarrollo con Claude Code: de un Story Map cerrado a versiones publicadas, con cada issue declarado en Jira y llevado hasta Done.
 
-Gemba Product ends discovery with a closed Story Map. Gemba Code picks it up there: it declares each issue of the version in Jira with its acceptance criteria and estimate, and takes each one from its branch to the merge. The version itself is opened and closed with Gemba Product's `version-start` and `version-close`; publishing the release (merging `develop` into `main`, tagging, creating the GitHub release and releasing the fix version) is done by `release`, after `version-close` and before the next `version-start`.
+Gemba Product termina el descubrimiento con un Story Map cerrado. Gemba Code lo toma ahí: declara en Jira cada issue de la versión con sus criterios de aceptación y su estimado, y lleva cada uno desde su rama hasta el merge. La versión se abre y se cierra con `version-start` y `version-close` de Gemba Product. Publicar el release (el merge de `develop` en `main`, el tag, el release de GitHub y liberar la fix version) lo hace `release`, después de `version-close` y antes del siguiente `version-start`.
 
 ## Install
 
@@ -14,40 +14,44 @@ Gemba Product ends discovery with a closed Story Map. Gemba Code picks it up the
 ## Requirements
 
 - Claude Code.
-- The Atlassian connector, with access to the product's Jira project and Confluence space.
-- A closed Story Map from Gemba Product in that Confluence space.
-- Gemba Product, whose `version-start` hands each card to Gemba Code's `start` and whose `version-close` checks that the version has no open issues.
+- El conector de Atlassian, con acceso al proyecto de Jira y al espacio de Confluence del producto.
+- Un Story Map cerrado de Gemba Product en ese espacio de Confluence.
+- Gemba Product, cuyo `version-start` entrega cada tarjeta al `start` de Gemba Code y cuyo `version-close` revisa que la versión no tenga issues abiertos.
 
 ## Skills
 
-Each step rests on a method, named here so you know what it is based on before you use it.
+Cada paso se apoya en un método, nombrado aquí para que sepas en qué se basa antes de usarlo.
 
-- `setup` writes the project's `## Gemba` block in its `CLAUDE.md`: Jira project, Jira site, Confluence space, integration mode (`merge` or `pull request`), language, whether the project keeps a changelog, and the commands that run the whole test suite and the tests related to a list of files, proposed from the stack and confirmed by the person, and the design source, the claude.ai artifact of the prototype. It asks for any value it cannot read, never assumes one. It also turns off Claude's attribution lines, makes every `git push` ask for confirmation, turns on GitHub's setting to delete the remote branch on merge (and confirms it by reading it back), writes the base `.gitignore` (Claude's local files, the Spikes' worktrees and the session handoffs, adding only the entries the file lacks), asks for the project license (Apache-2.0, MIT or none) and writes its `LICENSE` with the official text, fetched when it runs, and a `NOTICE` for Apache-2.0 and, when the repository has no README, writes it from a template with the data of the Product Brief.
-- `start` declares one Jira issue, and is the only way an existing one is edited.
-  - Work type: Epic (a Story Map card with two or more stories), Story (something a user can do that they could not), Task (technical work no user sees), Bug (something Done that does not do what it should; if its issue is not Done it is a missing criterion, not a bug) or Spike (a question answered in a fixed timebox).
-  - Acceptance criteria follow the Given-When-Then form of behavior-driven specification, written in the project's language. Each states a result an automated test can check as true or false, and the issue describes what the person observes, never how it is built.
-  - Every Story passes through nine edge-case heuristics: nothing, one, many, limit, duplicate, no permission, half-done failure, undo and other state. Each gap ends as a criterion, a line of Out of scope or a question to the maintainer, never as an inferred criterion. Questions go in one round and name the criterion and the heuristic that raised them.
-  - A rule with two or more conditions is worked in a decision table: one row per combination, impossible rows struck, and one criterion per distinct result. The table never goes in the issue.
-  - The original estimate is the hours of one person working with Claude, from branch to Done, anchored to a reference scale (1h, 2h, 3h to 4h, 6h to 8h). Above 8h the issue is split. No correction factor is applied.
-  - Blocking links are declared only between direct dependencies; Jira already shows the chain.
-- `implement` takes an issue from Backlog to Implement with its branch, and builds it.
-  - It refuses an issue that is not in Backlog or is blocked by one that is not Done or Cancelled.
-  - Before touching code it walks the work (criteria, code, tests, recent history, a manual reproduction for a Bug) and presents a plan in plan mode: the commits in order, and for each criterion the test and why it fails now, unless the maintainer says the change is mechanical: then it skips the plan and goes straight to the red test.
-  - It builds with test-driven development: red, green, refactor, one criterion at a time. Red is never committed, and a test is never skipped, weakened or deleted to get green.
-  - Commits follow Conventional Commits. Mechanical changes (renames, moves, formatting) go in their own commit first.
-  - A Spike does not follow TDD: it works in a separate worktree, and its answer is a findings page in Confluence (Recommendation, Options, Impact on scope, Sources).
-  - It logs the real time worked in Implement, never the estimate.
-- `review` moves an issue from Implement to Review only when the tests of the change pass, then reviews it against what was agreed: a verdict with evidence for every criterion, and a commit-by-commit comparison with the planned commits. An unmet criterion sends the issue back to Implement. In `pull request` mode a clean review pushes the branch and opens the pull request. An Epic is reviewed through its children, and a Spike on whether its test can be reproduced.
-- `close` merges a reviewed issue into `develop`, deletes the branch, logs the Review time and moves the issue to Done. In `pull request` mode the maintainer merges, and it only syncs `develop`, deletes the branch and moves the issue.
-- `release` publishes a version. The first time it defines the project's release plan with judgment from the project's own files (where the version lives, the form of the tag, the deploy workflow and how the deploy is checked), whatever the ecosystem, and publishes nothing until the maintainer confirms it.
-- `session-close` saves a handoff of the session: version, work in progress, what was done, what is pending, decisions and one next step. It is a summary; Jira and the code stay the source of the facts.
-- `session-start` reads the latest handoff, checks it against Jira and the branch as they are now, says what changed and proposes the next step as one option.
+- `setup` escribe el bloque `## Gemba` en el `CLAUDE.md` del proyecto.
+  - Sus campos: el proyecto de Jira, el sitio de Jira, el espacio de Confluence, el modo de integración (`merge` o `pull request`), el idioma, si el proyecto lleva un changelog, los comandos que corren toda la suite y las pruebas relacionadas con una lista de archivos (propuestos desde el stack y confirmados por la persona) y la fuente del diseño, el artifact de claude.ai del prototipo. Pregunta cualquier valor que no puede leer; nunca supone uno.
+  - Además apaga las líneas de atribución de Claude, hace que cada `git push` pida confirmación y enciende en GitHub el borrado de la rama remota al hacer merge, que comprueba releyéndolo.
+  - Escribe el `.gitignore` base: los archivos locales de Claude, los worktrees de los Spikes y los handoffs de sesión, y solo agrega las entradas que le faltan.
+  - Pregunta la licencia del proyecto (Apache-2.0, MIT o ninguna), escribe su `LICENSE` con el texto oficial, que descarga al correr, y un `NOTICE` para Apache-2.0. Cuando el repositorio no tiene README, lo escribe desde una plantilla con los datos del Product Brief.
+- `start` declara un issue de Jira, y es la única forma de editar uno que ya existe.
+  - Tipo de trabajo: Epic (una tarjeta del Story Map con dos o más historias), Story (algo que un usuario puede hacer y antes no podía), Task (trabajo técnico que ningún usuario ve), Bug (algo en Done que no hace lo que debe; si su issue no está en Done, es un criterio que falta, no un bug) o Spike (una pregunta que se responde en un tiempo fijo).
+  - Los criterios de aceptación siguen la forma Given-When-Then de la especificación guiada por comportamiento, escritos en el idioma del proyecto. Cada uno dice un resultado que una prueba automática puede comprobar como cierto o falso, y el issue describe lo que la persona observa, nunca cómo se construye.
+  - Cada Story pasa por nueve heurísticas de casos borde: nada, uno, muchos, límite, duplicado, sin permiso, falla a medias, deshacer y otro estado. Cada hueco termina como un criterio, una línea de Out of scope o una pregunta al maintainer, nunca como un criterio inferido. Las preguntas van en una sola ronda y nombran el criterio y la heurística que las levantó.
+  - Una regla con dos o más condiciones se trabaja en una tabla de decisión: una fila por combinación, las filas imposibles tachadas y un criterio por cada resultado distinto. La tabla nunca va en el issue.
+  - El estimado original son las horas de una persona trabajando con Claude, de la rama a Done, anclado a una escala de referencia (1h, 2h, 3h a 4h, 6h a 8h). Arriba de 8h el issue se divide. No se aplica ningún factor de corrección.
+  - Los links de bloqueo se declaran solo entre dependencias directas; Jira ya muestra la cadena.
+- `implement` lleva un issue de Backlog a Implement con su rama, y lo construye.
+  - Rechaza un issue que no está en Backlog o que está bloqueado por otro que no está en Done o Cancelled.
+  - Antes de tocar código recorre el trabajo (criterios, código, pruebas, historia reciente y, para un Bug, una reproducción a mano) y presenta un plan en plan mode: los commits en orden y, por cada criterio, la prueba y por qué falla hoy. Si el maintainer dice que el cambio es mecánico, se salta el plan y va directo a la prueba en rojo.
+  - Construye con desarrollo guiado por pruebas: rojo, verde, refactor, un criterio a la vez. El rojo nunca se commitea, y una prueba nunca se salta, se debilita o se borra para llegar a verde.
+  - Los commits siguen Conventional Commits. Los cambios mecánicos (renombres, movimientos, formato) van primero, en su propio commit.
+  - Un Spike no sigue TDD: trabaja en un worktree aparte, y su respuesta es una página de hallazgos en Confluence (Recommendation, Options, Impact on scope, Sources).
+  - Registra el tiempo real trabajado en Implement, nunca el estimado.
+- `review` mueve un issue de Implement a Review solo cuando pasan las pruebas del cambio, y lo revisa contra lo acordado: un veredicto con evidencia por cada criterio y una comparación, commit por commit, con los commits del plan. Un criterio que no se cumple regresa el issue a Implement. En modo `pull request`, una revisión limpia sube la rama y abre el pull request. Un Epic se revisa por sus hijos, y un Spike por si su prueba se puede reproducir.
+- `close` integra en `develop` un issue revisado, borra la rama, registra el tiempo de Review y mueve el issue a Done. En modo `pull request` el merge lo hace el maintainer, y `close` solo sincroniza `develop`, borra la rama y mueve el issue.
+- `release` publica una versión. La primera vez define el plan de release del proyecto con criterio, desde sus propios archivos (dónde vive la versión, la forma del tag, el workflow del deploy y cómo se comprueba), sea cual sea el ecosistema, y no publica nada hasta que el maintainer lo confirma.
+- `session-close` guarda un handoff de la sesión: la versión, el trabajo en curso, lo hecho, lo pendiente, las decisiones y un siguiente paso. Es un resumen; Jira y el código siguen siendo la fuente de los hechos.
+- `session-start` lee el último handoff, lo compara con Jira y la rama como están ahora, dice qué cambió y propone el siguiente paso como una sola opción.
 
 ## Conventions
 
-- An issue is edited only while it is in Backlog.
-- One branch per Story, Task, Bug or Spike, named `<type>/<KEY>-<slug>` and created from `develop`. An Epic has no branch.
-- Commits are one line, `<type>(<scope>): <description>`, with no body or footer. The scope is the name of the `## Code layout` area the change touches (none when no area fits or it touches two or more), the description starts with a verb in the imperative mood, and the issue key goes only in the branch.
-- Merges into `develop` use `git merge --no-ff` with Git's default message; never squash and never rebase a branch onto `develop`.
-- The time logged on an issue is the real time worked in each state, never the estimate.
-- Session handoffs live in `.gemba/sessions`, which git ignores.
+- Un issue se edita solo mientras está en Backlog.
+- Una rama por Story, Task, Bug o Spike, con el nombre `<type>/<KEY>-<slug>` y creada desde `develop`. Un Epic no tiene rama.
+- Los commits son de una línea, `<type>(<scope>): <description>`, sin cuerpo ni pie. El scope es el nombre del área de `## Code layout` del código que toca el cambio, sin contar la de sus tests: un commit solo de tests lleva el área que cubren, y el propio arnés de pruebas, el área que lo contiene (ninguno cuando no cabe en un área o toca dos o más), la descripción empieza con un verbo en imperativo y la clave del issue va solo en la rama.
+- Los merges a `develop` usan `git merge --no-ff` con el mensaje por defecto de Git; nunca squash y nunca un rebase de una rama sobre `develop`.
+- El tiempo registrado en un issue es el tiempo real trabajado en cada estado, nunca el estimado.
+- Los handoffs de sesión viven en `.gemba/sessions`, que git ignora.

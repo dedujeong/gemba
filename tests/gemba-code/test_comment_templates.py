@@ -44,6 +44,12 @@ class TheSixTemplates(unittest.TestCase):
         types = [title for title in re.findall(r"^## (.+)$", text, re.M) if "Required:" in section(text, title)]
         self.assertEqual(sorted(types), sorted(TYPES))
 
+    def test_the_decision_of_a_contract_gap_mentions_who_decided(self):
+        body = section(read(TEMPLATES), "Contract gap")
+        decision = re.search(r"`Decision`: (.*?)(?=\. `\w[\w -]*`:|$)", body, re.M).group(1)
+        self.assertIn("as a mention", decision)
+        self.assertIn("getJiraCurrentUser", body)
+
     def test_the_jira_calls_have_the_call_that_leaves_a_comment_in_html(self):
         body = section(read(CALLS), "Comment on an issue")
         self.assertIsNotNone(body)
