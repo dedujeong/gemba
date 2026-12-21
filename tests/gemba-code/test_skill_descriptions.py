@@ -103,6 +103,10 @@ class TheSkillsOfFreeTextTakeItWhole(unittest.TestCase):
         self.assertIsNone(field("release", "arguments"))
         self.assertIn("The version is `$ARGUMENTS`", body("release"))
 
+    def test_start_reads_the_work_to_declare_whole(self):
+        self.assertIsNone(field("start", "arguments"))
+        self.assertIn("The request is `$ARGUMENTS`", body("start"))
+
 
 READ = re.compile(r"^(Read|Grep|Glob)$"
                   r"|^Bash\(git (diff|log|status|rev-parse|ls-remote|rev-list|tag -l|remote get-url|branch --show-current|branch --list)( \*)?\)$")
