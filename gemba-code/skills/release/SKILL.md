@@ -12,6 +12,7 @@ allowed-tools:
   - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release_progress.py *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/add_to_changelog.py *)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/state_time.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Release a version
@@ -22,7 +23,13 @@ It runs after Gemba Product's `version-close` and before the `version-start` of 
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration`, `Language` and `Changelog`. A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
+
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Integration`, `Language` and `Changelog`.
+
+A `## Gemba` block without a `Changelog` line is `Changelog: none`. If it is missing, propose running `setup` first and stop. Use its `Jira Site` as the `cloudId` of every call. Every call to Jira is the one written in `../../references/jira-calls.md`, with its `fields` and `responseFields`. Talk with the person in `Language`.
 
 Every `git push` of this skill is authorized once, in the question the hook asks; the confirmed plan already decided it, so never ask for it in your text before running it. When the maintainer declines it in the hook, nothing is pushed: do not retry it with another command, remote or tool; stop there and say what was left unpushed. The version is `$ARGUMENTS`, the text passed to the skill; when that is empty, it is the fix version the maintainer names (`<Product> vX.Y.Z`).
 
