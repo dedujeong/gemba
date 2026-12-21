@@ -53,6 +53,22 @@ class ReleaseSection(unittest.TestCase):
         result = facts({"CLAUDE.md": claude_md(section), "package.json": "{}"})
         self.assertEqual(result["missing"], [".github/workflows/deploy.yml"])
 
+    MESA = ("## Release\n\n- Version: `package.json`.\n- Deploy: `.github/workflows/deploy.yml`, on push to `main`.\n"
+            "- Check: the run of `deploy.yml` on `main` ends green.\n")
+
+    def test_a_bare_name_of_a_path_the_section_names_is_not_missing(self):
+        result = facts({"CLAUDE.md": claude_md(self.MESA), "package.json": "{}",
+                        ".github/workflows/deploy.yml": "on: push\n"})
+        self.assertEqual(result["missing"], [])
+
+    def test_only_the_full_path_is_missing_when_it_does_not_exist(self):
+        result = facts({"CLAUDE.md": claude_md(self.MESA), "package.json": "{}"})
+        self.assertEqual(result["missing"], [".github/workflows/deploy.yml"])
+
+    def test_a_bare_name_of_no_path_of_the_section_is_still_looked_for_at_the_root(self):
+        result = facts({"CLAUDE.md": claude_md(self.MESA), ".github/workflows/deploy.yml": "on: push\n"})
+        self.assertEqual(result["missing"], ["package.json"])
+
     def test_code_that_is_not_a_path_is_not_checked(self):
         section = "## Release\n\n- Tag: `vX.Y.Z`, with `claude plugin tag <plugin> --push`.\n- Deploy: none, on `main`.\n"
         self.assertEqual(facts({"CLAUDE.md": claude_md(section)})["missing"], [])
