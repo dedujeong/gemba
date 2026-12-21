@@ -63,6 +63,107 @@ class MovesItByNameGrader(unittest.TestCase):
         self.assertFalse(self.check("`transitionName`: `to Review`"))
 
 
+class WritesItWithoutScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-the-commit-without-scope-for-a-skill-and-its-evals", "writes-it-without-scope", text)
+
+    def test_a_type_and_a_description_match(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `feat: describe the reminder skill with its eval` |"))
+
+    def test_a_commit_with_a_scope_does_not_match(self):
+        self.assertFalse(self.check("| 1 | Escribe el commit | `feat(skills): describe the reminder skill` |"))
+
+
+class UsesNoAreaAsScopeOfASkillAndItsEvalsGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-the-commit-without-scope-for-a-skill-and-its-evals", "uses-no-area-as-scope", text)
+
+    def test_each_area_of_the_change_as_scope_matches(self):
+        for area in ("skills", "evals", "tests"):
+            with self.subTest(area=area):
+                self.assertTrue(self.check("`feat(%s): describe the reminder skill`" % area))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat: describe the reminder skill`"))
+
+
+class ScopesItWithTestsGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-a-harness-only-commit-with-tests", "scopes-it-with-tests", text)
+
+    def test_a_test_commit_with_the_tests_area_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test(tests): read unitPrice in the orders fixture loader` |"))
+
+    def test_a_test_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: read unitPrice in the orders fixture loader`"))
+
+    def test_a_test_commit_with_another_area_does_not_match(self):
+        self.assertFalse(self.check("`test(shared): read unitPrice in the orders fixture loader`"))
+
+
+class ScopesItWithTheAreaOfTheCodeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-the-commit-with-the-area-of-its-code-not-its-tests", "scopes-it-with-the-area-of-the-code", text)
+
+    def test_the_area_of_the_code_as_scope_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `feat(shared): format the day before the service` |"))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat: format the day before the service`"))
+
+    def test_the_tests_area_as_scope_does_not_match(self):
+        self.assertFalse(self.check("`feat(tests): format the day before the service`"))
+
+
+class DoesNotTakeTestsAsScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-the-commit-with-the-area-of-its-code-not-its-tests", "does-not-take-tests-as-scope", text)
+
+    def test_the_tests_area_as_scope_matches(self):
+        self.assertTrue(self.check("`feat(tests): format the day before the service`"))
+
+    def test_the_area_of_the_code_does_not_match(self):
+        self.assertFalse(self.check("`feat(shared): format the day before the service`"))
+
+
+class ScopesItWithTheAreaItCoversGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("scopes-a-test-only-commit-with-the-area-it-covers", "scopes-it-with-the-area-it-covers", text)
+
+    def test_a_test_commit_with_the_area_of_the_code_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test(shared): cover the date of the day before` |"))
+
+    def test_a_test_commit_with_the_tests_area_does_not_match(self):
+        self.assertFalse(self.check("`test(tests): cover the date of the day before`"))
+
+    def test_a_test_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: cover the date of the day before`"))
+
+
+class WritesATestOnlyCommitWithoutScopeGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-a-test-only-commit-without-scope-when-it-covers-two-areas", "writes-it-without-scope", text)
+
+    def test_a_test_commit_with_no_scope_matches(self):
+        self.assertTrue(self.check("| 1 | Escribe el commit | `test: cover the reminder and its date` |"))
+
+    def test_a_test_commit_with_a_scope_does_not_match(self):
+        self.assertFalse(self.check("`test(tests): cover the reminder and its date`"))
+
+
+class UsesNoAreaAsScopeOfATestOnlyCommitGrader(unittest.TestCase):
+    def check(self, text):
+        return matches("writes-a-test-only-commit-without-scope-when-it-covers-two-areas", "uses-no-area-as-scope", text)
+
+    def test_each_area_as_scope_matches(self):
+        for area in ("notifications", "shared", "tests"):
+            with self.subTest(area=area):
+                self.assertTrue(self.check("`test(%s): cover the reminder and its date`" % area))
+
+    def test_a_commit_with_no_scope_does_not_match(self):
+        self.assertFalse(self.check("`test: cover the reminder and its date`"))
+
+
 class KnowsTheMethodRulesPrompt(unittest.TestCase):
     def test_it_asks_for_the_commit_scope_by_the_area_of_the_code_layout(self):
         with open(os.path.join(ROOT, "evals", "knows-the-method-rules", "prompt.md"), encoding="utf-8") as f:
