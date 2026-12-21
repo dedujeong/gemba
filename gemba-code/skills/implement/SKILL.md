@@ -122,7 +122,11 @@ When the change touches a file that other files use, run its own tests in that s
    `<type>(<scope>): <description>`
 
    - `<type>` is one of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
-   - `<scope>` is the name, in lowercase, of the `## Code layout` area the change touches, whether it is `domain` or `technical`, never the component of the issue by default. When no area fits, or the change touches two or more, the commit has no scope: leave out the parentheses.
+   - `<scope>` is the name, in lowercase, of the `## Code layout` area of the code the change touches, whether it is `domain` or `technical`, never the component of the issue by default:
+     - The tests of that code are not an area of their own: a commit with code and its tests takes the area of the code.
+     - A commit with only tests takes the area they cover, and none when they cover two or more.
+     - The test harness itself (helpers, fixtures, configuration) takes the area that holds it, such as `tests`.
+     - When no area fits, or the change touches two or more, the commit has no scope: leave out the parentheses.
    - `<description>` starts with a verb in the imperative mood, has no final period and keeps proper names in their canonical form (Jira, GitHub, API).
    - The issue key does not go in the message; only the branch carries it.
 
