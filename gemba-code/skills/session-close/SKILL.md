@@ -10,6 +10,7 @@ allowed-tools:
   - Bash(git rev-list *)
   - Bash(git ls-remote *)
   - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/ensure_ignored.py *)
+  - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py)
 ---
 
 # Close the session
@@ -18,7 +19,11 @@ You save where the session stands, so the next one continues without the convers
 
 ## 1. Find the project
 
-Read the `## Gemba` section of the project's `CLAUDE.md`: `Jira Project`, `Integration` and `Language`.
+The `## Gemba` block of the project's `CLAUDE.md` arrives already loaded:
+
+!`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py`
+
+When the request already gives the block, use it as it is. When the block above is empty, run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gemba_block.py` yourself once; when it prints nothing too, the project has no block. Take from it: `Jira Project`, `Integration` and `Language`.
 
 - If it is missing, propose running `setup` first and stop.
 - Use its `Jira Site` as the `cloudId` of every call; only when the block has none, get it once with `getAccessibleAtlassianResources` and propose running `setup` to add it.
