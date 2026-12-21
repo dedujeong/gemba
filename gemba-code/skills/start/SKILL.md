@@ -22,6 +22,8 @@ Read the Product Brief in the Confluence space for its actors and business rules
 
 ## 2. Choose the work type
 
+The request is `$ARGUMENTS`, the text passed to the skill: the work to declare, or the key of the issue to change; when that is empty, it is what the person described.
+
 Declare one issue per request. The exceptions are the whole release that Gemba Product's `version-start` hands over in one request, and a Story Map card with two or more stories: the Epic and one Story per story are declared together, as one request. A card with one story is a Story with no Epic.
 
 | Work type | Use it when |
