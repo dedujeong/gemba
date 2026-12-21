@@ -110,7 +110,7 @@ class TheSkillsOfFreeTextTakeItWhole(unittest.TestCase):
 
 READ = re.compile(r"^(Read|Grep|Glob)$"
                   r"|^Bash\(git (diff|log|status|rev-parse|ls-remote|rev-list|tag -l|remote get-url|branch --show-current|branch --list)( \*)?\)$")
-SCRIPT = re.compile(r"^Bash\(python3 \$\{(CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}/(scripts/[a-z_]+\.py)( \*)?\)$")
+SCRIPT = re.compile(r"^Bash\(python3 \$\{(CLAUDE_PLUGIN_ROOT|CLAUDE_SKILL_DIR)\}/((?:skills/[a-z-]+/)?scripts/[a-z_]+\.py)( \*| --[a-z-]+)?\)$")
 
 
 def allowed_tools(name):
